@@ -111,6 +111,8 @@ def install(app, g):
     scanner.install(app, g)
     import ideas
     ideas.install(app, g)
+    import market
+    market.install(app, g)
     try:
         _install_hey(app)
     except Exception:

@@ -1056,21 +1056,77 @@ function installBond() {
   const box = document.querySelector("#ca .ca-box"); if (!box) return;
   box.insertAdjacentHTML("afterbegin", '<div class="bond" id="bond" hidden><div class="bond-top"><span id="bondLbl">Bonding progress</span><b id="bondPct">0%</b></div><div class="bond-bar" role="progressbar" aria-label="Bonding progress" aria-valuemin="0" aria-valuemax="100" id="bondBar"><i id="bondFill"></i></div><p class="bond-note" id="bondNote"></p></div>');
 }
+const usd = (v) => !v ? "–" : v >= 1e6 ? "$" + (v / 1e6).toFixed(2) + "M" : v >= 1e3 ? "$" + (v / 1e3).toFixed(1) + "K" : "$" + v.toFixed(0);
+const usdPrice = (v) => {
+  if (!v) return "–";
+  if (v >= 1) return "$" + v.toFixed(2);
+  const z = Math.max(0, Math.floor(-Math.log10(v)) - 1);
+  return "$" + v.toFixed(z + 4).replace(/0+$/, "");
+};
 function showGraduated(el, h) {
   if (el.classList.contains("grad")) return;
-  el.classList.add("grad");
+  el.classList.add("grad", "mkt");
   const ca = tokenCa || "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20";
-  const eth = h.threshold ? (+h.threshold).toFixed(h.threshold % 1 ? 1 : 0) + " ETH" : "100%";
-  const share = "https://x.com/intent/post?text=" + encodeURIComponent("$ORYNX graduated on pons 🎓\n\nCurve filled, liquidity locked for good. Track it live:\norynxai.xyz");
-  el.innerHTML = `<div class="gr-top"><span class="gr-badge"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.2 4.2L19 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Graduated</span><span class="gr-sub">Bonding curve complete</span></div>
-    <p class="gr-h">$ORYNX graduated on pons</p>
-    <div class="gr-stats"><div><b id="grHold">–</b><span>Holders</span></div><div><b>${eth}</b><span>Curve filled</span></div><div><b>Locked</b><span>Liquidity</span></div></div>
-    <p class="gr-note">The curve is done and the pool's liquidity is locked for good: nobody, not even the team, can pull it.</p>
-    <div class="gr-acts"><a class="pill line" href="https://dexscreener.com/robinhood/${ca}" target="_blank" rel="noopener">Live chart</a><a class="pill line" href="${share}" target="_blank" rel="noopener">Share on X</a></div>`;
+  el.innerHTML = `<div class="gr-top"><span class="mk-live"><i></i>Live market</span><span class="gr-sub">DEX Screener · updates every minute</span></div>
+    <div class="mk-price"><b id="mkPrice">–</b><span class="mk-ch" id="mkCh"></span></div>
+    <div class="mk-chart" id="mkChartBox"><div class="mk-tabs" role="group" aria-label="Chart range"><button type="button" data-r="24h" aria-pressed="true">24h</button><button type="button" data-r="7d" aria-pressed="false">7d</button></div>
+      <div class="mk-plot" id="mkPlot"><svg id="mkSvg" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"></svg><i class="mk-x" id="mkX"></i><i class="mk-dot" id="mkDot"></i><div class="mk-tip" id="mkTip"></div></div>
+      <p class="mk-est" id="mkEst" hidden>Part of this line is estimated from DEX Screener's % changes until Orynx's own price record covers the whole window.</p></div>
+    <div class="gr-stats mk-stats"><div><b id="mkCap">–</b><span>Market cap</span></div><div><b id="mkVol">–</b><span>24h volume</span></div><div><b id="mkLiq">–</b><span>Liquidity</span></div><div><b id="grHold">–</b><span>Holders</span></div></div>
+    <p class="gr-note" id="mkNote">Graduated on pons. Pool liquidity is locked for good.</p>
+`;
   $("ca").classList.add("is-grad");
-  const live = document.querySelector("#ca .ca-live"); if (live) live.lastChild.textContent = "$ORYNX graduated · trading live";
+  const live = document.querySelector("#ca .ca-live"); if (live) live.lastChild.textContent = "$ORYNX · trading live on pons";
   const hh = document.querySelector("#ca .ca-card h2"); if (hh) hh.textContent = "Get $ORYNX";
-  fetch("/api/holders").then((r) => r.json()).then((d) => { if (d && d.holders && $("grHold")) $("grHold").textContent = num(d.holders); }).catch(() => {});
+  const pull = () => {
+    fetch("/api/market").then((r) => r.json()).then((m) => {
+      if (!m || !m.present || !$("mkPrice")) return;
+      $("mkPrice").textContent = usdPrice(m.price);
+      const c = $("mkCh"); c.textContent = (m.change24 >= 0 ? "+" : "") + m.change24.toFixed(2) + "% 24h"; c.className = "mk-ch " + (m.change24 >= 0 ? "up" : "down");
+      $("mkCap").textContent = usd(m.mcap); $("mkVol").textContent = usd(m.volume24); $("mkLiq").textContent = usd(m.liquidity);
+      if (m.buys24 || m.sells24) $("mkNote").textContent = `${num(m.buys24)} buys and ${num(m.sells24)} sells in the last 24h. Graduated on pons, pool liquidity locked for good.`;
+    }).catch(() => {});
+    fetch("/api/holders").then((r) => r.json()).then((d) => { if (d && d.holders && $("grHold")) $("grHold").textContent = num(d.holders); }).catch(() => {});
+  };
+  let range = "24h", pts = [];
+  const fmtT = (t) => { const d = new Date(t * 1000); return range === "24h" ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+  function draw() {
+    const svg = $("mkSvg"); if (!svg) return;
+    if (pts.length < 2) { svg.innerHTML = ""; return; }
+    const t0 = pts[0][0], t1 = pts[pts.length - 1][0], ps = pts.map((p) => p[1]);
+    let lo = Math.min(...ps), hi = Math.max(...ps); if (hi === lo) { hi *= 1.01; lo *= 0.99; }
+    const X = (t) => ((t - t0) / Math.max(1, t1 - t0)) * 600, Y = (p) => 168 - ((p - lo) / (hi - lo)) * 156;
+    const line = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+    const up = ps[ps.length - 1] >= ps[0], col = up ? "#4ade80" : "#f87171";
+    svg.innerHTML = `<defs><linearGradient id="mkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
+      <path d="${line} L600 180 L0 180 Z" fill="url(#mkG)"/><path d="${line}" fill="none" stroke="${col}" stroke-width="2.2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+    $("mkPlot").dataset.col = col;
+  }
+  function loadChart() {
+    fetch("/api/market/history?range=" + range).then((r) => r.json()).then((d) => {
+      pts = (d && d.points) || []; $("mkEst").hidden = !(d && d.estimated); draw();
+    }).catch(() => {});
+  }
+  const plot = $("mkPlot");
+  const hover = (e) => {
+    if (pts.length < 2) return;
+    const r = plot.getBoundingClientRect(), x = Math.min(Math.max(0, (e.clientX - r.left) / r.width), 1);
+    const t0 = pts[0][0], t1 = pts[pts.length - 1][0], tt = t0 + x * (t1 - t0);
+    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - tt) < Math.abs(best[0] - tt)) best = p;
+    const ps = pts.map((p) => p[1]); let lo = Math.min(...ps), hi = Math.max(...ps); if (hi === lo) { hi *= 1.01; lo *= 0.99; }
+    const px = ((best[0] - t0) / Math.max(1, t1 - t0)) * 100, py = (168 - ((best[1] - lo) / (hi - lo)) * 156) / 180 * 100;
+    plot.classList.add("on"); $("mkX").style.left = px + "%"; $("mkDot").style.left = px + "%"; $("mkDot").style.top = py + "%";
+    $("mkDot").style.background = plot.dataset.col || "#fff";
+    const tip = $("mkTip"); tip.textContent = usdPrice(best[1]) + " · " + fmtT(best[0]);
+    const half = tip.offsetWidth / 2 + 6; tip.style.left = Math.min(Math.max(px / 100 * r.width, half), r.width - half) + "px";
+  };
+  plot.addEventListener("pointermove", hover); plot.addEventListener("pointerdown", hover);
+  plot.addEventListener("pointerleave", () => plot.classList.remove("on"));
+  el.querySelectorAll(".mk-tabs button").forEach((b) => b.onclick = () => {
+    range = b.dataset.r; el.querySelectorAll(".mk-tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); loadChart();
+  });
+  addEventListener("resize", draw);
+  pull(); loadChart(); setInterval(() => { pull(); loadChart(); }, 60000);
 }
 
 let bondNow = 0;
