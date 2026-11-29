@@ -1069,9 +1069,9 @@ function showGraduated(el, h) {
   const ca = tokenCa || "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20";
   el.innerHTML = `<div class="gr-top"><span class="mk-live"><i></i>Live market</span><span class="gr-sub">DEX Screener · updates every minute</span></div>
     <div class="mk-price"><b id="mkPrice">–</b><span class="mk-ch" id="mkCh"></span></div>
-    <div class="mk-chart" id="mkChartBox"><div class="mk-tabs" role="group" aria-label="Chart range"><button type="button" data-r="24h" aria-pressed="true">24h</button><button type="button" data-r="7d" aria-pressed="false">7d</button></div>
+    <div class="mk-chart" id="mkChartBox"><div class="mk-bar"><div class="mk-tabs" role="group" aria-label="Chart range"><button type="button" data-r="24h" aria-pressed="true">24h</button><button type="button" data-r="7d" aria-pressed="false">7d</button></div><div class="mk-tabs mk-kind" role="group" aria-label="Chart type"><button type="button" data-k="candle" aria-pressed="true">Candles</button><button type="button" data-k="line" aria-pressed="false">Line</button></div></div>
       <div class="mk-plot" id="mkPlot"><svg id="mkSvg" viewBox="0 0 600 180" preserveAspectRatio="none" aria-hidden="true"></svg><i class="mk-x" id="mkX"></i><i class="mk-dot" id="mkDot"></i><div class="mk-tip" id="mkTip"></div></div>
-      <p class="mk-est" id="mkEst" hidden>Part of this line is estimated from DEX Screener's % changes until Orynx's own price record covers the whole window.</p></div>
+      <p class="mk-est" id="mkEst" hidden></p></div>
     <div class="gr-stats mk-stats"><div><b id="mkCap">–</b><span>Market cap</span></div><div><b id="mkVol">–</b><span>24h volume</span></div><div><b id="mkLiq">–</b><span>Liquidity</span></div><div><b id="grHold">–</b><span>Holders</span></div></div>
     <p class="gr-note" id="mkNote">Graduated on pons. Pool liquidity is locked for good.</p>
 `;
@@ -1088,14 +1088,32 @@ function showGraduated(el, h) {
     }).catch(() => {});
     fetch("/api/holders").then((r) => r.json()).then((d) => { if (d && d.holders && $("grHold")) $("grHold").textContent = num(d.holders); }).catch(() => {});
   };
-  let range = "24h", pts = [];
+  let range = "24h", kind = "candle", pts = [], cds = [], est = false, shown = "line", span = 86400, size = 1800;
   const fmtT = (t) => { const d = new Date(t * 1000); return range === "24h" ? d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : d.toLocaleDateString([], { month: "short", day: "numeric" }) + " " + d.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }); };
+  const bounds = (vals) => { let lo = Math.min(...vals), hi = Math.max(...vals); if (hi === lo) { hi *= 1.01; lo *= 0.99; } const pad = (hi - lo) * .08; return [lo - pad, hi + pad]; };
   function draw() {
     const svg = $("mkSvg"); if (!svg) return;
+    const note = $("mkEst");
+    shown = kind === "candle" && cds.length >= 4 ? "candle" : "line";
+    if (shown === "candle") {
+      note.hidden = true;
+      const now = cds[cds.length - 1][0] + size, t0 = now - span;
+      const [lo, hi] = bounds(cds.flatMap((c) => [c[2], c[3]]));
+      const Y = (p) => 172 - ((p - lo) / (hi - lo)) * 164, slot = 600 * size / span, w = Math.max(2, slot * .62);
+      svg.innerHTML = cds.map((c) => {
+        const x = ((c[0] - t0) / span) * 600 + slot / 2, up = c[4] >= c[1], col = up ? "#4ade80" : "#f87171";
+        const yo = Y(c[1]), yc = Y(c[4]), top = Math.min(yo, yc), h = Math.max(1.2, Math.abs(yo - yc));
+        return `<line x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${Y(c[2]).toFixed(1)}" y2="${Y(c[3]).toFixed(1)}" stroke="${col}" stroke-width="1.2" vector-effect="non-scaling-stroke"/><rect x="${(x - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="${col}" rx="1"/>`;
+      }).join("");
+      $("mkPlot").dataset.col = "#fff";
+      return;
+    }
+    if (kind === "candle") { note.hidden = false; note.textContent = "Candles fill in as Orynx records its own price every 5 minutes. Showing the line until there are enough."; }
+    else { note.hidden = !est; note.textContent = "Part of this line is estimated from DEX Screener's % changes until Orynx's own price record covers the whole window."; }
     if (pts.length < 2) { svg.innerHTML = ""; return; }
     const t0 = pts[0][0], t1 = pts[pts.length - 1][0], ps = pts.map((p) => p[1]);
-    let lo = Math.min(...ps), hi = Math.max(...ps); if (hi === lo) { hi *= 1.01; lo *= 0.99; }
-    const X = (t) => ((t - t0) / Math.max(1, t1 - t0)) * 600, Y = (p) => 168 - ((p - lo) / (hi - lo)) * 156;
+    const [lo, hi] = bounds(ps);
+    const X = (t) => ((t - t0) / Math.max(1, t1 - t0)) * 600, Y = (p) => 172 - ((p - lo) / (hi - lo)) * 164;
     const line = pts.map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
     const up = ps[ps.length - 1] >= ps[0], col = up ? "#4ade80" : "#f87171";
     svg.innerHTML = `<defs><linearGradient id="mkG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${col}" stop-opacity=".28"/><stop offset="1" stop-color="${col}" stop-opacity="0"/></linearGradient></defs>
@@ -1103,27 +1121,46 @@ function showGraduated(el, h) {
     $("mkPlot").dataset.col = col;
   }
   function loadChart() {
-    fetch("/api/market/history?range=" + range).then((r) => r.json()).then((d) => {
-      pts = (d && d.points) || []; $("mkEst").hidden = !(d && d.estimated); draw();
-    }).catch(() => {});
+    Promise.all([
+      fetch("/api/market/history?range=" + range).then((r) => r.json()).catch(() => null),
+      fetch("/api/market/candles?range=" + range).then((r) => r.json()).catch(() => null),
+    ]).then(([h, c]) => {
+      pts = (h && h.points) || []; est = !!(h && h.estimated);
+      cds = (c && c.candles) || []; size = (c && c.size) || size; span = range === "24h" ? 86400 : 604800;
+      draw();
+    });
   }
   const plot = $("mkPlot");
   const hover = (e) => {
-    if (pts.length < 2) return;
     const r = plot.getBoundingClientRect(), x = Math.min(Math.max(0, (e.clientX - r.left) / r.width), 1);
-    const t0 = pts[0][0], t1 = pts[pts.length - 1][0], tt = t0 + x * (t1 - t0);
-    let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - tt) < Math.abs(best[0] - tt)) best = p;
-    const ps = pts.map((p) => p[1]); let lo = Math.min(...ps), hi = Math.max(...ps); if (hi === lo) { hi *= 1.01; lo *= 0.99; }
-    const px = ((best[0] - t0) / Math.max(1, t1 - t0)) * 100, py = (168 - ((best[1] - lo) / (hi - lo)) * 156) / 180 * 100;
+    let px, py, text;
+    if (shown === "candle" && cds.length) {
+      const now = cds[cds.length - 1][0] + size, t0 = now - span, tt = t0 + x * span;
+      let best = cds[0]; for (const c of cds) if (Math.abs(c[0] + size / 2 - tt) < Math.abs(best[0] + size / 2 - tt)) best = c;
+      const [lo, hi] = bounds(cds.flatMap((c) => [c[2], c[3]]));
+      px = ((best[0] + size / 2 - t0) / span) * 100; py = (172 - ((best[4] - lo) / (hi - lo)) * 164) / 180 * 100;
+      text = `${fmtT(best[0])} · ${usdPrice(best[4])}\nH ${usdPrice(best[2])} · L ${usdPrice(best[3])}`;
+      $("mkDot").style.background = best[4] >= best[1] ? "#4ade80" : "#f87171";
+    } else {
+      if (pts.length < 2) return;
+      const t0 = pts[0][0], t1 = pts[pts.length - 1][0], tt = t0 + x * (t1 - t0);
+      let best = pts[0]; for (const p of pts) if (Math.abs(p[0] - tt) < Math.abs(best[0] - tt)) best = p;
+      const [lo, hi] = bounds(pts.map((p) => p[1]));
+      px = ((best[0] - t0) / Math.max(1, t1 - t0)) * 100; py = (172 - ((best[1] - lo) / (hi - lo)) * 164) / 180 * 100;
+      text = usdPrice(best[1]) + " · " + fmtT(best[0]);
+      $("mkDot").style.background = plot.dataset.col || "#fff";
+    }
     plot.classList.add("on"); $("mkX").style.left = px + "%"; $("mkDot").style.left = px + "%"; $("mkDot").style.top = py + "%";
-    $("mkDot").style.background = plot.dataset.col || "#fff";
-    const tip = $("mkTip"); tip.textContent = usdPrice(best[1]) + " · " + fmtT(best[0]);
+    const tip = $("mkTip"); tip.textContent = text;
     const half = tip.offsetWidth / 2 + 6; tip.style.left = Math.min(Math.max(px / 100 * r.width, half), r.width - half) + "px";
   };
   plot.addEventListener("pointermove", hover); plot.addEventListener("pointerdown", hover);
   plot.addEventListener("pointerleave", () => plot.classList.remove("on"));
-  el.querySelectorAll(".mk-tabs button").forEach((b) => b.onclick = () => {
-    range = b.dataset.r; el.querySelectorAll(".mk-tabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); loadChart();
+  el.querySelectorAll(".mk-tabs:not(.mk-kind) button").forEach((b) => b.onclick = () => {
+    range = b.dataset.r; el.querySelectorAll(".mk-tabs:not(.mk-kind) button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); loadChart();
+  });
+  el.querySelectorAll(".mk-kind button").forEach((b) => b.onclick = () => {
+    kind = b.dataset.k; el.querySelectorAll(".mk-kind button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); draw();
   });
   addEventListener("resize", draw);
   pull(); loadChart(); setInterval(() => { pull(); loadChart(); }, 60000);

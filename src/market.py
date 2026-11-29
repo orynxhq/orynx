@@ -101,3 +101,44 @@ def install(app, g):
         out = {"present": bool(pts), "range": range, "points": pts, "estimated": estimated}
         memo["h:" + range] = (out, time.time())
         return out
+
+    @app.get("/api/market/candles")
+    async def market_candles(range: str = "24h"):
+        span, size = {"24h": (86400, 1800), "7d": (7 * 86400, 14400)}.get(range, (86400, 1800))
+        hit = memo.get("c:" + range)
+        if hit and time.time() - hit[1] < 60:
+            return hit[0]
+        now = int(time.time())
+        m = await market()
+        pts = []
+        if has_store():
+            try:
+                raw = await redis("ZRANGEBYSCORE", KEY_PTS, str(now - span), "+inf") or []
+                for r in raw:
+                    t, p, _ = str(r).split(":")
+                    pts.append((int(t), float(p)))
+            except Exception as err:
+                log.warning("Candle read failed: %s", err)
+        if m.get("present") and m.get("price"):
+            pts.append((now, float(m["price"])))
+        pts.sort()
+        buckets: dict = {}
+        for t, p in pts:
+            b = t - t % size
+            c = buckets.get(b)
+            if c is None:
+                buckets[b] = [b, p, p, p, p]
+            else:
+                c[2] = max(c[2], p)
+                c[3] = min(c[3], p)
+                c[4] = p
+        candles = [buckets[k] for k in sorted(buckets)]
+        # a candle opens where the previous one closed, so gaps don't show fake jumps
+        for i in range(1, len(candles)):
+            prev_close = candles[i - 1][4]
+            candles[i][1] = prev_close
+            candles[i][2] = max(candles[i][2], prev_close)
+            candles[i][3] = min(candles[i][3], prev_close)
+        out = {"present": bool(candles), "range": range, "size": size, "candles": candles}
+        memo["c:" + range] = (out, time.time())
+        return out

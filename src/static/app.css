@@ -935,7 +935,8 @@
 @media (max-width:560px){.mk-stats{grid-template-columns:repeat(2,1fr)}.mk-price b{font-size:28px}}
 
 .mk-chart{margin:0 0 14px}
-.mk-tabs{display:inline-flex;border:1px solid #262626;border-radius:999px;padding:3px;margin-bottom:10px}
+.mk-bar{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.mk-tabs{display:inline-flex;border:1px solid #262626;border-radius:999px;padding:3px}
 .mk-tabs button{border:0;background:none;color:#9a9a9a;font:600 13px inherit;font-family:inherit;padding:6px 14px;border-radius:999px;cursor:pointer}
 .mk-tabs button[aria-pressed="true"]{background:#fff;color:#000}
 .mk-plot{position:relative;height:170px;border-radius:14px;background:#0a0a0a;border:1px solid #1d1d1d;overflow:hidden;touch-action:pan-y;cursor:crosshair}
@@ -944,5 +945,5 @@
 .mk-plot.on .mk-x,.mk-plot.on .mk-dot,.mk-plot.on .mk-tip{opacity:1}
 .mk-x{top:0;bottom:0;width:1px;background:rgba(255,255,255,.25)}
 .mk-dot{width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;box-shadow:0 0 0 3px rgba(0,0,0,.6)}
-.mk-tip{top:8px;transform:translateX(-50%);white-space:nowrap;font-size:12px;font-weight:600;padding:5px 9px;border-radius:8px;background:#fff;color:#000;font-variant-numeric:tabular-nums}
+.mk-tip{top:8px;transform:translateX(-50%);white-space:pre;line-height:1.4;font-size:11px;font-weight:600;padding:5px 9px;border-radius:8px;background:#fff;color:#000;font-variant-numeric:tabular-nums}
 .mk-est{margin:8px 2px 0;font-size:12px;color:#777;line-height:1.45}
