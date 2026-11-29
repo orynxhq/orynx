@@ -275,6 +275,57 @@ def install(app, g):
         out = sorted(found.values(), key=lambda x: (x["source"] != "orynx", -(x["liquidity"] or 0)))
         return {"symbol": sym, "matches": out[:5]}
 
+    async def remember_recent(res: dict):
+        """Keep the community's latest scans: a short list for the page, the full result for 7 days."""
+        if not (res.get("facts") or {}).get("is_token"):
+            return
+        row = json.dumps({"token": res["token"], "name": res.get("name", ""), "symbol": res.get("symbol", ""),
+                          "verdict": res["verdict"], "score": res["score"], "t": int(time.time())})
+        try:
+            await redis("SET", "orynx:scan:last:" + res["token"], json.dumps(res), "EX", "604800")
+            old = await redis("LRANGE", "orynx:scan:recent", "0", "59") or []
+            for r in old:
+                try:
+                    if json.loads(r).get("token") == res["token"]:
+                        await redis("LREM", "orynx:scan:recent", "0", r)
+                except Exception:
+                    continue
+            await redis("LPUSH", "orynx:scan:recent", row)
+            await redis("LTRIM", "orynx:scan:recent", "0", "29")
+            memo.pop("__recent", None)
+        except Exception as err:
+            log.warning("Recent scan not saved: %s", err)
+
+    @app.get("/api/scan/recent")
+    async def scan_recent():
+        hit = memo.get("__recent")
+        if hit and time.time() - hit[1] < 20:
+            return hit[0]
+        items = []
+        try:
+            for r in await redis("LRANGE", "orynx:scan:recent", "0", "11") or []:
+                try:
+                    items.append(json.loads(r))
+                except Exception:
+                    continue
+        except Exception as err:
+            log.warning("Recent scans read failed: %s", err)
+        res = {"items": items}
+        memo["__recent"] = (res, time.time())
+        return res
+
+    @app.get("/api/scan/last")
+    async def scan_last(token: str = ""):
+        if not re.fullmatch(r"0x[0-9a-fA-F]{40}", token or ""):
+            raise HTTPException(400, "Add ?token= with a 0x contract address.")
+        try:
+            raw = await redis("GET", "orynx:scan:last:" + token.lower())
+        except Exception:
+            raw = None
+        if not raw:
+            raise HTTPException(404, "No saved scan for that token. Run a fresh scan.")
+        return json.loads(raw)
+
     async def remember_symbol(symbol: str, token: str):
         sym = re.sub(r"[^A-Za-z0-9]", "", symbol or "").upper()[:16]
         if not sym:
@@ -327,6 +378,7 @@ def install(app, g):
         except Exception:
             pass
         await remember_symbol(res["symbol"], token)
+        await remember_recent(res)
         memo[token] = (res, time.time())
         try:
             await redis("SET", "orynx:scan:" + token, json.dumps(res), "EX", str(CACHE_SECONDS))

@@ -216,6 +216,9 @@
     { id: "night", name: "Night", w: ["#08080a", "#c9b8ff"] },
     { id: "pop", name: "Pop", w: ["#c9b8ff", "#111111"] },
     { id: "paper", name: "Paper", w: ["#f4f1ea", "#141414"] },
+    { id: "terminal", name: "Terminal", w: ["#050806", "#39ff88"] },
+    { id: "neon", name: "Neon", w: ["#09051a", "#ff4fd8"] },
+    { id: "luxe", name: "Luxe", w: ["#0c0b09", "#d6b25e"] },
   ];
   const st2 = document.createElement("style");
   st2.textContent = `

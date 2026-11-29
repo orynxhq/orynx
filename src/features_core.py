@@ -687,6 +687,15 @@ def install(app, g):
         "paper": {"font": "https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Instrument+Sans:wght@400;600;700&display=swap",
                   "disp": "'Fraunces',Georgia,serif", "body": "'Instrument Sans',system-ui,sans-serif", "h1": "650", "h2": "500",
                   "track": "-.02em", "radius": "14px", "bw": "1px", "halo": ".25"},
+        "terminal": {"font": "https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;800&display=swap",
+                     "disp": "'JetBrains Mono',ui-monospace,monospace", "body": "'JetBrains Mono',ui-monospace,monospace", "h1": "800", "h2": "700",
+                     "track": "-.04em", "radius": "6px", "bw": "1px", "halo": ".35"},
+        "neon": {"font": "https://fonts.googleapis.com/css2?family=Syne:wght@700;800&family=Instrument+Sans:wght@400;600;700&display=swap",
+                 "disp": "'Syne',sans-serif", "body": "'Instrument Sans',system-ui,sans-serif", "h1": "800", "h2": "700",
+                 "track": "-.03em", "radius": "26px", "bw": "1px", "halo": "1"},
+        "luxe": {"font": "https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Instrument+Sans:wght@400;600;700&display=swap",
+                 "disp": "'Playfair Display',Georgia,serif", "body": "'Instrument Sans',system-ui,sans-serif", "h1": "700", "h2": "600",
+                 "track": "-.015em", "radius": "4px", "bw": "1px", "halo": ".3"},
     }
 
     def _rgb(hexa: str) -> tuple[int, int, int]:
@@ -711,6 +720,16 @@ def install(app, g):
             acc = accent if _bright(accent) < 0.75 else "#141414"
             return {"BG": "#f4f1ea", "INK": "#141414", "MUTED": "#5f5b53", "CARD": "#fbf9f4", "LINE": "#d9d3c7",
                     "ACC": acc, "ACC_INK": "#ffffff" if _bright(acc) < 0.6 else "#141414", "SHADOW": "0 1px 0 rgba(0,0,0,.04)"}
+        if theme == "terminal":
+            return {"BG": "#050806", "INK": "#d9ffe0", "MUTED": "#7fa88a", "CARD": "#0a110c", "LINE": "#1d3a26",
+                    "ACC": "#39ff88", "ACC_INK": "#03140a", "SHADOW": "0 0 0 1px #1d3a26"}
+        if theme == "neon":
+            acc = accent if _bright(accent) > 0.3 else "#ff4fd8"
+            return {"BG": "#09051a", "INK": "#f5f3ff", "MUTED": "#a59cc9", "CARD": "#120a2b", "LINE": "#2c1f5c",
+                    "ACC": acc, "ACC_INK": "#111111" if _bright(acc) > 0.55 else "#ffffff", "SHADOW": f"0 0 36px -10px {acc}"}
+        if theme == "luxe":
+            return {"BG": "#0c0b09", "INK": "#f4ecdb", "MUTED": "#a89f8c", "CARD": "#15130f", "LINE": "#3a3326",
+                    "ACC": "#d6b25e", "ACC_INK": "#140f05", "SHADOW": "0 30px 80px -40px rgba(0,0,0,.9)"}
         acc = accent if _bright(accent) > 0.22 else "#ffffff"
         return {"BG": "#08080a", "INK": "#f5f5f5", "MUTED": "#9a9a9a", "CARD": "#111114", "LINE": "#26262b",
                 "ACC": acc, "ACC_INK": "#111111" if _bright(acc) > 0.55 else "#ffffff", "SHADOW": "0 30px 80px -40px rgba(0,0,0,.8)"}

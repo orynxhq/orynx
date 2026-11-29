@@ -1241,12 +1241,41 @@ function addMessage(role, text) {
 // Si Dev can run the red flag scanner from chat: paste a 0x address, or ask "check $TICKER".
 let openFullScan = null;
 const CHECK_WORDS = /\b(check|scan|cek|periksa|audit|safe|aman|legit|rug|scam|red ?flags?|risk|risky)\b/i;
+const DEV_WORDS = /\b(dev|devs|developer|deployer|creator|launcher|launch wallet|team wallet)\b/i;
 function scanIntent(text) {
+  const dev = DEV_WORDS.test(text);
   const ca = text.match(/0x[0-9a-fA-F]{40}/);
-  if (ca) return { ca: ca[0] };
+  if (ca) return { ca: ca[0], dev };
   const tk = text.match(/\$([A-Za-z][A-Za-z0-9]{1,15})\b/);
-  if (tk && CHECK_WORDS.test(text)) return { ticker: tk[1].toUpperCase() };
+  if (tk && (CHECK_WORDS.test(text) || dev)) return { ticker: tk[1].toUpperCase(), dev };
   return null;
+}
+let openDevFull = null;
+const DV_CLASS = { "High risk": "high", "Watch closely": "medium", "Looks clean": "low" };
+const bigN = (n) => n >= 1e9 ? (n / 1e9).toFixed(2) + "B" : n >= 1e6 ? (n / 1e6).toFixed(2) + "M" : num(Math.round(n));
+function devCard(r) {
+  const f = r.facts || {};
+  const box = el("div", "chat-scan");
+  const head = el("div", "cs-head");
+  const id = el("div", "cs-id");
+  id.append(el("b", "", "Dev of " + (f.name || "token") + (f.symbol ? " $" + f.symbol : "")), el("small", "", "Launch wallet " + f.dev.slice(0, 6) + "…" + f.dev.slice(-4)));
+  const v = el("div", "cs-verdict " + (DV_CLASS[r.verdict] || "medium")); v.append(el("span", "", r.verdict));
+  head.append(id, v); box.append(head);
+  const ul = el("ul", "cs-flags");
+  (r.flags || []).slice(0, 4).forEach((x) => { const li = el("li", x.level); li.append(el("i", "", SC_ICON[x.level] || ""), el("span", "", x.title)); ul.append(li); });
+  if (ul.children.length) box.append(ul);
+  box.append(el("p", "cs-facts", [`bought ${bigN(f.launch_buy + f.bought)}`, `sold ${bigN(f.sold)}`, `burned ${bigN(f.burned)}`, `holds ${f.balance_pct}% now`].join(" · ")));
+  const more = el("button", "cs-more", "Open full dev report →"); more.type = "button";
+  more.onclick = () => { if (openDevFull) openDevFull(r); };
+  box.append(more);
+  return box;
+}
+function devSummary(r) {
+  const f = r.facts || {};
+  const lines = [`Dev check of ${f.name || "token"} $${f.symbol || ""} (${f.token}): ${r.verdict}. Launch wallet ${f.dev}.`,
+    `Bought at launch ${bigN(f.launch_buy)}, bought later ${bigN(f.bought)}, sold ${bigN(f.sold)} (${f.sold_share}% of what it got), moved ${bigN(f.moved)} to ${f.wallets_moved_to} wallet(s), burned ${bigN(f.burned)}, holds ${f.balance_pct}% of supply now.`];
+  (r.flags || []).forEach((x) => lines.push(`- [${x.level}] ${x.title}: ${x.detail}`));
+  return lines.join("\n");
 }
 const SC_LEVEL = { low: "Low risk", medium: "Medium risk", high: "High risk" };
 const SC_ICON = { red: "!", amber: "~", green: "✓" };
@@ -1298,12 +1327,21 @@ async function chatScan(text, intent, t) {
       const list = el("div", "cs-pick");
       m.forEach((x) => {
         const b = el("button", "", `${x.name || "$" + x.symbol} · ${x.token.slice(0, 6)}…${x.token.slice(-4)}${x.liquidity ? " · $" + num(Math.round(x.liquidity)) + " liq" : ""}`);
-        b.type = "button"; b.onclick = () => { if (!chatBusy) sendChat("Check " + x.token); };
+        b.type = "button"; b.onclick = () => { if (!chatBusy) sendChat((intent.dev ? "Check the dev of " : "Check ") + x.token); };
         list.append(b);
       });
       t.append(list); records.push({ role: "assistant", content: msg + " " + m.map((x) => x.token).join(", ") }); return;
     }
     ca = m[0].token;
+  }
+  if (intent.dev) {
+    const res = await fetch("/api/devcheck?token=" + encodeURIComponent(ca)); const d = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(d.detail || "Couldn't trace that dev right now.");
+    t.classList.remove("typing");
+    t.querySelector("p").textContent = d.verdict === "Looks clean" ? "I traced the launch wallet. Nothing alarming, but here's the full picture." : d.verdict === "Watch closely" ? "I traced the launch wallet. A few moves worth knowing about:" : "I traced the launch wallet, and I'd be careful. Look at this:";
+    t.append(devCard(d));
+    records.push({ role: "assistant", content: devSummary(d) });
+    return;
   }
   const r = await api("/api/scan", { token: ca });
   t.classList.remove("typing");
@@ -1447,7 +1485,7 @@ loadQuota();
     $("scanErr").textContent = "";
     if (!/^0x[0-9a-fA-F]{40}$/.test(ca)) { $("scanErr").textContent = "Paste a full contract address that starts with 0x (42 characters)."; return; }
     const b = $("scanGo"), t = b.textContent; b.disabled = true; b.textContent = "Reading the chain…";
-    try { show(await api("/api/scan", { token: ca })); history.replaceState(null, "", "#scan"); }
+    try { show(await api("/api/scan", { token: ca })); $("scStale").hidden = true; history.replaceState(null, "", "#scan"); loadRecent(); }
     catch (err) { $("scanErr").textContent = err.message; }
     finally { b.disabled = false; b.textContent = t; }
   }
@@ -1456,7 +1494,8 @@ loadQuota();
   const setMode = (m) => {
     mode = m; document.querySelectorAll(".sc-mode button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.m === m)));
     $("scanGo").textContent = m === "dev" ? "Check dev" : "Scan";
-    $("scanCa").placeholder = m === "dev" ? "0x… token contract to check its dev" : "0x… token contract address";
+    $("scanCa").placeholder = m === "dev" ? "0x… address or $TICKER" : "0x… token contract address";
+    $("scanCa").maxLength = 42;
     $("scanOut").hidden = m === "dev" || !$("scanOut").dataset.has; $("devOut").hidden = m !== "dev" || !$("devOut").dataset.has;
   };
   document.querySelectorAll(".sc-mode button").forEach((b) => b.onclick = () => setMode(b.dataset.m));
@@ -1486,7 +1525,15 @@ loadQuota();
   async function runDev(ca) {
     ca = (ca || "").trim();
     $("scanErr").textContent = "";
-    if (!/^0x[0-9a-fA-F]{40}$/.test(ca)) { $("scanErr").textContent = "Paste a full contract address that starts with 0x (42 characters)."; return; }
+    if (/^\$?[A-Za-z][A-Za-z0-9]{1,15}$/.test(ca)) {
+      try {
+        const m = ((await api("/api/scan/find?q=" + encodeURIComponent(ca.replace(/^\$/, "").toUpperCase()))).matches || []);
+        if (!m.length) { $("scanErr").textContent = `Couldn't find ${ca.startsWith("$") ? ca : "$" + ca} on Robinhood Chain. Paste its contract address instead.`; return; }
+        if (m.length > 1 && m[0].source !== "orynx") $("scanErr").textContent = `${m.length} tokens use that ticker. Checking the one with the most liquidity: ${m[0].token.slice(0, 6)}…${m[0].token.slice(-4)}. Paste an address to pick another.`;
+        ca = m[0].token; $("scanCa").value = ca;
+      } catch (err) { $("scanErr").textContent = err.message; return; }
+    }
+    if (!/^0x[0-9a-fA-F]{40}$/.test(ca)) { $("scanErr").textContent = "Paste a contract address (0x…) or a ticker like $ORYNX."; return; }
     const b = $("scanGo"), t = b.textContent; b.disabled = true; b.textContent = "Tracing the dev…";
     try {
       const r = await fetch("/api/devcheck?token=" + encodeURIComponent(ca)); const d = await r.json().catch(() => ({}));
@@ -1495,6 +1542,34 @@ loadQuota();
     } catch (err) { $("scanErr").textContent = err.message; }
     finally { b.disabled = false; b.textContent = t; }
   }
+  // ---- recently scanned ----
+  const ago = (t) => { const s = Math.max(1, Date.now() / 1000 - t); return s < 3600 ? Math.round(s / 60) + " min ago" : s < 86400 ? Math.round(s / 3600) + " h ago" : Math.round(s / 86400) + " d ago"; };
+  async function loadRecent() {
+    try {
+      const d = await (await fetch("/api/scan/recent")).json();
+      const items = (d && d.items) || []; const list = $("scRecentList"); list.replaceChildren();
+      $("scRecent").hidden = !items.length;
+      items.forEach((it) => {
+        const li = document.createElement("li"); const b = document.createElement("button"); b.type = "button"; b.className = "sc-ri";
+        const dot = document.createElement("i"); dot.className = it.verdict;
+        const nm = document.createElement("b"); nm.textContent = (it.name || "Unknown") + (it.symbol ? " $" + it.symbol : "");
+        const sc = document.createElement("span"); sc.className = "sc-rs " + it.verdict; sc.textContent = (LEVEL[it.verdict] || it.verdict) + " · " + it.score;
+        const tm = document.createElement("small"); tm.textContent = ago(it.t);
+        b.append(dot, nm, sc, tm);
+        b.onclick = async () => {
+          try {
+            const r = await (await fetch("/api/scan/last?token=" + it.token)).json();
+            if (!r || !r.token) throw new Error();
+            $("scanCa").value = r.token; setMode("token"); show(r);
+            const st = $("scStale"); st.hidden = false; st.textContent = `Saved report from ${ago((r.facts && r.facts.checked) || it.t)}. Press Scan for fresh data.`;
+          } catch (_) { $("scanCa").value = it.token; setMode("token"); run(it.token); }
+        };
+        li.append(b); list.append(li);
+      });
+    } catch (_) {}
+  }
+  loadRecent(); setInterval(() => { if (!document.hidden) loadRecent(); }, 60000);
+  openDevFull = (r) => { $("scanCa").value = r.facts.token; location.hash = "#scan"; setTimeout(() => { setMode("dev"); showDev(r); }, 60); };
   $("scDevBtn").onclick = () => { const ca = $("scAddr").textContent.trim(); $("scanCa").value = ca; setMode("dev"); runDev(ca); };
   openFullScan = (r) => { $("scanCa").value = r.token; location.hash = "#scan"; setTimeout(() => show(r), 60); };
   form.addEventListener("submit", (e) => { e.preventDefault(); (mode === "dev" ? runDev : run)($("scanCa").value); });

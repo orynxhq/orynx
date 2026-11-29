@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Michroma&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app.css?v=34">
+<link rel="stylesheet" href="/app.css?v=36">
 </head>
 <body>
 
@@ -304,7 +304,9 @@
             <li><b>Launch kits</b>Names, logos, X header, story, posts and a launch thread from one sentence.</li>
             <li><b>Si Dev</b>An AI dev to talk your launch through, and check any token from the chat.</li>
             <li><b>Red flag scanner</b>Reads a contract, its owner, the pons launch and holders on-chain.</li>
-            <li><b>Mini sites</b>A page for every token with an address check, live numbers and chart.</li>
+            <li><b>Dev wallet checker</b>Traces a token's launch wallet: what the dev bought, sold, moved and burned. Picked by holders.</li>
+            <li><b>Community</b>Idea wall, kit of the day and the latest tokens the community scanned.</li>
+            <li><b>Mini sites</b>A page for every token with an address check, live numbers and chart, in six themes.</li>
             <li><b>$ORYNX in the open</b>Public burn tracker, DEX Screener profile, verified on HEY Research.</li>
           </ul>
         </div>
@@ -318,8 +320,7 @@
             </ul></div>
             <div class="road-g"><h4>Safety</h4><ul>
               <li><b>Token alerts</b>Follow a token and hear about it when its scan result changes.</li>
-              <li><b>Dev wallet check</b>See whether a token's creator has sold big or walked away before.</li>
-              <li><b>Scan history</b>Watch how a token's risk score changes over time.</li>
+              <li><b>Risk over time</b>Watch how a token's risk score changes from scan to scan.</li>
               <li><b>New on pons watchlist</b>Fresh pons launches in one list, each one already scanned.</li>
             </ul></div>
             <div class="road-g"><h4>For $ORYNX holders</h4><ul>
@@ -328,7 +329,6 @@
               <li><b>Holder badge in the gallery</b>Kits made by holders get a mark in the community gallery.</li>
             </ul></div>
             <div class="road-g"><h4>Mini sites</h4><ul>
-              <li><b>More themes</b>New looks beyond Night, Pop and Paper.</li>
               <li><b>Visitor stats</b>See how many people visit your token's mini site.</li>
               <li><b>Team and lore pages</b>Add your team, roadmap and story to the mini site.</li>
               <li><b>Embeddable token card</b>A small token card you can place on any other website.</li>
@@ -559,6 +559,7 @@
           <button type="button">Help me pick a name and ticker</button>
           <button type="button">How do I grow a community from zero?</button>
           <button type="button">Check $ORYNX for red flags</button>
+          <button type="button">Who is the dev of $ORYNX?</button>
         </div>
         <form class="chat-in" id="chatForm" autocomplete="off">
           <textarea id="chatText" rows="1" maxlength="1000" placeholder="Ask about your launch, or paste a token to check" aria-label="Message Si Dev"></textarea>
@@ -591,6 +592,7 @@
         <div class="sc-facts" id="scFacts"></div>
         <p class="sc-miss" id="scMiss"></p>
         <div class="sc-links"><button type="button" class="sc-devbtn" id="scDevBtn">Check the dev wallet</button><a id="scExplorer" target="_blank" rel="noopener">View on explorer</a><a id="scPons" target="_blank" rel="noopener">Open on pons</a></div>
+        <p class="sc-stale" id="scStale" hidden></p>
         <p class="sc-note">Automated on-chain checks plus an AI summary. It can miss things and it is not financial advice. Always do your own research.</p>
       </div>
       <div class="sc-out dv-out" id="devOut" hidden aria-live="polite">
@@ -604,6 +606,10 @@
         <p class="sc-note">Read straight from Robinhood Chain: the pons launch event, the launch transaction and every transfer in and out of the launch wallet. A dev can also hold tokens in wallets we can't link, so treat this as one signal, not the whole story.</p>
       </div>
       <p class="sc-quota" id="scanQuota"></p>
+      <div class="sc-recent" id="scRecent" hidden>
+        <div class="sc-rh"><h3>Recently scanned</h3><small>Latest tokens the community checked. Tap one to see its last report.</small></div>
+        <ol class="sc-rl" id="scRecentList"></ol>
+      </div>
     </div>
   </section>
 
@@ -662,7 +668,7 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=32"></script>
-<script src="/features.js?v=3" defer></script>
+<script src="/app.js?v=34"></script>
+<script src="/features.js?v=4" defer></script>
 </body>
 </html>
