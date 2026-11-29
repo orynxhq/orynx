@@ -134,11 +134,10 @@ def install(app, g):
                 c[4] = p
         candles = [buckets[k] for k in sorted(buckets)]
         # a candle opens where the previous one closed, so gaps don't show fake jumps
-        for i in range(1, len(candles)):
-            prev_close = candles[i - 1][4]
-            candles[i][1] = prev_close
-            candles[i][2] = max(candles[i][2], prev_close)
-            candles[i][3] = min(candles[i][3], prev_close)
+        for prev, cur in zip(candles, candles[1:]):
+            cur[1] = prev[4]
+            cur[2] = max(cur[2], prev[4])
+            cur[3] = min(cur[3], prev[4])
         out = {"present": bool(candles), "range": range, "size": size, "candles": candles}
         memo["c:" + range] = (out, time.time())
         return out
