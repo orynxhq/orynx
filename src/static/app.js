@@ -324,6 +324,7 @@ $("form").addEventListener("submit", async (ev) => {
 
 document.querySelectorAll(".mode").forEach((b) => b.onclick = () => pickMode(b.dataset.mode));
 $("walletBtn").onclick = connectWallet;
+$("circOn").addEventListener("change", () => { $("circState").textContent = $("circOn").checked ? "On" : "Off"; });
 $("ownToggle").onclick = () => {
   const openIt = $("own").hidden;
   $("own").hidden = !openIt; $("ownToggle").setAttribute("aria-expanded", String(openIt));
