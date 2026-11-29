@@ -1439,7 +1439,7 @@ loadQuota();
     $("scMiss").textContent = (f.missing || []).length ? "Couldn't check: " + f.missing.join(", ") + "." : "";
     $("scExplorer").href = "https://robin.etherscan.io/token/" + r.token;
     $("scPons").href = "https://ponsfamily.com/launchpad/" + r.token; $("scPons").hidden = !f.pons;
-    $("scanOut").hidden = false;
+    $("scanOut").dataset.has = "1"; $("scanOut").hidden = false; $("devOut").hidden = true;
     requestAnimationFrame(() => $("scanOut").scrollIntoView({ behavior: smooth(), block: "start" }));
   }
   async function run(ca) {
@@ -1451,9 +1451,54 @@ loadQuota();
     catch (err) { $("scanErr").textContent = err.message; }
     finally { b.disabled = false; b.textContent = t; }
   }
+  // ---- dev wallet checker ----
+  let mode = "token";
+  const setMode = (m) => {
+    mode = m; document.querySelectorAll(".sc-mode button").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.m === m)));
+    $("scanGo").textContent = m === "dev" ? "Check dev" : "Scan";
+    $("scanCa").placeholder = m === "dev" ? "0x… token contract to check its dev" : "0x… token contract address";
+    $("scanOut").hidden = m === "dev" || !$("scanOut").dataset.has; $("devOut").hidden = m !== "dev" || !$("devOut").dataset.has;
+  };
+  document.querySelectorAll(".sc-mode button").forEach((b) => b.onclick = () => setMode(b.dataset.m));
+  const age = (s) => s < 3600 ? Math.max(1, Math.round(s / 60)) + " min" : s < 172800 ? Math.round(s / 3600) + " h" : Math.round(s / 86400) + " days";
+  function showDev(r) {
+    const f = r.facts || {};
+    $("dvName").textContent = (f.name || "Unknown token") + (f.symbol ? " $" + f.symbol : "");
+    $("dvDev").textContent = f.dev;
+    $("dvLevel").textContent = r.verdict;
+    $("dvVerdict").className = "sc-verdict " + (r.verdict === "High risk" ? "high" : r.verdict === "Watch closely" ? "medium" : "low");
+    const ul = $("dvFlags"); ul.replaceChildren();
+    (r.flags || []).forEach((x) => {
+      const li = document.createElement("li"); li.className = x.level;
+      const i = document.createElement("i"); i.textContent = ICON[x.level] || "";
+      const d = document.createElement("div"); const b = document.createElement("b"); b.textContent = x.title;
+      const p = document.createElement("p"); p.textContent = x.detail; d.append(b, p); li.append(i, d); ul.append(li);
+    });
+    const facts = [["Bought at launch", big(f.launch_buy) + (f.launch_buy_pct ? " (" + f.launch_buy_pct + "%)" : "")], ["Bought later", big(f.bought)],
+      ["Sold", big(f.sold)], ["Moved to other wallets", big(f.moved)], ["Burned", big(f.burned)],
+      ["Holds now", big(f.balance) + " (" + f.balance_pct + "%)"], ["First sell", f.first_sell_after == null ? "None yet" : age(f.first_sell_after) + " after launch"], ["Wallet transactions", num(f.dev_txs)]];
+    $("dvFacts").replaceChildren(...facts.map(([k, v]) => { const d = document.createElement("div"); const s = document.createElement("small"); s.textContent = k; const b = document.createElement("b"); b.textContent = v; d.append(s, b); return d; }));
+    $("dvWallet").href = "https://robin.etherscan.io/address/" + f.dev;
+    $("dvTx").href = "https://robin.etherscan.io/tx/" + f.launch_tx;
+    $("devOut").dataset.has = "1"; $("devOut").hidden = false; $("scanOut").hidden = true;
+    requestAnimationFrame(() => $("devOut").scrollIntoView({ behavior: smooth(), block: "start" }));
+  }
+  async function runDev(ca) {
+    ca = (ca || "").trim();
+    $("scanErr").textContent = "";
+    if (!/^0x[0-9a-fA-F]{40}$/.test(ca)) { $("scanErr").textContent = "Paste a full contract address that starts with 0x (42 characters)."; return; }
+    const b = $("scanGo"), t = b.textContent; b.disabled = true; b.textContent = "Tracing the dev…";
+    try {
+      const r = await fetch("/api/devcheck?token=" + encodeURIComponent(ca)); const d = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(d.detail || "Couldn't check that dev right now.");
+      showDev(d);
+    } catch (err) { $("scanErr").textContent = err.message; }
+    finally { b.disabled = false; b.textContent = t; }
+  }
+  $("scDevBtn").onclick = () => { const ca = $("scAddr").textContent.trim(); $("scanCa").value = ca; setMode("dev"); runDev(ca); };
   openFullScan = (r) => { $("scanCa").value = r.token; location.hash = "#scan"; setTimeout(() => show(r), 60); };
-  form.addEventListener("submit", (e) => { e.preventDefault(); run($("scanCa").value); });
-  $("scanOrynx").onclick = () => { const ca = (($("caHome") && $("caHome").textContent.trim()) || "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20"); $("scanCa").value = ca; run(ca); };
+  form.addEventListener("submit", (e) => { e.preventDefault(); (mode === "dev" ? runDev : run)($("scanCa").value); });
+  $("scanOrynx").onclick = () => { const ca = (($("caHome") && $("caHome").textContent.trim()) || "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20"); $("scanCa").value = ca; (mode === "dev" ? runDev : run)(ca); };
 })();
 
 // ---------- hero live demo: an idea is typed, Si Dev builds the kit card in front of you ----------

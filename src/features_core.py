@@ -1018,3 +1018,4 @@ def install(app, g):
     g["_chain"] = {"info_launch": _info_launch, "bonding_token": _bonding_token, "log_window": _log_window,
                    "info_token": _info_token, "block_latest": _block_latest, "time_block": _time_block,
                    "pad": _pad, "word": _word, "text_abi": _text_abi, "PONS_V2": PONS_V2}
+    g["T_LAUNCH_PONS"] = T_LAUNCH

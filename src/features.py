@@ -113,6 +113,8 @@ def install(app, g):
     ideas.install(app, g)
     import market
     market.install(app, g)
+    import devcheck
+    devcheck.install(app, g)
     try:
         _install_hey(app)
     except Exception:

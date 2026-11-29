@@ -27,7 +27,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Michroma&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="/app.css?v=33">
+<link rel="stylesheet" href="/app.css?v=34">
 </head>
 <body>
 
@@ -574,6 +574,7 @@
     <div class="shell">
       <div class="sc-head"><span class="st-ic big"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v5M12 16.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
         <div><h2>Red flag scanner</h2><p>Paste a token contract on Robinhood Chain. We read the code, the owner, the pons launch and the holder spread straight from the chain, then Si Dev tells you what it means in plain English.</p></div></div>
+      <div class="sc-mode" role="tablist" aria-label="What to check"><button type="button" data-m="token" aria-selected="true">Token scan</button><button type="button" data-m="dev" aria-selected="false">Dev wallet <span class="nw">New</span></button></div>
       <form class="sc-form" id="scanForm" autocomplete="off">
         <input id="scanCa" maxlength="42" placeholder="0x… token contract address" spellcheck="false" aria-label="Token contract address">
         <button class="pill solid" id="scanGo" type="submit">Scan</button>
@@ -589,8 +590,18 @@
         <ul class="sc-flags" id="scFlags"></ul>
         <div class="sc-facts" id="scFacts"></div>
         <p class="sc-miss" id="scMiss"></p>
-        <div class="sc-links"><a id="scExplorer" target="_blank" rel="noopener">View on explorer</a><a id="scPons" target="_blank" rel="noopener">Open on pons</a></div>
+        <div class="sc-links"><button type="button" class="sc-devbtn" id="scDevBtn">Check the dev wallet</button><a id="scExplorer" target="_blank" rel="noopener">View on explorer</a><a id="scPons" target="_blank" rel="noopener">Open on pons</a></div>
         <p class="sc-note">Automated on-chain checks plus an AI summary. It can miss things and it is not financial advice. Always do your own research.</p>
+      </div>
+      <div class="sc-out dv-out" id="devOut" hidden aria-live="polite">
+        <div class="sc-top">
+          <div><small class="sc-lbl">Launch wallet of</small><h3 id="dvName">-</h3><code id="dvDev"></code></div>
+          <div class="sc-verdict" id="dvVerdict"><span id="dvLevel">-</span></div>
+        </div>
+        <ul class="sc-flags" id="dvFlags"></ul>
+        <div class="sc-facts" id="dvFacts"></div>
+        <div class="sc-links"><a id="dvWallet" target="_blank" rel="noopener">Dev wallet on explorer</a><a id="dvTx" target="_blank" rel="noopener">Launch transaction</a></div>
+        <p class="sc-note">Read straight from Robinhood Chain: the pons launch event, the launch transaction and every transfer in and out of the launch wallet. A dev can also hold tokens in wallets we can't link, so treat this as one signal, not the whole story.</p>
       </div>
       <p class="sc-quota" id="scanQuota"></p>
     </div>
@@ -651,7 +662,7 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=31"></script>
+<script src="/app.js?v=32"></script>
 <script src="/features.js?v=3" defer></script>
 </body>
 </html>
