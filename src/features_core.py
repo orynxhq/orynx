@@ -1016,7 +1016,11 @@ def install(app, g):
                         f'<a class="lnk" href="https://robin.etherscan.io/token/{c}" target="_blank" rel="noopener">View on explorer</a></div></div>'
                         f'<div class="bond" id="bond" hidden data-src="/s/{slug}/bonding"><div class="bond-t"><span>pons curve</span><b id="bp">0%</b></div>'
                         '<div class="bar"><i id="bf"></i></div><p id="bn"></p></div></section>')
-        features = "".join(f'<li>{e(f)}</li>' for f in s["features"]) or f'<li>{e(s["tagline"])}</li>'
+        icons = ['<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>', '<path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m8.5 12 2.5 2.5 4.5-5"/>',
+                 '<path d="M4 19V5M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/>', '<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6"/>',
+                 '<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>', '<path d="M4 12h16M12 4v16"/>']
+        fl = s["features"] or [s["tagline"]]
+        features = "".join(f'<li><span class="fi" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">{icons[i % len(icons)]}</svg></span>{e(f)}</li>' for i, f in enumerate(fl))
         steps = [("Get ETH on Robinhood Chain", "Bridge or buy a little ETH in a wallet that supports Robinhood Chain.")]
         if s["ca"]:
             steps += [("Open pons", f"Go to ponsfamily.com and find {tk or s['name']}."),
@@ -1053,6 +1057,8 @@ def install(app, g):
                  "TITLE_FEATURES": "The lore" if s["mode"] == "meme" else "What it does", "FEATURES": features, "STEPS": steps_html,
                  "TICKER_BIG": e(tk or s["name"]), "BUY_HREF": f"https://ponsfamily.com/launchpad/{s['ca']}" if s["ca"] else "",
                  "BODY_CLASS": "has-ca" if s["ca"] else "",
+                 "STATUS": "Live on pons" if s["ca"] else "Launching soon", "DASH": "\u2014",
+                 "CA_SHORT": f'{s["ca"][:6]}\u2026{s["ca"][-4:]}' if s["ca"] else "Coming at launch",
                  "STORY": story_html, "TEAM": team_html, "ROADMAP": road_html,
                  "NAV_EXTRA": ('<a class="t" href="#team-h">Team</a>' if team_html else "") + ('<a class="t" href="#road-h">Roadmap</a>' if road_html else ""), "FOLLOW": follow, "THEME": s["theme"], **w}
         tpl = _cache.get("tpl_site")

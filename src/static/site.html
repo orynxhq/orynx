@@ -237,6 +237,85 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
 @media (max-width:560px){.team{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tm{padding:18px}.tm-av{width:48px;height:48px;font-size:17px}.tm b{font-size:17px}}
 @media (max-width:860px){.story{grid-template-columns:1fr;gap:12px}.mk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.mk-plot svg{height:240px}.rm{grid-template-columns:1fr;gap:2px}}
 @media (prefers-reduced-motion:reduce){h1 .c,.hero .tag,.hero .cta,.hero .chips{animation:none;opacity:1;transform:none;filter:none}.coin.idle,.rm.now::before{animation:none}}
+
+/* ---------- premium layer ---------- */
+.stage{width:min(400px,100%)}
+.tcard{position:relative;padding:22px 22px 20px;border-radius:calc(var(--r) + 10px);background:linear-gradient(155deg,color-mix(in srgb,var(--acc) 16%,var(--card)),var(--card) 48%,color-mix(in srgb,var(--bg) 60%,var(--card)));border:var(--bw) solid color-mix(in srgb,var(--acc) 35%,var(--line));box-shadow:0 50px 120px -40px rgba(0,0,0,.75),0 0 0 1px rgba(255,255,255,.04) inset,0 0 80px -30px color-mix(in srgb,var(--acc) 60%,transparent);transform-style:preserve-3d;transition:transform .5s cubic-bezier(.2,.8,.2,1);overflow:hidden;--mx:50%;--my:30%}
+.tc-foil{position:absolute;inset:0;pointer-events:none;background:conic-gradient(from 120deg at var(--mx) var(--my),#ff6ec7,#7afcff,#feff9c,#b28dff,#ff6ec7);mix-blend-mode:overlay;opacity:.16}
+.tc-shine{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at var(--mx) var(--my),rgba(255,255,255,.22),transparent 45%)}
+.tc-top{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;font-weight:700}
+.tc-chain{display:inline-flex;align-items:center;gap:8px;color:var(--muted)}
+.tc-chain i{width:8px;height:8px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 4px color-mix(in srgb,var(--acc) 22%,transparent)}
+.tc-st{padding:5px 11px;border-radius:999px;background:color-mix(in srgb,var(--acc) 20%,transparent);color:var(--ink);white-space:nowrap}
+.tcard .coin{width:62%;margin:22px auto 18px}
+.tc-name{position:relative;text-align:center}
+.tc-name b{display:block;font-family:var(--disp);font-weight:{{H1_WEIGHT}};font-size:clamp(24px,2.6vw,32px);line-height:1.1;letter-spacing:{{H1_TRACK}};overflow-wrap:anywhere}
+.tc-name span{display:block;margin-top:4px;font-weight:700;color:var(--acc);letter-spacing:.06em}
+.tc-grid{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:18px;border-radius:calc(var(--r) - 4px);border:var(--bw) solid var(--line);background:color-mix(in srgb,var(--bg) 45%,transparent)}
+.tc-grid div{padding:11px 12px;min-width:0}.tc-grid div+div{border-left:var(--bw) solid var(--line)}
+.tc-grid small{display:block;font-size:11px;color:var(--muted);font-weight:600}
+.tc-grid b{display:block;font-size:15px;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tc-ca{position:relative;display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:12px;font-size:12px;color:var(--muted)}
+.tc-ca code{font:600 13px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink)}
+.coin.spin{animation-delay:.35s}
+
+.facts{margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-self:start}
+.facts div{padding:18px 20px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.facts dt{font-size:13px;color:var(--muted);font-weight:600}
+.facts dd{margin:4px 0 0;font-family:var(--disp);font-weight:{{H2_WEIGHT}};font-size:20px}
+.about{grid-template-columns:minmax(0,1.2fr) minmax(0,.8fr)}
+
+.feats{gap:14px;border-top:0}
+.feats li,.feats li+li{padding:26px;border:var(--bw) solid var(--line);border-left:var(--bw) solid var(--line);border-radius:var(--r);background:linear-gradient(160deg,color-mix(in srgb,var(--acc) 9%,var(--card)),var(--card) 55%);box-shadow:var(--shadow);transition:transform .25s,border-color .25s}
+.feats li:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.feats li::before{display:none}
+.feats .fi{display:grid;place-items:center;width:48px;height:48px;border-radius:14px;margin-bottom:18px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.feats .fi svg{width:24px;height:24px}
+[data-theme="pop"] .feats .fi{color:var(--ink);background:var(--acc)}
+
+.steps{gap:14px}.steps::before{display:none}
+.step{padding:24px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.step .n{background:var(--acc);color:var(--acc-ink);border-color:var(--acc)}
+
+.stats{gap:12px;border-bottom:0;margin-top:-30px}
+.stats div,.stats div+div{padding:20px 22px;border:var(--bw) solid var(--line);border-radius:var(--r);background:var(--card);box-shadow:var(--shadow)}
+
+.end{border-top:0;margin-top:40px;padding:72px 24px;border-radius:calc(var(--r) + 12px);border:var(--bw) solid var(--line);background:radial-gradient(70% 90% at 50% 0%,color-mix(in srgb,var(--acc) 22%,transparent),transparent 70%),var(--card);box-shadow:var(--shadow)}
+.end img{width:96px;height:96px;box-shadow:0 0 60px -10px var(--acc)}
+
+.orx2{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.7fr);gap:28px;align-items:center;margin:56px 0 28px;padding:34px 36px;border-radius:calc(var(--r) + 12px);text-decoration:none;color:#fff;background:radial-gradient(80% 120% at 100% 0%,rgba(140,110,255,.35),transparent 60%),radial-gradient(60% 90% at 0% 100%,rgba(57,255,136,.14),transparent 60%),#0b0b0d;border:1px solid rgba(255,255,255,.12);box-shadow:0 40px 100px -40px rgba(0,0,0,.8);position:relative;overflow:hidden}
+.orx2:hover .o-btn{transform:translateY(-2px)}
+.o-k{display:inline-flex;align-items:center;gap:8px;font:700 13px system-ui,sans-serif;color:#bdbdbd}
+.o-k svg{width:18px;height:18px;color:#fff}
+.orx2 b{display:block;margin:12px 0 10px;font:800 clamp(22px,2.6vw,30px)/1.15 system-ui,-apple-system,sans-serif;letter-spacing:-.02em}
+.orx2 p{margin:0 0 20px;color:#bdbdbd;font:400 16px/1.55 system-ui,sans-serif;max-width:46ch}
+.o-btn{display:inline-flex;align-items:center;min-height:50px;padding:0 24px;border-radius:999px;background:#fff;color:#000;font:700 16px system-ui,sans-serif;transition:transform .2s}
+.o-r{position:relative;height:190px}
+.o-r i{position:absolute;top:10px;left:50%;width:116px;height:156px;border-radius:16px;background:linear-gradient(160deg,color-mix(in srgb,var(--a) 30%,var(--c)),var(--c) 60%);border:1px solid rgba(255,255,255,.14);box-shadow:0 20px 40px -14px rgba(0,0,0,.8)}
+.o-r i::before{content:"";position:absolute;left:50%;top:22px;width:54px;height:54px;margin-left:-27px;border-radius:50%;background:var(--a);box-shadow:0 0 0 5px color-mix(in srgb,var(--a) 35%,transparent)}
+.o-r i::after{content:"";position:absolute;left:18px;right:18px;top:96px;height:9px;border-radius:5px;background:rgba(255,255,255,.55);box-shadow:0 18px 0 -1px rgba(255,255,255,.2)}
+.o-r i:nth-child(1){transform:translateX(-120%) rotate(-14deg)}.o-r i:nth-child(2){transform:translateX(-80%) rotate(-5deg)}.o-r i:nth-child(3){transform:translateX(-30%) rotate(5deg)}.o-r i:nth-child(4){transform:translateX(15%) rotate(14deg)}
+.orx2:hover .o-r i:nth-child(1){transform:translateX(-135%) rotate(-18deg)}.orx2:hover .o-r i:nth-child(4){transform:translateX(30%) rotate(18deg)}
+.o-r i{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.band span{font-size:clamp(52px,11vw,150px)}
+
+@media (max-width:860px){
+  .hero{padding:28px 0 64px}
+  .stage{order:-1;width:min(330px,88%);margin-top:8px}
+  .about{grid-template-columns:1fr;gap:22px}
+  .stats{margin-top:-20px}
+  .stats div+div{border-left:var(--bw) solid var(--line)}
+  .stats div:nth-child(n+3){border-top:var(--bw) solid var(--line)}
+  .stats div:nth-child(3){padding-left:22px;border-left:var(--bw) solid var(--line)}
+  .feats li,.feats li+li{padding:22px;border-bottom:var(--bw) solid var(--line)}
+  .step{display:grid;grid-template-columns:48px 1fr;column-gap:16px;padding:20px}
+  .orx2{grid-template-columns:1fr;padding:28px 24px;gap:8px}
+  .tc-grid div{padding:10px 8px}.tc-grid b{font-size:14px;text-overflow:clip}.tcard{padding:18px 16px}
+  .o-r{order:-1;height:150px;transform:scale(.8);transform-origin:50% 0;margin:0 0 6px}
+  .end{padding:56px 20px}
+}
+@media (max-width:860px){.fx{opacity:.5}}
+@media (prefers-reduced-motion:reduce){.tcard,.o-r i,.feats li{transition:none}}
 </style>
 </head>
 <body class="{{BODY_CLASS}}" data-theme="{{THEME}}">
@@ -255,7 +334,14 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
       <div class="cta">{{CTA}}</div>
     </div>
     <div class="stage" aria-hidden="true">
-      <div class="coin spin" id="coin"><div class="face"><img src="{{PATH}}/logo.png" alt=""></div><div class="face back"><img src="{{PATH}}/logo.png" alt=""></div></div>
+      <div class="tcard" id="tcard">
+        <div class="tc-foil"></div><div class="tc-shine"></div>
+        <div class="tc-top"><span class="tc-chain"><i></i>Robinhood Chain</span><span class="tc-st">{{STATUS}}</span></div>
+        <div class="coin spin" id="coin"><div class="face"><img src="{{PATH}}/logo.png" alt=""></div><div class="face back"><img src="{{PATH}}/logo.png" alt=""></div></div>
+        <div class="tc-name"><b>{{NAME}}</b><span>{{TICKER_DOLLAR_OR}}</span></div>
+        <div class="tc-grid"><div><small>Price</small><b id="tcP">{{DASH}}</b></div><div><small>Holders</small><b id="tcH">{{DASH}}</b></div><div><small>Launchpad</small><b>pons</b></div></div>
+        <div class="tc-ca"><span>Contract</span><code>{{CA_SHORT}}</code></div>
+      </div>
       <div class="shadow"></div>
     </div>
   </div>
@@ -277,8 +363,8 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
     </section>
 
     <section class="about" aria-labelledby="about-h">
-      <h2 id="about-h">About {{NAME}}</h2>
-      <p>{{DESCRIPTION}}</p>
+      <div><h2 id="about-h">About {{NAME}}</h2><p>{{DESCRIPTION}}</p></div>
+      <dl class="facts"><div><dt>Ticker</dt><dd>{{TICKER_DOLLAR_OR}}</dd></div><div><dt>Chain</dt><dd>Robinhood Chain</dd></div><div><dt>Launchpad</dt><dd>pons</dd></div><div><dt>Status</dt><dd>{{STATUS}}</dd></div></dl>
     </section>
 
     <section aria-labelledby="pts-h">
@@ -303,7 +389,13 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
       <div class="share"><a class="btn" id="shX" href="#" target="_blank" rel="noopener">Share on X</a><button class="btn" type="button" id="shLink">Copy page link</button></div>
     </section>
 
-    <a class="orx" href="https://orynxai.xyz/?ref=minisite-cta" target="_blank" rel="noopener"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="currentColor" stroke-width="54"/><circle cx="362.1" cy="149.9" r="34" fill="currentColor"/></svg><span><b>Launching a coin too?</b> This page was made in one sentence with Orynx. Make yours free.</span><i>orynxai.xyz</i></a>
+    <a class="orx2" href="https://orynxai.xyz/?ref=minisite-cta" target="_blank" rel="noopener">
+      <div class="o-l"><span class="o-k"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="currentColor" stroke-width="54"/><circle cx="362.1" cy="149.9" r="34" fill="currentColor"/></svg>Made with Orynx</span>
+        <b>Launching a token? Get a page like this, free.</b>
+        <p>Type one sentence about your idea. Orynx writes the name, draws the logo and publishes your site with live price, chart and roadmap.</p>
+        <span class="o-btn">Build my site free</span></div>
+      <div class="o-r" aria-hidden="true"><i style="--c:#08080a;--a:#c9b8ff"></i><i style="--c:#050806;--a:#39ff88"></i><i style="--c:#09051a;--a:#ff4fd8"></i><i style="--c:#0c0b09;--a:#d6b25e"></i></div>
+    </a>
 
     <footer>
       <span>Not financial advice. Always check the contract address before you buy.</span>
@@ -323,11 +415,17 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
   if(b2)b2.onclick=function(){copy(b2,'Copy address')};
   var coin=document.getElementById('coin');
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(coin&&!still&&window.matchMedia('(hover: hover)').matches){
-    coin.addEventListener('animationend',function(){coin.classList.remove('spin')});
-    var st=coin.parentNode;
-    st.addEventListener('pointermove',function(e){var r=st.getBoundingClientRect();var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;coin.style.transform='rotateY('+(x*24)+'deg) rotateX('+(-y*24)+'deg)'});
-    st.addEventListener('pointerleave',function(){coin.style.transform=''});
+  var tc=document.getElementById('tcard');
+  if(tc){
+    var setL=function(x,y){tc.style.setProperty('--mx',(x*100)+'%');tc.style.setProperty('--my',(y*100)+'%')};
+    if(!still&&window.matchMedia('(hover: hover)').matches){
+      var stg=tc.parentNode;
+      stg.addEventListener('pointermove',function(e){var r=tc.getBoundingClientRect();var x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;tc.style.transform='rotateY('+((x-.5)*16)+'deg) rotateX('+(-(y-.5)*16)+'deg)';setL(x,y)});
+      stg.addEventListener('pointerleave',function(){tc.style.transform='';setL(.5,.3)});
+    }else if(!still){
+      var t0=performance.now(),sway=function(n){var t=(n-t0)/1000;var x=.5+.35*Math.sin(t*.7),y=.35+.25*Math.cos(t*.5);tc.style.transform='rotateY('+((x-.5)*10)+'deg) rotateX('+(-(y-.35)*8)+'deg)';setL(x,y);if(!document.hidden)requestAnimationFrame(sway)};
+      requestAnimationFrame(sway);document.addEventListener('visibilitychange',function(){if(!document.hidden)requestAnimationFrame(sway)});
+    }
   }
   var bd=document.getElementById('bond');
   if(bd){fetch(bd.dataset.src).then(function(r){return r.json()}).then(function(h){if(!h.present)return;bd.hidden=false;var p=Math.max(0,Math.min(100,h.percent));document.getElementById('bp').textContent=p.toFixed(1)+'%';
@@ -339,7 +437,7 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
   if(ca){fetch('{{PATH}}/live').then(function(r){return r.json()}).then(function(L){
     if(!L.present)return;
     var st=document.getElementById('stats'),cells=[];
-    if(L.holders){cells.push([L.holders.count,'holders']);cells.push([L.holders.top10+'%','held by the top 10']);cells.push([L.holders.burned+'%','burned for good']);}
+    if(L.holders){var th=document.getElementById('tcH');if(th)th.textContent=Number(L.holders.count).toLocaleString('en-US');cells.push([L.holders.count,'holders']);cells.push([L.holders.top10+'%','held by the top 10']);cells.push([L.holders.burned+'%','burned for good']);}
     if(L.bonding){cells.push([L.bonding.graduated?'Graduated':L.bonding.percent+'%',L.bonding.graduated?'liquidity locked':'of the pons curve filled']);}
     if(cells.length>=2){st.innerHTML='';cells.forEach(function(c){var d=document.createElement('div'),b=document.createElement('b'),sp=document.createElement('span');b.textContent=c[0];sp.textContent=c[1];d.append(b,sp);st.append(d)});st.hidden=false;}
     if(L.scan){var v=document.getElementById('verify');if(v){var box=document.createElement('div');box.className='scan';
@@ -422,7 +520,7 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
   function loadMk(){return fetch('{{PATH}}/market?range='+rng).then(function(r){return r.json()}).then(function(d){
     var m=d.market||{};if(!m.present)return;CD=d.candles;
     var ch=m.change24||0,cls=ch>=0?'up':'down';
-    var hp=document.getElementById('heroPx');hp.querySelector('b').textContent=fp(m.price);var em=hp.querySelector('em');em.textContent=pct(ch);em.className=cls;hp.hidden=false;
+    var tp=document.getElementById('tcP');if(tp)tp.textContent=fp(m.price);var hp=document.getElementById('heroPx');hp.querySelector('b').textContent=fp(m.price);var em=hp.querySelector('em');em.textContent=pct(ch);em.className=cls;hp.hidden=false;
     document.getElementById('mkP').textContent=fp(m.price);var mc=document.getElementById('mkC');mc.textContent=pct(ch)+' 24h';mc.className=cls;
     var st=document.getElementById('mkStats');st.innerHTML='';[[fu(m.mcap),'Market cap'],[fu(m.volume24),'24h volume'],[fu(m.liquidity),'Liquidity'],[m.buys24+' / '+m.sells24,'Buys / sells 24h']].forEach(function(x){var dv=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=x[0];s.textContent=x[1];dv.append(b,s);st.append(dv)});
     document.getElementById('mkDs').href=m.url;
