@@ -311,6 +311,10 @@ html[data-mode="light"] .ms-add{border:1px dashed #cdcdc8;color:#3a3a37}
 html[data-mode="light"] svg:not(.ex-logo) > [fill="#fff"],html[data-mode="light"] svg:not(.ex-logo) > [fill="#ffffff"]{fill:#0b0b0b}
 html[data-mode="light"] svg:not(.ex-logo) > [stroke="#fff"],html[data-mode="light"] svg:not(.ex-logo) > [stroke="#ffffff"]{stroke:#0b0b0b}
 html[data-mode="light"] .brand svg{--cut:#f5f5f2}
+html[data-mode="light"] .orbit circle.ring{stroke:#d4d4ce}
+html[data-mode="light"] .orbit circle.ring.inner{stroke:#dcdcd6}
+html[data-mode="light"] .orbit .dash{stroke:#c4c4be}
+html[data-mode="light"] #shineGrad stop{stop-color:#0b0b0b}
 html[data-mode="light"] .hq-tile svg > [fill="#000"]{fill:#f5f5f2}
 html[data-mode="light"] h1{background:linear-gradient(180deg,#0b0b0b 30%,#5c5c58 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
 html[data-mode="light"] .light h1{background:linear-gradient(180deg,#fff 30%,#9a9a9a 100%);-webkit-background-clip:text;background-clip:text;color:transparent}

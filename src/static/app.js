@@ -385,10 +385,11 @@ document.querySelectorAll(".ex-cta").forEach((b) => b.onclick = () => { pickMode
   };
   const draw = (t) => {
     ctx.clearRect(0, 0, w, h);
+    const lt = document.documentElement.dataset.mode === "light";
     for (const p of pts) {
       if (!idle) { p.y -= p.v; if (p.y < -4) { p.y = h + 4; p.x = Math.random() * w; } }
       const a = .25 + .55 * (0.5 + 0.5 * Math.sin(t / 900 + p.f));
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
+      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = lt ? `rgba(20,20,20,${(a * .5).toFixed(3)})` : `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
     }
   };
   const loop = (t) => { if (running) draw(t); if (!idle) requestAnimationFrame(loop); };
