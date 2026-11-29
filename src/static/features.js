@@ -233,6 +233,24 @@
   .ms-out{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}.ms-out[hidden],#siteGroup[hidden]{display:none}
   .ms-out code{flex:1 1 100%;font-size:14px;color:#fff;word-break:break-all}
   .ms-msg{font-size:14px;margin:10px 0 0;color:#9a9a9a}.ms-msg.err{color:#ff8a8a}
+  .ms-more{margin:0 0 12px;border:1px solid #2e2e2e;border-radius:14px;padding:4px 14px}
+  .ms-more summary{cursor:pointer;font-weight:600;font-size:14px;padding:10px 0;list-style:none}
+  .ms-more summary::-webkit-details-marker{display:none}
+  .ms-more summary::before{content:"+";display:inline-block;width:18px;font-weight:700}
+  .ms-more[open] summary::before{content:"–"}
+  .ms-more h4{margin:14px 0 8px;font-size:13px;font-weight:600;color:#9a9a9a}
+  .ms-more textarea{width:100%;min-height:96px;resize:vertical;background:#000;border:1px solid #333;border-radius:12px;padding:12px 14px;color:#fff;font:inherit;font-size:14px}
+  .ms-rows{display:grid;gap:8px}
+  .ms-row{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:8px}
+  .ms-row.rd{grid-template-columns:1fr 140px}
+  .ms-row input,.ms-row select{background:#000;border:1px solid #333;border-radius:12px;padding:11px 12px;color:#fff;font:inherit;font-size:14px;min-width:0}
+  .ms-add{margin-top:8px;background:none;border:1px dashed #444;color:#cfcfcf;border-radius:999px;padding:8px 14px;font:600 13px inherit;font-family:inherit;cursor:pointer}
+  .ms-add[hidden]{display:none}
+  .ms-more .ms-pad{padding-bottom:12px}
+  @media (max-width:560px){.ms-row{grid-template-columns:1fr 1fr}.ms-row input:first-child{grid-column:1/-1}.ms-row.rd{grid-template-columns:1fr 118px}.ms-row.rd input:first-child{grid-column:auto}}
+  html[data-mode="light"] .ms-more{border-color:#e2e2de}
+  html[data-mode="light"] .ms-more textarea,html[data-mode="light"] .ms-row input,html[data-mode="light"] .ms-row select{background:#f5f5f2;border-color:#e2e2de;color:#0b0b0b}
+  html[data-mode="light"] .ms-add{border-color:#cdcdc8;color:#3a3a37}
   `;
   document.head.appendChild(st2);
   const SITES = "orynx_sites";
@@ -268,13 +286,46 @@
       <div class="ms-in"><input id="msCa" maxlength="42" placeholder="Contract address (optional, 0x…)" aria-label="Contract address">
       <input id="msX" maxlength="60" placeholder="X handle, e.g. @yourtoken (optional)" aria-label="X handle">
       <input id="msTg" maxlength="80" placeholder="Telegram link, e.g. t.me/yourtoken (optional)" aria-label="Telegram link"></div>
+      <details class="ms-more" id="msMore"><summary>Add your story, team and roadmap (optional)</summary><div class="ms-pad">
+        <h4>Story</h4><textarea id="msStory" maxlength="1500" placeholder="Why this token exists, in your own words." aria-label="Story"></textarea>
+        <h4>Team (up to 4)</h4><div class="ms-rows" id="msTeam"></div><button class="ms-add" type="button" id="msTeamAdd">+ Add a team member</button>
+        <h4>Roadmap (up to 6)</h4><div class="ms-rows" id="msRoad"></div><button class="ms-add" type="button" id="msRoadAdd">+ Add a roadmap step</button>
+      </div></details>
       <div class="banner-act"><button class="pill solid" id="msBtn" type="button">Publish my site</button></div>
       <p class="ms-msg" id="msMsg" hidden></p>
       <div class="ms-out" id="msOut" hidden><code id="msUrl"></code><a class="pill solid" id="msOpen" target="_blank" rel="noopener">Open site</a><button class="pill line" id="msCopy" type="button">Copy link</button><a class="pill line" id="msX2" target="_blank" rel="noopener">Post on X</a></div>`;
     ref.insertAdjacentElement("afterend", g);
     g.querySelectorAll(".ms-theme button").forEach((b) => b.onclick = () => { themePick = b.dataset.t; g.querySelectorAll(".ms-theme button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
     $("msBtn").onclick = publish;
+    $("msTeamAdd").onclick = () => addTeam();
+    $("msRoadAdd").onclick = () => addRoad();
     fillSite();
+  }
+  const esc = (v) => String(v || "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  function addTeam(m = {}) {
+    const box = $("msTeam"); if (box.children.length >= 4) return;
+    const row = document.createElement("div"); row.className = "ms-row";
+    row.innerHTML = `<input maxlength="40" placeholder="Name" aria-label="Team member name" value="${esc(m.name)}"><input maxlength="40" placeholder="Role" aria-label="Role" value="${esc(m.role)}"><input maxlength="60" placeholder="@handle" aria-label="X handle" value="${esc(m.x)}">`;
+    box.append(row); $("msTeamAdd").hidden = box.children.length >= 4;
+  }
+  function addRoad(r = {}) {
+    const box = $("msRoad"); if (box.children.length >= 6) return;
+    const row = document.createElement("div"); row.className = "ms-row rd";
+    const st = r.status || (box.children.length ? "next" : "done");
+    row.innerHTML = `<input maxlength="80" placeholder="e.g. Launch on pons" aria-label="Roadmap step" value="${esc(r.title)}"><select aria-label="Status"><option value="done">Done</option><option value="now">Building now</option><option value="next">Next</option></select>`;
+    row.querySelector("select").value = st;
+    box.append(row); $("msRoadAdd").hidden = box.children.length >= 6;
+  }
+  function readExtra() {
+    const team = [...$("msTeam").children].map((r) => { const i = r.querySelectorAll("input"); return { name: i[0].value.trim(), role: i[1].value.trim(), x: i[2].value.trim() }; }).filter((m) => m.name);
+    const roadmap = [...$("msRoad").children].map((r) => ({ title: r.querySelector("input").value.trim(), status: r.querySelector("select").value })).filter((x) => x.title);
+    return { story: $("msStory").value.trim(), team, roadmap };
+  }
+  function resetExtra(s = {}) {
+    $("msStory").value = s.story || ""; $("msTeam").innerHTML = ""; $("msRoad").innerHTML = "";
+    (s.team || []).forEach((m) => addTeam(m)); (s.roadmap || []).forEach((r) => addRoad(r));
+    if (!(s.team || []).length) addTeam(); if (!(s.roadmap || []).length) { addRoad({ status: "done" }); addRoad({ status: "now" }); addRoad({ status: "next" }); }
+    $("msMore").open = !!(s.story || (s.team || []).length || (s.roadmap || []).length);
   }
   function showResultSite(r, k) {
     $("msOut").hidden = false; $("msUrl").textContent = r.url.replace(/^https?:\/\//, "");
@@ -288,6 +339,7 @@
     const k = kitNow(); const s = k && readSites()[k.kid];
     $("msOut").hidden = true; $("msMsg").hidden = true; $("msBtn").textContent = "Publish my site";
     ["msCa", "msX", "msTg"].forEach((id) => { $(id).value = ""; });
+    resetExtra(s || {});
     if (s) {
       $("msCa").value = s.ca || ""; $("msX").value = s.x || ""; $("msTg").value = s.tg || "";
       themePick = s.theme || "night"; document.querySelectorAll("#siteGroup .ms-theme button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.t === themePick)));
@@ -302,14 +354,15 @@
     if (!logo) { msg.textContent = "Wait for your logos, then publish."; msg.hidden = false; return; }
     const ca = $("msCa").value.trim();
     if (ca && !/^0x[0-9a-fA-F]{40}$/.test(ca)) { msg.textContent = "That contract address doesn't look right. It starts with 0x and has 42 characters."; msg.className = "ms-msg err"; msg.hidden = false; return; }
+    const extra = readExtra();
     const start = btn.textContent; btn.disabled = true; btn.textContent = "Publishing…";
     try {
       const w = await colorLogo(logo.src).catch(() => ({ basic: "#111111", accent: "#ffffff" }));
       const u = (k.kit.options || [])[0] || {}; const old = readSites()[k.kid] || {};
       const r = await api("/api/site", { name: u.name || "", ticker: u.ticker || "", tagline: k.kit.tagline || "", roast: k.kit.roast || "", mode: k.mode || "ai", sig: k.sig,
         description: k.kit.description || "", features: k.kit.features || [], logo: logo.src.split(",")[1], logo_sig: logo.sig,
-        ca, x: $("msX").value.trim(), tg: $("msTg").value.trim(), theme: themePick, basic: w.basic, accent: w.accent, slug: old.slug || "", key: old.key || "" });
-      const entries = readSites(); entries[k.kid] = { slug: r.slug, key: r.key, url: r.url, ca, x: $("msX").value.trim(), tg: $("msTg").value.trim(), theme: themePick };
+        ca, x: $("msX").value.trim(), tg: $("msTg").value.trim(), theme: themePick, basic: w.basic, accent: w.accent, slug: old.slug || "", key: old.key || "", ...extra });
+      const entries = readSites(); entries[k.kid] = { slug: r.slug, key: r.key, url: r.url, ca, x: $("msX").value.trim(), tg: $("msTg").value.trim(), theme: themePick, ...extra };
       save(SITES, JSON.stringify(entries));
       showResultSite(r, k);
       msg.textContent = old.slug ? "Updated. Changes show up within a minute." : "Your site is live. Share the link!"; msg.hidden = false;

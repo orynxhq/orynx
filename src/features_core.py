@@ -737,6 +737,15 @@ def install(app, g):
     ICON_X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17.8 3h3.1l-6.8 7.8 8 10.2h-6.3l-4.9-6.4L5.3 21H2.2l7.3-8.3L1.8 3h6.4l4.4 5.9L17.8 3zm-1.1 16.2h1.7L7.4 4.7H5.6l11.1 14.5z"/></svg>'
     ICON_TG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.9 4.3 18.7 19.4c-.2 1-.9 1.3-1.7.8l-4.8-3.5-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.5 13.2l-4.7-1.5c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/></svg>'
 
+    class TeamMember(BaseModel):
+        name: str = Field(default="", max_length=40)
+        role: str = Field(default="", max_length=40)
+        x: str = Field(default="", max_length=120)
+
+    class RoadItem(BaseModel):
+        title: str = Field(default="", max_length=80)
+        status: str = "next"
+
     class SiteRequest(BaseModel):
         name: str = Field(min_length=1, max_length=60)
         ticker: str = Field(default="", max_length=8)
@@ -756,6 +765,9 @@ def install(app, g):
         accent: str = Field(default="#ffffff", pattern=r"^#[0-9a-fA-F]{6}$")
         slug: str = Field(default="", max_length=24)
         key: str = Field(default="", max_length=64)
+        story: str = Field(default="", max_length=1500)
+        team: list[TeamMember] = Field(default_factory=list, max_length=4)
+        roadmap: list[RoadItem] = Field(default_factory=list, max_length=6)
 
     def _link_x(u: str) -> str:
         u = u.strip()
@@ -796,6 +808,13 @@ def install(app, g):
         x, tg = _link_x(data.x), _link_tg(data.tg)
         theme = data.theme if data.theme in THEME else "night"
         features = [f.strip()[:220] for f in data.features if f.strip()][:3]
+        team = []
+        for m in data.team:
+            if not m.name.strip():
+                continue
+            team.append({"name": m.name.strip(), "role": m.role.strip(), "x": _link_x(m.x) if m.x.strip() else ""})
+        road = [{"title": r.title.strip(), "status": r.status if r.status in ("done", "now", "next") else "next"}
+                for r in data.roadmap if r.title.strip()]
         who, holder = await g["who_and_holder"](request)
         slug = re.sub(r"[^a-z0-9-]", "", data.slug.lower())[:24]
         old = None
@@ -833,10 +852,16 @@ def install(app, g):
         site = {"name": data.name.strip(), "ticker": data.ticker.strip().upper(), "tagline": data.tagline.strip(), "mode": mode,
                  "description": data.description.strip(), "features": features, "ca": ca, "x": x, "tg": tg, "theme": theme,
                  "basic": data.basic.lower(), "accent": data.accent.lower(), "holder": bool(holder or (old or {}).get("holder")),
+                 "story": data.story.strip(), "team": team, "roadmap": road,
                  "kh": hashlib.sha256(key.encode()).hexdigest(), "t": (old or {}).get("t") or int(time.time()), "u": int(time.time())}
         await _redis("SET", f"orynx:sitelogo:{slug}", _b64.b64encode(small).decode())
         await _redis("SET", f"orynx:site:{slug}", json.dumps(site))
         _cache.pop("site:" + slug, None)
+        if ca:
+            try:
+                await _redis("SADD", "orynx:site:cas", ca)
+            except Exception:
+                pass
         return {"ok": True, "slug": slug, "key": key, "url": f"{g['SITE']}/s/{slug}"}
 
     async def _get_site(slug: str) -> dict | None:
@@ -851,6 +876,8 @@ def install(app, g):
             return None
         _cache["site:" + slug] = (data, time.time())
         return data
+
+    g["get_site"] = _get_site
 
     @app.get("/s/{slug}/logo.png", include_in_schema=False)
     async def site_logo(slug: str):
@@ -998,6 +1025,24 @@ def install(app, g):
             steps += [("Follow for the launch", "The contract address will be posted here and on our socials."),
                         ("Buy on pons", f"When {tk or s['name']} goes live, buy it on ponsfamily.com.")]
         steps_html = "".join(f'<li class="step"><span class="n">{i + 1}</span><b>{e(a)}</b><p>{e(b)}</p></li>' for i, (a, b) in enumerate(steps))
+        story_html = ""
+        if s.get("story"):
+            paras = "".join(f"<p>{e(p.strip())}</p>" for p in s["story"].split("\n") if p.strip())
+            story_html = f'<section class="story" aria-labelledby="story-h"><h2 id="story-h">Our story</h2><div class="story-t">{paras}</div></section>'
+        team_html = ""
+        if s.get("team"):
+            cards = ""
+            for m in s["team"]:
+                ini = "".join(w[0] for w in m["name"].split()[:2]).upper() or "?"
+                xl = (f'<a class="tm-x" href="{e(m["x"])}" target="_blank" rel="noopener">@{e(m["x"].rsplit("/", 1)[-1])}</a>' if m.get("x") else "")
+                cards += (f'<li class="tm"><span class="tm-av" aria-hidden="true">{e(ini)}</span><b>{e(m["name"])}</b>'
+                          f'<span class="tm-r">{e(m["role"]) or "Team"}</span>{xl}</li>')
+            team_html = f'<section aria-labelledby="team-h"><h2 id="team-h">The team</h2><ul class="team">{cards}</ul></section>'
+        road_html = ""
+        if s.get("roadmap"):
+            lab = {"done": "Done", "now": "Building now", "next": "Next"}
+            items = "".join(f'<li class="rm {r["status"]}"><span class="rm-s">{lab[r["status"]]}</span><b>{e(r["title"])}</b></li>' for r in s["roadmap"])
+            road_html = f'<section aria-labelledby="road-h"><h2 id="road-h">Roadmap</h2><ol class="road">{items}</ol></section>'
         n_name = max((len(k) for k in s["name"].split()), default=4) + (3 if s["theme"] == "night" else 0)
         h1 = ("clamp(56px,9.5vw,124px)" if n_name <= 6 else "clamp(46px,7.2vw,96px)" if n_name <= 9
               else "clamp(38px,5.4vw,72px)" if n_name <= 13 else "clamp(30px,4vw,54px)")
@@ -1007,7 +1052,9 @@ def install(app, g):
                  "SOC": soc, "CTA": cta, "CA_BLOCK": ca_block, "DESCRIPTION": e(s["description"] or s["tagline"]),
                  "TITLE_FEATURES": "The lore" if s["mode"] == "meme" else "What it does", "FEATURES": features, "STEPS": steps_html,
                  "TICKER_BIG": e(tk or s["name"]), "BUY_HREF": f"https://ponsfamily.com/launchpad/{s['ca']}" if s["ca"] else "",
-                 "BODY_CLASS": "has-ca" if s["ca"] else "", "FOLLOW": follow, "THEME": s["theme"], **w}
+                 "BODY_CLASS": "has-ca" if s["ca"] else "",
+                 "STORY": story_html, "TEAM": team_html, "ROADMAP": road_html,
+                 "NAV_EXTRA": ('<a class="t" href="#team-h">Team</a>' if team_html else "") + ('<a class="t" href="#road-h">Roadmap</a>' if road_html else ""), "FOLLOW": follow, "THEME": s["theme"], **w}
         tpl = _cache.get("tpl_site")
         if not tpl:
             tpl = (g["Path"](__file__).parent / "static" / "site.html").read_text(encoding="utf-8")

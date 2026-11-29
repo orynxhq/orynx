@@ -1,4 +1,4 @@
-name: Record $ORYNX price
+name: Record token prices
 
 # Pings the market endpoint so the site keeps its own price history
 # even when nobody has the page open. The server saves at most one
@@ -17,3 +17,5 @@ jobs:
     steps:
       - name: Ping market endpoint
         run: curl -fsS --max-time 20 https://orynxai.xyz/api/market > /dev/null
+      - name: Ping mini site tokens
+        run: curl -fsS --max-time 60 https://orynxai.xyz/api/market/record-all > /dev/null || true
