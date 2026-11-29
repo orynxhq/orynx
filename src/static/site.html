@@ -316,15 +316,80 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
 }
 @media (max-width:860px){.fx{opacity:.5}}
 @media (prefers-reduced-motion:reduce){.tcard,.o-r i,.feats li{transition:none}}
+
+/* ---------- pages + navbar ---------- */
+.pg{display:none}.pg.on{display:block;animation:pgIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes pgIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.pg-wrap{padding-top:24px;min-height:60vh}
+.pg-wrap>section:first-child,.pg-wrap>.about:first-child{border-top:0}
+body:not(.has-ca) .need-ca,body:not(.has-road) .need-road{display:none!important}
+.nav{gap:6px}
+.nav a.t{padding:8px 14px;border-radius:999px;font-size:14px;transition:background .2s,color .2s}
+.nav a.t[aria-current="page"]{color:var(--ink);background:color-mix(in srgb,var(--acc) 18%,transparent)}
+.nav .soc{margin-left:10px}
+.tabs{display:none}
+.explore{padding-top:24px}
+.exp{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.ex{display:flex;flex-direction:column;gap:6px;padding:22px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--card);box-shadow:var(--shadow);text-decoration:none;transition:transform .25s,border-color .25s}
+.ex:hover{transform:translateY(-4px);border-color:color-mix(in srgb,var(--acc) 60%,var(--line))}
+.ex-i{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;margin-bottom:8px;background:color-mix(in srgb,var(--acc) 18%,transparent);color:var(--acc)}
+.ex-i svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ex b{font-family:var(--disp);font-weight:{{H2_WEIGHT}};font-size:18px}
+.ex small{font-size:14px;color:var(--muted);line-height:1.45}
+.ex::after{content:"Open";margin-top:auto;padding-top:10px;font-size:13px;font-weight:700;color:var(--acc)}
+[data-theme="pop"] .ex-i{background:var(--acc);color:var(--ink)}[data-theme="pop"] .ex::after{color:var(--ink)}
+
+/* smaller type everywhere */
+body{font-size:16px}
+section{padding:64px 0}
+h2{font-size:clamp(26px,3vw,38px)}
+.tag{font-size:clamp(17px,1.8vw,20px);margin-bottom:26px}
+.btn{min-height:48px;padding:0 22px;font-size:15px}
+.tk,.px{font-size:13px}
+.stats b{font-size:clamp(22px,2.4vw,32px)}
+.stats span{font-size:13px}
+.band span{font-size:clamp(40px,8vw,104px)}
+.about p{font-size:clamp(16px,1.6vw,18px)}
+.facts dd{font-size:17px}
+.story-t p{font-size:17px}
+.feats li,.feats li+li{font-size:16px}
+.step b{font-size:18px}.step p{font-size:15px}
+.tm b{font-size:18px}.tm-r{font-size:14px}
+.rm b{font-size:17px}
+.end h2{font-size:clamp(30px,4vw,50px)}
+.mk-px b{font-size:clamp(26px,3vw,38px)}
+.v-head h2{font-size:clamp(24px,2.6vw,32px)}
+.ca code{font-size:clamp(14px,1.6vw,19px)}
+.orx2 b{font-size:clamp(20px,2.2vw,26px)}
+.orx2 p{font-size:15px}
+
+@media (max-width:860px){
+  body{font-size:15px}
+  h2{font-size:24px}
+  section{padding:44px 0}
+  .tabs{display:block;border-top:var(--bw) solid color-mix(in srgb,var(--line) 60%,transparent)}
+  .tabs-in{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:8px 16px}
+  .tabs-in::-webkit-scrollbar{display:none}
+  .tabs a.t{flex:none;padding:8px 14px;border-radius:999px;font-size:14px;font-weight:600;text-decoration:none;color:var(--muted);white-space:nowrap}
+  .tabs a.t[aria-current="page"]{color:var(--ink);background:color-mix(in srgb,var(--acc) 20%,transparent)}
+  .top .wrap{height:58px}
+  html{scroll-padding-top:120px}
+  .tag{font-size:17px}
+  .stats b{font-size:22px}
+  .exp{grid-template-columns:1fr 1fr;gap:10px}
+  .ex{padding:16px}.ex b{font-size:16px}.ex small{font-size:13px}
+  .tc-name b{font-size:24px}
+}
 </style>
 </head>
 <body class="{{BODY_CLASS}}" data-theme="{{THEME}}">
 <header class="top"><div class="wrap">
   <a class="brand" href="#top"><img src="{{PATH}}/logo.png" alt=""><span>{{NAME}}</span></a>
-  <nav class="nav" aria-label="Page"><a class="t" href="#about-h">About</a>{{NAV_EXTRA}}<a class="t" href="#buy-h">How to buy</a><span class="soc">{{SOC}}</span></nav>
-</div></header>
+  <nav class="nav" aria-label="Pages"><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#buy" data-go="buy">How to buy</a><span class="soc">{{SOC}}</span></nav>
+</div><nav class="tabs" aria-label="Pages"><div class="tabs-in"><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#buy" data-go="buy">How to buy</a></div></nav></header>
 
 <main id="top">
+<div class="pg on" data-pg="home">
   <div class="wrap hero">
     <canvas class="fx" id="fx" aria-hidden="true"></canvas>
     <div>
@@ -351,6 +416,24 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
   <div class="band" aria-hidden="true"><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span></div>
 
   <div class="wrap">
+    <section aria-labelledby="pts-h">
+      <h2 id="pts-h">{{TITLE_FEATURES}}</h2>
+      <ul class="feats">{{FEATURES}}</ul>
+    </section>
+
+    <section class="explore" aria-labelledby="exp-h">
+      <h2 id="exp-h">Explore {{NAME}}</h2>
+      <div class="exp">
+        <a class="ex need-ca" href="#chart" data-go="chart"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg></span><b>Price and chart</b><small>Live price, candles and the contract to check</small></a>
+        <a class="ex" href="#about" data-go="about"><span class="ex-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><b>About and team</b><small>The story and who is behind it</small></a>
+        <a class="ex need-road" href="#roadmap" data-go="roadmap"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><b>Roadmap</b><small>What's done and what's next</small></a>
+        <a class="ex" href="#buy" data-go="buy"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M3 7h18l-2 11H5z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg></span><b>How to buy</b><small>Three steps on pons</small></a>
+      </div>
+    </section>
+  </div>
+</div>
+
+<div class="pg" data-pg="chart"><div class="wrap pg-wrap">
     {{CA_BLOCK}}
 
     <section id="mkSec" aria-labelledby="chart-h" hidden>
@@ -361,21 +444,23 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
       <div class="mk-stats" id="mkStats"></div>
       <div class="mk-foot"><a class="lnk" id="mkDs" target="_blank" rel="noopener">Open on DEX Screener</a></div>
     </section>
+</div></div>
 
+<div class="pg" data-pg="about"><div class="wrap pg-wrap">
     <section class="about" aria-labelledby="about-h">
       <div><h2 id="about-h">About {{NAME}}</h2><p>{{DESCRIPTION}}</p></div>
       <dl class="facts"><div><dt>Ticker</dt><dd>{{TICKER_DOLLAR_OR}}</dd></div><div><dt>Chain</dt><dd>Robinhood Chain</dd></div><div><dt>Launchpad</dt><dd>pons</dd></div><div><dt>Status</dt><dd>{{STATUS}}</dd></div></dl>
     </section>
 
-    <section aria-labelledby="pts-h">
-      <h2 id="pts-h">{{TITLE_FEATURES}}</h2>
-      <ul class="feats">{{FEATURES}}</ul>
-    </section>
-
     {{STORY}}
     {{TEAM}}
-    {{ROADMAP}}
+</div></div>
 
+<div class="pg" data-pg="roadmap"><div class="wrap pg-wrap">
+    {{ROADMAP}}
+</div></div>
+
+<div class="pg" data-pg="buy"><div class="wrap pg-wrap">
     <section aria-labelledby="buy-h">
       <h2 id="buy-h">How to get {{TICKER_DOLLAR_OR}}</h2>
       <ol class="steps">{{STEPS}}</ol>
@@ -388,7 +473,9 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
       <div class="cta">{{FOLLOW}}</div>
       <div class="share"><a class="btn" id="shX" href="#" target="_blank" rel="noopener">Share on X</a><button class="btn" type="button" id="shLink">Copy page link</button></div>
     </section>
+</div></div>
 
+  <div class="wrap">
     <a class="orx2" href="https://orynxai.xyz/?ref=minisite-cta" target="_blank" rel="noopener">
       <div class="o-l"><span class="o-k"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="currentColor" stroke-width="54"/><circle cx="362.1" cy="149.9" r="34" fill="currentColor"/></svg>Made with Orynx</span>
         <b>Launching a token? Get a page like this, free.</b>
@@ -532,6 +619,25 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
     mkSec.querySelectorAll('.mk-tabs button').forEach(function(b){b.onclick=function(){rng=b.dataset.r;mkSec.querySelectorAll('.mk-tabs button').forEach(function(x){x.setAttribute('aria-pressed',String(x===b))});loadMk()}});
     var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(CD)chart(CD)},150)});
   }
+
+  /* ---------- pages ---------- */
+  var PG=['home','chart','about','roadmap','buy'];
+  function avail(p){var el=document.querySelector('.pg[data-pg="'+p+'"]');if(!el)return false;if(p==='chart'&&!document.body.classList.contains('has-ca'))return false;if(p==='roadmap'&&!document.body.classList.contains('has-road'))return false;return true}
+  function goPage(raw,push){
+    var id=(raw||'').replace(/^#/,''),pg='home',target=null;
+    if(PG.indexOf(id)>=0&&avail(id))pg=id;
+    else if(id){target=document.getElementById(id);var holder=target&&target.closest('.pg');if(holder)pg=holder.dataset.pg;}
+    document.querySelectorAll('.pg').forEach(function(x){x.classList.toggle('on',x.dataset.pg===pg)});
+    document.querySelectorAll('[data-go]').forEach(function(a){if(a.dataset.go===pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
+    var cur=document.querySelector('.tabs a[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
+    if(target&&id!=='top')setTimeout(function(){target.scrollIntoView({behavior:still?'auto':'smooth'})},60);else window.scrollTo(0,0);
+    if(pg==='chart'&&typeof CD!=='undefined'&&CD)setTimeout(function(){chart(CD)},30);
+    if(push&&location.hash!=='#'+(id||pg))history.pushState(null,'','#'+(id||pg));
+  }
+  document.addEventListener('click',function(e){var a=e.target.closest('a[href^="#"]');if(!a)return;var hsh=a.getAttribute('href');if(hsh==='#'||hsh.length<2)return;e.preventDefault();goPage(hsh,true)});
+  window.addEventListener('popstate',function(){goPage(location.hash,false)});
+  window.addEventListener('hashchange',function(){goPage(location.hash,false)});
+  goPage(location.hash,false);
 })();
 </script>
 </body>

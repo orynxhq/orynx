@@ -1048,15 +1048,15 @@ def install(app, g):
             items = "".join(f'<li class="rm {r["status"]}"><span class="rm-s">{lab[r["status"]]}</span><b>{e(r["title"])}</b></li>' for r in s["roadmap"])
             road_html = f'<section aria-labelledby="road-h"><h2 id="road-h">Roadmap</h2><ol class="road">{items}</ol></section>'
         n_name = max((len(k) for k in s["name"].split()), default=4) + (3 if s["theme"] == "night" else 0)
-        h1 = ("clamp(56px,9.5vw,124px)" if n_name <= 6 else "clamp(46px,7.2vw,96px)" if n_name <= 9
-              else "clamp(38px,5.4vw,72px)" if n_name <= 13 else "clamp(30px,4vw,54px)")
+        h1 = ("clamp(44px,7vw,92px)" if n_name <= 6 else "clamp(38px,5.6vw,74px)" if n_name <= 9
+              else "clamp(32px,4.4vw,58px)" if n_name <= 13 else "clamp(28px,3.4vw,46px)")
         swap = {"H1_SIZE": h1, "NAME": e(s["name"]), "TICKER_DOLLAR": e(tk), "TICKER_DOLLAR_OR": e(tk or s["name"]), "TAGLINE": e(s["tagline"]),
                  "URL": url, "PATH": f"/s/{slug}", "FONT_URL": t["font"], "DISP": t["disp"], "BODY": t["body"], "H1_WEIGHT": t["h1"], "H2_WEIGHT": t["h2"],
                  "H1_TRACK": t["track"], "RADIUS": t["radius"], "BW": t["bw"], "HALO": t["halo"], "LABEL_CHAIN": "Robinhood Chain",
                  "SOC": soc, "CTA": cta, "CA_BLOCK": ca_block, "DESCRIPTION": e(s["description"] or s["tagline"]),
                  "TITLE_FEATURES": "The lore" if s["mode"] == "meme" else "What it does", "FEATURES": features, "STEPS": steps_html,
                  "TICKER_BIG": e(tk or s["name"]), "BUY_HREF": f"https://ponsfamily.com/launchpad/{s['ca']}" if s["ca"] else "",
-                 "BODY_CLASS": "has-ca" if s["ca"] else "",
+                 "BODY_CLASS": " ".join(c for c in ("has-ca" if s["ca"] else "", "has-road" if road_html else "") if c),
                  "STATUS": "Live on pons" if s["ca"] else "Launching soon", "DASH": "\u2014",
                  "CA_SHORT": f'{s["ca"][:6]}\u2026{s["ca"][-4:]}' if s["ca"] else "Coming at launch",
                  "STORY": story_html, "TEAM": team_html, "ROADMAP": road_html,
