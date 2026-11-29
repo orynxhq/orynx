@@ -307,9 +307,6 @@ html[data-mode="light"] .ms-more h4{color:#5c5c58}
 html[data-mode="light"] .ms-more textarea{background:#f5f5f2;border:1px solid #e2e2de;color:#0b0b0b}
 html[data-mode="light"] .ms-row input,html[data-mode="light"] .ms-row select{background:#f5f5f2;border:1px solid #e2e2de;color:#0b0b0b}
 html[data-mode="light"] .ms-add{border:1px dashed #cdcdc8;color:#3a3a37}
-html[data-mode="light"][data-mode="light"] .ms-more{border-color:#3a3a37}
-html[data-mode="light"][data-mode="light"] .ms-more textarea,html[data-mode="light"][data-mode="light"] .ms-row input,html[data-mode="light"][data-mode="light"] .ms-row select{background:#0b0b0b;border-color:#3a3a37;color:#f5f5f2}
-html[data-mode="light"][data-mode="light"] .ms-add{border-color:#3a3a37;color:#6b6b67}
 
 html[data-mode="light"] svg:not(.ex-logo) > [fill="#fff"],html[data-mode="light"] svg:not(.ex-logo) > [fill="#ffffff"]{fill:#0b0b0b}
 html[data-mode="light"] svg:not(.ex-logo) > [stroke="#fff"],html[data-mode="light"] svg:not(.ex-logo) > [stroke="#ffffff"]{stroke:#0b0b0b}
