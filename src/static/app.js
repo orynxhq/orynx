@@ -662,7 +662,8 @@ function setVideo() {
   const present = !!(kitActive && logoOptions());
   $("videoGroup").hidden = !present; $("studioGroup").hidden = !present;
   const hq = gating && holder;
-  $("vidInfo").textContent = hq ? "(14 sec, HQ 1080p, no watermark)" : "(14 sec, 720p · HQ 1080p with no watermark for $ORYNX holders)";
+  $("vidInfo").textContent = hq ? "(14 sec, HQ 1080p, no watermark)" : "(14 sec, 720p with Orynx watermark · hold 1M $ORYNX for 1080p, no watermark)";
+  const si = document.querySelector("#studioGroup h3 span"); if (si) si.textContent = hq ? "(20 sec with lo-fi music, HQ 1080p, no watermark)" : "(20 sec with lo-fi music · 720p with Orynx watermark, clean 1080p for 1M $ORYNX holders)";
 }
 function resetVideo() {
   if (videoUrl) { URL.revokeObjectURL(videoUrl); videoUrl = ""; }
@@ -712,6 +713,22 @@ function musicIntro(ac, out, meme, t_start) {
   g.gain.setValueAtTime(0.7, t0); g.gain.exponentialRampToValueAtTime(0.0001, t0 + 1.6); o.connect(g); g.connect(master); o.start(t0); o.stop(t0 + 1.7);
   for (const m of prog[0].concat([prog[0][0] + 12])) tone(hz(m), t0, DURATION_VIDEO - 11, "sine", 0.06, 0.3);
 }
+
+// free videos carry a small "Made with Orynx" mark the whole time; $ORYNX holders get a clean export
+function drawMark(c, W, H, bright) {
+  const S = W / 1280, fs = 17 * S, pad = 14 * S, r = 9 * S;
+  c.save(); c.font = `600 ${fs}px 'Instrument Sans', Arial, sans-serif`;
+  const label = "Made with Orynx · orynxai.xyz", tw = c.measureText(label).width;
+  const w = tw + pad * 2 + r * 2 + 10 * S, h = 38 * S, x = W - w - 24 * S, y = H - h - 22 * S;
+  c.globalAlpha = 0.9; c.fillStyle = bright ? "rgba(255,255,255,.78)" : "rgba(0,0,0,.55)";
+  c.beginPath(); c.moveTo(x + h / 2, y); c.arcTo(x + w, y, x + w, y + h, h / 2); c.arcTo(x + w, y + h, x, y + h, h / 2); c.arcTo(x, y + h, x, y, h / 2); c.arcTo(x, y, x + w, y, h / 2); c.closePath(); c.fill();
+  const ink = bright ? "#111" : "#fff", cx = x + pad + r, cy = y + h / 2;
+  c.strokeStyle = ink; c.lineWidth = 3.2 * S; c.beginPath(); c.arc(cx, cy, r * 0.82, 0, Math.PI * 2); c.stroke();
+  c.fillStyle = bright ? "rgba(255,255,255,1)" : "#000"; c.beginPath(); c.arc(cx + r * 0.58, cy - r * 0.58, r * 0.38, 0, Math.PI * 2); c.fill();
+  c.fillStyle = ink; c.beginPath(); c.arc(cx + r * 0.58, cy - r * 0.58, r * 0.22, 0, Math.PI * 2); c.fill();
+  c.textAlign = "left"; c.textBaseline = "middle"; c.fillStyle = ink; c.fillText(label, cx + r + 10 * S, cy + 1 * S);
+  c.restore();
+}
 function drawIntro(c, W, H, t, d) {
   const S = W / 1280, eo = (x) => 1 - Math.pow(1 - x, 3), p = (a, b) => Math.min(1, Math.max(0, (t - a) / (b - a)));
   c.globalAlpha = 1; c.fillStyle = d.basic; c.fillRect(0, 0, W, H);
@@ -758,8 +775,8 @@ function drawIntro(c, W, H, t, d) {
     logo(W / 2, H * 0.34, 190 * S, a, 0.85 + 0.15 * a);
     text(d.name, W / 2, H * 0.6, load("@px Michroma, Arial Black, sans-serif", d.name, W * 0.8, 52, 26), d.color, eo(p(11.4, 12.0)));
     text("Launching on pons · Robinhood Chain", W / 2, H * 0.7, `500 ${26 * S}px 'Instrument Sans', Arial, sans-serif`, d.dim, eo(p(11.8, 12.4)));
-    if (!d.hq) text("Made with Orynx · orynxai.xyz", W / 2, H * 0.92, `600 ${18 * S}px 'Instrument Sans', Arial, sans-serif`, d.dim, eo(p(12.2, 12.8)));
   }
+  if (!d.hq) drawMark(c, W, H, d.bright);
 }
 async function makeVideo() {
   if (!kitActive) return;
@@ -2011,7 +2028,7 @@ async function studioMake() {
     gp.width = W + 128; gp.height = H + 128; const gpc = gp.getContext("2d"); gpc.fillStyle = gpc.createPattern(grain, "repeat"); gpc.fillRect(0, 0, gp.width, gp.height); d.grain = gp;
     const v = studioData(); const scenes = studioScenes(studioKind, v, d); const close = v.close || "Made on Orynx.";
     cv.width = W; cv.height = H; const c = cv.getContext("2d");
-    studioFrame(c, W, H, 0, d, scenes, close); $("stBox").replaceChildren(cv);
+    studioFrame(c, W, H, 0, d, scenes, close); if (!hq) drawMark(c, W, H, false); $("stBox").replaceChildren(cv);
     ac = new (window.AudioContext || window.webkitAudioContext)(); await ac.resume();
     const target = ac.createMediaStreamDestination();
     const stream = new MediaStream([...cv.captureStream(30).getVideoTracks(), ...target.stream.getAudioTracks()]);
@@ -2024,7 +2041,7 @@ async function studioMake() {
     rec.start(250); msg.textContent = "Keep this tab open while it records.";
     const t0 = performance.now() + 100;
     await new Promise((ok) => {
-      const play = () => { const t = (performance.now() - t0) / 1000; studioFrame(c, W, H, Math.max(0, t), d, scenes, close);
+      const play = () => { const t = (performance.now() - t0) / 1000; studioFrame(c, W, H, Math.max(0, t), d, scenes, close); if (!hq) drawMark(c, W, H, false);
         button.textContent = `Recording... ${Math.max(0, Math.ceil(STUDIO_LEN - t))}s`; if (t < STUDIO_LEN) requestAnimationFrame(play); else ok(); };
       requestAnimationFrame(play);
     });
