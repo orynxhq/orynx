@@ -979,3 +979,6 @@
 .mode-btn .m-moon{display:none}
 html[data-mode="light"] .mode-btn .m-sun{display:none}html[data-mode="light"] .mode-btn .m-moon{display:block}
 @media (max-width:760px){.nav .mode-btn{margin-left:auto}}
+.share-msg{flex:1 1 100%;margin:4px 0 0;font-size:14px;color:#ff8a8a}
+.share-msg[hidden]{display:none}
+html[data-mode="light"] .share-msg{color:#b91c1c}

@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Michroma&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
-<link rel="stylesheet" href="/app.css?v=37">
+<link rel="stylesheet" href="/app.css?v=38">
 <link rel="stylesheet" href="/light.css?v=5">
 </head>
 <body>
@@ -141,6 +141,7 @@
         <button class="pill solid" id="dlAll" type="button">Download all (.zip)</button>
         <button class="pill line" id="copyAll" type="button">Copy all text</button>
         <button class="pill line" id="shareKit" type="button" hidden>Share to community</button>
+        <p class="share-msg" id="shareMsg" role="alert" hidden></p>
         <span class="restored" id="restored" hidden>Your last kit, saved on this device.<button type="button" id="clearKit">Clear</button></span>
       </div>
       <div class="share-row" id="shareRow" hidden><span>Your kit page:</span><code id="shareUrl"></code><button class="pill line" id="shareCopy" type="button">Copy link</button><a class="pill solid" id="shareX" href="#" target="_blank" rel="noopener">Post on X</a></div>
@@ -674,7 +675,7 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=36"></script>
+<script src="/app.js?v=37"></script>
 <script src="/features.js?v=5" defer></script>
 </body>
 </html>

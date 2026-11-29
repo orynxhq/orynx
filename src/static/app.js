@@ -558,10 +558,12 @@ async function loadGallery() {
     if (top.length) $("topGrid").replaceChildren(...top.map((it, i) => cardCommunity(it, i + 1)));
   } catch (_) {}
 }
+function shareMsg(t) { const m = $("shareMsg"); if (!m) { showError(t); return; } m.textContent = t; m.hidden = !t; }
 async function shareKit() {
-  if (!kitActive || !kitActive.sig) return;
-  const logo = [logoOptions(), ...logoCurrent()].find((l) => l && l.sig);
-  if (!logo) { showError("Wait for your logos, then share."); return; }
+  shareMsg("");
+  if (!kitActive || !kitActive.sig) { shareMsg("Build a kit first, then share it."); return; }
+  const logo = [logoOptions(), ...logoCurrent()].find((l) => l && l.sig && /^data:image\/png;base64,/.test(l.src));
+  if (!logo) { shareMsg("Your logos are still loading. Share again once they show up."); return; }
   const btn = $("shareKit"); btn.disabled = true; btn.textContent = "Sharing...";
   const main = kitActive.kit.options[0] || {};
   try {
@@ -570,7 +572,7 @@ async function shareKit() {
     btn.textContent = "Shared to community ✓";
     if (h && h.url) { kitActive.link = h.url; showLinkKit(); tick(5, true); saveKit(); }
     loadGallery();
-  } catch (err) { btn.disabled = false; btn.textContent = "Share to community"; showError(err.message); }
+  } catch (err) { btn.disabled = false; btn.textContent = "Share to community"; shareMsg(err.message); }
 }
 $("shareKit").onclick = shareKit;
 
