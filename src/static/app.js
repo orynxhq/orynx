@@ -2127,4 +2127,20 @@ window.orynxStudio = (kind) => { const b = document.querySelector(`.st-kind[data
   }
 }
 
+/* ---------- dark / light mode ---------- */
+{
+  const btn = $("modeBtn");
+  const meta = document.querySelector('meta[name="theme-color"]');
+  const apply = (m) => {
+    if (m === "light") document.documentElement.dataset.mode = "light"; else delete document.documentElement.dataset.mode;
+    if (meta) meta.content = m === "light" ? "#f5f5f2" : "#000000";
+    if (btn) { btn.setAttribute("aria-label", m === "light" ? "Switch to dark mode" : "Switch to light mode"); btn.title = m === "light" ? "Dark mode" : "Light mode"; }
+  };
+  apply(document.documentElement.dataset.mode === "light" ? "light" : "dark");
+  if (btn) btn.onclick = () => {
+    const next = document.documentElement.dataset.mode === "light" ? "dark" : "light";
+    apply(next); try { localStorage.setItem("orynx_mode", next); } catch (_) {}
+  };
+}
+
 }

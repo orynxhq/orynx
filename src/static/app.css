@@ -972,3 +972,10 @@
 .sc-ri small{flex:none;color:#777;font-size:12px}
 .sc-stale{margin:10px 0 0;font-size:13px;color:#fbbf24}
 @media (max-width:640px){.sc-rl{grid-template-columns:1fr}}
+
+.mode-btn{flex:none;width:40px;height:40px;display:grid;place-items:center;border-radius:999px;border:1px solid var(--rule-d);background:none;color:var(--paper);cursor:pointer;padding:0}
+.mode-btn:hover{border-color:var(--paper)}
+.mode-btn svg{width:19px;height:19px;grid-area:1/1}
+.mode-btn .m-moon{display:none}
+html[data-mode="light"] .mode-btn .m-sun{display:none}html[data-mode="light"] .mode-btn .m-moon{display:block}
+@media (max-width:760px){.nav .mode-btn{margin-left:auto}}
