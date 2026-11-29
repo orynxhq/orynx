@@ -1898,6 +1898,11 @@ async def file_js():
     return _static("app.js", "application/javascript; charset=utf-8")
 
 
+@app.get("/light.css")
+async def file_light_css():
+    return _static("light.css", "text/css; charset=utf-8")
+
+
 @app.get("/app.css")
 async def file_css():
     return _static("app.css", "text/css; charset=utf-8")
