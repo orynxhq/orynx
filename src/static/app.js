@@ -572,7 +572,23 @@ async function shareKit() {
     btn.textContent = "Shared to community ✓";
     if (h && h.url) { kitActive.link = h.url; showLinkKit(); tick(5, true); saveKit(); }
     loadGallery();
-  } catch (err) { btn.disabled = false; btn.textContent = "Share to community"; shareMsg(err.message); }
+  } catch (err) {
+    btn.disabled = false; btn.textContent = "Share to community";
+    if (/built on Orynx/i.test(err.message)) {
+      shareMsg("This kit can't be verified anymore, usually because it was saved before an update. Rebuild it with the same idea and name (about 30 seconds), then share.");
+      const m = $("shareMsg"); const b = document.createElement("button"); b.type = "button"; b.className = "pill line"; b.style.marginLeft = "10px"; b.textContent = "Rebuild this kit";
+      b.onclick = () => rebuildKit(); m.append(b);
+    } else shareMsg(err.message);
+  }
+}
+function rebuildKit() {
+  if (!kitActive) return;
+  const main = (kitActive.kit.options || [])[0] || {};
+  pickMode(kitActive.mode === "meme" ? "meme" : "ai");
+  $("ide").value = (kitActive.brief || kitActive.kit.tagline || "").slice(0, 200);
+  $("nameOwn").value = (main.name || "").slice(0, 40); $("tickerOwn").value = (main.ticker || "").slice(0, 8);
+  if ($("own").hidden) $("ownToggle").click();
+  toBuild(); setTimeout(() => $("ide").focus(), 400);
 }
 $("shareKit").onclick = shareKit;
 
@@ -1686,6 +1702,21 @@ $("ownName").addEventListener("submit", async (e) => {
   if (!name) { $("ownNm").focus(); return; }
   const k = kitActive.kit;
   const have = k.options.findIndex((o) => o.name.toLowerCase() === name.toLowerCase());
+  if (have === 0 && tk && tk !== k.options[0].ticker) {
+    // same name, new ticker: get the kit signed again so sharing and mini sites still accept it
+    try {
+      const cur = k.options[0];
+      if (kitActive.sig) {
+        const h = await api("/api/kit/pick", { mode: kitActive.mode, sig: kitActive.sig, name: cur.name || "", ticker: cur.ticker || "", tagline: k.tagline, roast: k.roast, pick_name: cur.name, pick_ticker: tk });
+        kitActive.sig = h.sig;
+      }
+      cur.ticker = tk; kitActive.ticker = ticker = tk;
+      if (kitActive.link) { kitActive.link = ""; $("shareRow").hidden = true; }
+      $("shareKit").disabled = false; $("shareKit").textContent = "Share to community";
+      drawNames(k); checkTicker(k.options); drawThread(); saveKit(); makeBanner();
+    } catch (err) { showError(err.message); }
+    $("ownNm").value = ""; $("ownTk").value = ""; return;
+  }
   if (have < 0) { k.options.push({ name, ticker: tk || name.replace(/[^A-Za-z0-9]/g, "").toUpperCase().slice(0, 5) }); }
   else if (tk) k.options[have].ticker = tk;
   const i = have < 0 ? k.options.length - 1 : have;
