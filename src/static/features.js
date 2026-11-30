@@ -312,8 +312,6 @@
       <div class="ms-pro">
         <div class="ms-pro-h"><b>Holder options</b><span>Connect your wallet on Orynx to use these.</span></div>
         <label class="ms-chk"><input type="checkbox" id="msClean"><span><b>Remove the Orynx badge</b><small>Needs 5,000,000 $ORYNX in your connected wallet. The badge comes back if you drop below.</small></span></label>
-        <div class="ms-dom"><label for="msDom"><b>Custom domain</b><small>Holders of 1,000,000 $ORYNX. Use a domain you own.</small></label><input id="msDom" maxlength="80" placeholder="yourtoken.xyz or www.yourtoken.xyz" inputmode="url"></div>
-        <div class="ms-dns" id="msDns" hidden></div>
       </div>
       <div class="banner-act"><button class="pill solid" id="msBtn" type="button">Publish my site</button></div>
       <p class="ms-msg" id="msMsg" hidden></p>
@@ -347,8 +345,8 @@
     row.innerHTML = `<input maxlength="200" placeholder="https://docs.yourtoken.xyz" aria-label="Link" inputmode="url" value="${esc(l.url)}"><input maxlength="24" placeholder="Label" aria-label="Link label" value="${esc(l.label)}">`;
     box.append(row); $("msLinkAdd").hidden = box.children.length >= 3;
   }
-  async function showDns(name) {
-    const box = $("msDns"); if (!name) { box.hidden = true; return; }
+  async function showDns(name) {  // custom domains are on hold; kept for when they come back
+    const box = $("msDns"); if (!box || !name) { if (box) box.hidden = true; return; }
     box.hidden = false; box.textContent = "Checking your domain…";
     try {
       const d = await api("/api/site/domain?name=" + encodeURIComponent(name));
@@ -362,7 +360,7 @@
     const roadmap = [...$("msRoad").children].map((r) => ({ title: r.querySelector("input").value.trim(), status: r.querySelector("select").value })).filter((x) => x.title);
     const links = [...$("msLinks").children].map((r) => { const i = r.querySelectorAll("input"); return { url: i[0].value.trim(), label: i[1].value.trim() }; }).filter((l) => l.url);
     return { story: $("msStory").value.trim(), team, roadmap, app_url: $("msApp").value.trim(), app_label: $("msAppL").value.trim(), links,
-      clean: $("msClean").checked, domain: $("msDom").value.trim() };
+      clean: $("msClean").checked };
   }
   function resetExtra(s = {}) {
     $("msStory").value = s.story || ""; $("msTeam").innerHTML = ""; $("msRoad").innerHTML = "";
@@ -372,7 +370,7 @@
     $("msApp").value = s.app_url || ""; $("msAppL").value = s.app_label || ""; $("msLinks").innerHTML = "";
     (s.links || []).forEach((l) => addLink(l)); if (!(s.links || []).length) addLink();
     $("msUtil").open = !!(s.app_url || (s.links || []).length);
-    $("msClean").checked = !!s.clean; $("msDom").value = s.domain || ""; showDns(s.domain || "");
+    $("msClean").checked = !!s.clean;
   }
   function showResultSite(r, k) {
     $("msOut").hidden = false; $("msUrl").textContent = r.url.replace(/^https?:\/\//, "");
@@ -412,7 +410,6 @@
       const entries = readSites(); entries[k.kid] = { slug: r.slug, key: r.key, url: r.url, ca, x: $("msX").value.trim(), tg: $("msTg").value.trim(), theme: themePick, ...extra };
       save(SITES, JSON.stringify(entries));
       showResultSite(r, k);
-      showDns(r.domain ? r.domain.name : "");
       msg.textContent = old.slug ? "Updated. Changes show up within a minute." : "Your site is live. Share the link!"; msg.hidden = false;
     } catch (err) { msg.textContent = err.message; msg.className = "ms-msg err"; msg.hidden = false; btn.textContent = start; }
     finally { btn.disabled = false; }
