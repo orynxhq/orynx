@@ -446,18 +446,22 @@ def install(app, g):
                 return 0
         return _cache[key]
 
+    # Uniswap v4 keeps every pool's tokens in one PoolManager contract on Robinhood Chain.
+    V4_POOL_MANAGER = "0x8366a39cc670b4001a1121b8f6a443a643e40951"
+
     async def _dex_pools(token: str) -> set:
-        """DEX pool addresses for the token (after graduation, trades go through these, not the pons curve)."""
+        """DEX addresses that hold the token's liquidity: the v4 PoolManager plus any v2/v3 pair contracts.
+        After graduation, trades go through these, not the pons curve."""
         hit = _cache.get("pools:" + token)
         if hit and time.time() - hit[1] < 600:
             return hit[0]
-        pools = hit[0] if hit else set()
+        pools = hit[0] if hit else {V4_POOL_MANAGER}
         try:
             async with httpx.AsyncClient(timeout=6) as client:
                 r = await client.get(f"https://api.dexscreener.com/token-pairs/v1/robinhood/{token}")
                 pairs = r.json() if r.status_code == 200 else []
             if isinstance(pairs, list):
-                pools = {str(p.get("pairAddress") or "").lower() for p in pairs if str(p.get("pairAddress") or "").startswith("0x")}
+                pools = {a for a in (str(p.get("pairAddress") or "").lower() for p in pairs) if re.fullmatch(r"0x[0-9a-f]{40}", a)} | {V4_POOL_MANAGER}
         except Exception as err:
             log.warning("DEX pools not read: %s", err)
         _cache["pools:" + token] = (pools, time.time())
