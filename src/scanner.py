@@ -22,6 +22,7 @@ V4_POOL_MANAGER = "0x8366a39cc670b4001a1121b8f6a443a643e40951"  # holds every Un
 SEL_TOKEN_INFO = "0xabb1dc44"  # getTokenInfo() on pons tokens: deployer, logo, description, socials
 SNIPE_BLOCKS = 40  # buys this close to the launch block count as sniped (blocks are ~0.25 s)
 BUBBLES = 30       # wallets drawn on the bubble map
+REPORT_V = 2       # bump when the report changes shape; older saved reports get re-read
 SLOT_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"  # EIP-1967 implementation slot
 CACHE_SECONDS = 300
 KEY_SYMBOL = "orynx:scan:symbols"  # ticker -> list of scanned contract addresses
@@ -381,8 +382,9 @@ def install(app, g):
             raw = await redis("GET", "orynx:scan:" + token)
             if raw:
                 res = json.loads(raw)
-                memo[token] = (res, time.time())
-                return res
+                if res.get("v") == REPORT_V:
+                    memo[token] = (res, time.time())
+                    return res
         except Exception:
             pass
         try:
@@ -393,7 +395,7 @@ def install(app, g):
         flags, score = flags_for(facts)
         verdict = "high" if score >= 60 else "medium" if score >= 30 else "low"
         res = {"token": token, "name": facts.get("name", ""), "symbol": facts.get("symbol", ""), "verdict": verdict,
-               "score": score, "flags": flags, "take": "", "facts": facts}
+               "score": score, "flags": flags, "take": "", "facts": facts, "v": REPORT_V}
         memo[token] = (res, time.time())
         try:
             await redis("SET", "orynx:scan:" + token, json.dumps(res), "EX", str(CACHE_SECONDS))
@@ -491,7 +493,17 @@ def install(app, g):
             raw = None
         if not raw:
             raise HTTPException(404, "No saved scan for that token. Run a fresh scan.")
-        return json.loads(raw)
+        res = json.loads(raw)
+        if res.get("v") != REPORT_V:
+            # saved before the scanner learned new checks: read the chain again (no AI take, no quota)
+            fresh = await scan_quiet(token.lower())
+            if fresh and fresh.get("v") == REPORT_V:
+                try:
+                    await redis("SET", "orynx:scan:last:" + token.lower(), json.dumps(fresh))
+                except Exception:
+                    pass
+                return fresh
+        return res
 
     async def remember_symbol(symbol: str, token: str):
         sym = re.sub(r"[^A-Za-z0-9]", "", symbol or "").upper()[:16]
@@ -516,8 +528,9 @@ def install(app, g):
             raw = await redis("GET", "orynx:scan:" + token)
             if raw:
                 res = json.loads(raw)
-                memo[token] = (res, time.time())
-                return res
+                if res.get("v") == REPORT_V:
+                    memo[token] = (res, time.time())
+                    return res
         except Exception:
             pass
         who, holder = await g["who_and_holder"](request)
@@ -538,7 +551,7 @@ def install(app, g):
             except Exception as err:
                 log.warning("Scan take failed: %s", err)
         res = {"token": token, "name": facts.get("name", ""), "symbol": facts.get("symbol", ""), "verdict": verdict,
-               "score": score, "flags": flags, "take": take[:600], "facts": facts}
+               "score": score, "flags": flags, "take": take[:600], "facts": facts, "v": REPORT_V}
         g["add_usage"](who, "scan")
         try:
             await redis("INCR", "orynx:count:scans")
