@@ -263,7 +263,11 @@
     <div class="shell"><a class="st-card" href="#scan">
       <span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v5M12 16.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
       <span class="st-txt"><small>New · AI red flag scanner</small><b>Check any Robinhood Chain token before you buy</b><span>Paste a contract. We read the code, owner, pons launch and holders on-chain, and Si Dev explains the risks.</span></span>
-      <span class="st-go">Scan a token →</span></a></div>
+      <span class="st-go">Scan a token →</span></a>
+    <a class="st-card st-watch" href="#watch">
+      <span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <span class="st-txt"><small>New · Watchlist</small><b>Every new pons launch, already scanned</b><span>Fresh tokens on Robinhood Chain with their risk score, bonding progress and holders, updated live.</span></span>
+      <span class="st-go">See new launches →</span></a></div>
   </section>
 
   <section class="band ba" data-page="home" aria-labelledby="ba-h">
@@ -523,6 +527,7 @@
           <li>4 logo options every round instead of 2</li>
           <li>Early access to new tools as they ship</li>
         </ul>
+        <a class="pill solid dash-cta" href="#dash">Open your holder dashboard</a>
         <div class="notice" id="tokenBox">
           <b>Launching soon</b>
           <p>The official contract address will be announced on <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a> on X.</p>
@@ -588,7 +593,7 @@
         <input id="scanCa" maxlength="42" placeholder="0x… token contract address" spellcheck="false" aria-label="Token contract address">
         <button class="pill solid" id="scanGo" type="submit">Scan</button>
       </form>
-      <div class="sc-try">Try: <button type="button" id="scanOrynx">$ORYNX</button></div>
+      <div class="sc-try">Try: <button type="button" id="scanOrynx">$ORYNX</button> <a class="sc-watch" href="#watch">or browse new pons launches, already scanned</a></div>
       <p class="sc-err" id="scanErr" role="alert"></p>
       <div class="sc-out" id="scanOut" hidden aria-live="polite">
         <div class="sc-top">
@@ -621,6 +626,30 @@
     </div>
   </section>
 
+  <section class="band watch" id="watch" data-page="watch">
+    <div class="shell">
+      <div class="wl-head">
+        <div><h2>New on pons</h2><p>The latest launches on pons, each one already run through the red flag scanner. Read live from Robinhood Chain.</p></div>
+        <p class="wl-upd" id="wlUpd" aria-live="polite"></p>
+      </div>
+      <div class="wl-filter" role="group" aria-label="Filter launches">
+        <button type="button" data-f="all" aria-pressed="true">All</button>
+        <button type="button" data-f="low" aria-pressed="false">Low risk</button>
+        <button type="button" data-f="bonding" aria-pressed="false">Still bonding</button>
+        <button type="button" data-f="grad" aria-pressed="false">Graduated</button>
+      </div>
+      <ol class="wl-list" id="wlList"><li class="wl-empty">Reading the latest launches from the chain…</li></ol>
+      <p class="sc-note">Automated on-chain checks. They can miss things and they are not financial advice. Always do your own research.</p>
+    </div>
+  </section>
+
+  <section class="band dash" id="dash" data-page="dash">
+    <div class="shell">
+      <div class="db-head"><h2>Holder dashboard</h2><p>What you have left today, what your $ORYNX unlocks and the kits you made on this device.</p></div>
+      <div id="dbBody"><p class="wl-empty">Loading your dashboard…</p></div>
+    </div>
+  </section>
+
   <section class="band" id="faq" data-page="faq">
     <div class="shell faq">
       <h2>Questions</h2>
@@ -648,8 +677,8 @@
         </a>
         <p>Launch kits for AI projects and meme coins on Robinhood Chain.</p>
       </div>
-      <nav class="foot-col" aria-label="Product"><h4>Product</h4><a href="#build">Build a kit</a><a href="#consult">Ask Si Dev</a><a href="#scan">Red flag scanner</a><a href="#community">Community</a><a href="#how">How it works</a><a href="#kit">What you get</a><a href="#roadmap">Roadmap</a></nav>
-      <nav class="foot-col" aria-label="Token"><h4>$ORYNX</h4><a href="#token">Holder perks</a><a href="#hq">HQ logos</a><a href="#faq">FAQ</a></nav>
+      <nav class="foot-col" aria-label="Product"><h4>Product</h4><a href="#build">Build a kit</a><a href="#consult">Ask Si Dev</a><a href="#scan">Red flag scanner</a><a href="#watch">New on pons</a><a href="#community">Community</a><a href="#how">How it works</a><a href="#kit">What you get</a><a href="#roadmap">Roadmap</a></nav>
+      <nav class="foot-col" aria-label="Token"><h4>$ORYNX</h4><a href="#token">Holder perks</a><a href="#dash">Holder dashboard</a><a href="#hq">HQ logos</a><a href="#faq">FAQ</a></nav>
       <nav class="foot-col" aria-label="Community"><h4>Community</h4><a href="https://x.com/orynxhq" target="_blank" rel="noopener">X @orynxhq</a><a href="https://github.com/orynxhq/orynx" target="_blank" rel="noopener">GitHub</a><a href="https://www.ponsfamily.com/launchpad" target="_blank" rel="noopener">Launch on pons</a></nav>
     </div>
     <div class="foot-trust">
@@ -676,7 +705,8 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=40"></script>
+<script src="/app.js?v=41"></script>
 <script src="/features.js?v=5" defer></script>
+<script src="/watch.js?v=1" defer></script>
 </body>
 </html>

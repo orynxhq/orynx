@@ -1443,7 +1443,7 @@ $("chatToKit").onclick = () => {
   toBuild();
 };
 
-const PAGE = { examples: "examples", community: "examples", ideas: "examples", token: "token", burn: "token", faq: "faq", consult: "consult", scan: "scan" };
+const PAGE = { examples: "examples", community: "examples", ideas: "examples", token: "token", burn: "token", faq: "faq", consult: "consult", scan: "scan", watch: "watch", dash: "dash" };
 const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 let pageActive = null;
 function openPage() {
@@ -1478,6 +1478,8 @@ openPage();
 restoreKit();
 loadGallery();
 drawHistory();
+// shared with watch.js (the holder dashboard); app.js runs inside a block, so async functions are not global
+window.orynxApp = { allHistory, openData, connectWallet, loadQuota };
 loadRef();
 installBondCss(); loadBurn(); loadBonding(); setInterval(() => { if (!document.hidden) loadBonding(); }, 60000);
 

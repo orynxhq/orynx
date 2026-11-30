@@ -11,6 +11,7 @@ and its install() calls the previous install() before adding its own routes:
 - site_link.py     : links the /k/ launch page with the /s/ mini website
 - features.py      : entry point, HEY Research ownership verification + GitHub footer link
 - scanner.py       : AI red flag scanner for any token on Robinhood Chain
+- watchlist.py     : New on pons watchlist and the holder dashboard
 Installed from app.py via install(app, globals()).
 """
 
@@ -115,6 +116,8 @@ def install(app, g):
     market.install(app, g)
     import devcheck
     devcheck.install(app, g)
+    import watchlist
+    watchlist.install(app, g)
     try:
         _install_hey(app)
     except Exception:
