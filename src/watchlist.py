@@ -17,8 +17,8 @@ from fastapi import Request
 from fastapi.responses import JSONResponse
 
 KEEP = 30                 # launches kept in the list
-STEP_BACK = 1_000_000     # blocks per look-back window on the first fill
-MAX_BACK = 8              # look-back windows on the first fill
+STEP_BACK = 250_000       # blocks per look-back window on the first fill
+MAX_BACK = 24             # look-back windows on the first fill (stops once the list is full)
 SCAN_TTL = 1800           # a watchlist scan is refreshed after 30 minutes
 SCANS_PER_CALL = 3        # fresh scans per request, so one request stays fast
 KEY_LIST = "orynx:watch:list"
@@ -79,13 +79,16 @@ def install(app, g):
                     break
                 end = start - 1
         have = {x["token"] for x in old}
-        fresh = [x for x in found if x["token"] not in have]
-        for x in fresh:
+        # only the newest launches matter; a busy window can hold hundreds
+        fresh = sorted((x for x in found if x["token"] not in have), key=lambda x: x["block"], reverse=True)[:KEEP]
+
+        async def stamp(x: dict):
             try:
                 x["t"] = await chain["time_block"](hex(x["block"]))
             except Exception:
                 x["t"] = 0
             await remember_launch(x)
+        await asyncio.gather(*(stamp(x) for x in fresh))
         items = sorted(old + fresh, key=lambda x: x["block"], reverse=True)[:KEEP]
         try:
             await redis("SET", KEY_LIST, json.dumps(items))
