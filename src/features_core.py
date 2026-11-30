@@ -446,6 +446,23 @@ def install(app, g):
                 return 0
         return _cache[key]
 
+    async def _dex_pools(token: str) -> set:
+        """DEX pool addresses for the token (after graduation, trades go through these, not the pons curve)."""
+        hit = _cache.get("pools:" + token)
+        if hit and time.time() - hit[1] < 600:
+            return hit[0]
+        pools = hit[0] if hit else set()
+        try:
+            async with httpx.AsyncClient(timeout=6) as client:
+                r = await client.get(f"https://api.dexscreener.com/token-pairs/v1/robinhood/{token}")
+                pairs = r.json() if r.status_code == 200 else []
+            if isinstance(pairs, list):
+                pools = {str(p.get("pairAddress") or "").lower() for p in pairs if str(p.get("pairAddress") or "").startswith("0x")}
+        except Exception as err:
+            log.warning("DEX pools not read: %s", err)
+        _cache["pools:" + token] = (pools, time.time())
+        return pools
+
     @app.get("/api/holders")
     async def holders():
         if not g["GATING_ACTIVE"]:
@@ -472,7 +489,9 @@ def install(app, g):
                 st["log"] = st["log"][-40:]
                 st["block"] = tip
             curve = info["curve"].lower()
-            excluding = {ZERO, DEAD, curve, PONS_V2}
+            pools = await _dex_pools(token)
+            market = {curve} | pools
+            excluding = {ZERO, DEAD, curve, PONS_V2} | pools
             count = sum(1 for a, v in st["balance"].items() if v > 0 and a not in excluding)
             group: dict = {}
             for lg in st["log"]:
@@ -482,8 +501,8 @@ def install(app, g):
             for tx in reversed(list(group)):
                 L = group[tx]
                 burn = [x for x in L if x["receiver"] == DEAD]
-                buy = [x for x in L if x["sender"] == curve]
-                sell = [x for x in L if x["receiver"] == curve]
+                buy = [x for x in L if x["sender"] in market]
+                sell = [x for x in L if x["receiver"] in market]
                 if burn:
                     kind, who, n = "burn", L[0]["sender"], sum(x["n"] for x in burn)
                 elif buy:
