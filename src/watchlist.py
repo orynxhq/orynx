@@ -233,6 +233,10 @@ def install(app, g):
             "reset_in": seconds_to_reset(),
         }, headers={"Cache-Control": "no-store"})
 
+    @app.get("/menu.js", include_in_schema=False)
+    async def menu_js():
+        return g["_static"]("menu.js", "application/javascript; charset=utf-8")
+
     @app.get("/watch.js", include_in_schema=False)
     async def watch_js():
         return g["_static"]("watch.js", "application/javascript; charset=utf-8")
