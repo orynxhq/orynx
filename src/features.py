@@ -12,6 +12,7 @@ and its install() calls the previous install() before adding its own routes:
 - features.py      : entry point, HEY Research ownership verification + GitHub footer link
 - scanner.py       : AI red flag scanner for any token on Robinhood Chain
 - watchlist.py     : New on pons watchlist and the holder dashboard
+- domains.py       : custom domains for mini sites
 Installed from app.py via install(app, globals()).
 """
 
@@ -118,6 +119,8 @@ def install(app, g):
     devcheck.install(app, g)
     import watchlist
     watchlist.install(app, g)
+    import domains
+    domains.install(app, g)
     try:
         _install_hey(app)
     except Exception:

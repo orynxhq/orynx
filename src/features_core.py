@@ -769,6 +769,30 @@ def install(app, g):
         title: str = Field(default="", max_length=80)
         status: str = "next"
 
+    class SiteLink(BaseModel):
+        label: str = Field(default="", max_length=24)
+        url: str = Field(default="", max_length=200)
+
+    CLEAN_HOLD = 5_000_000  # $ORYNX in the connected wallet to hide the Orynx badge on a mini site
+    DOMAIN_KEY = "orynx:domain:"  # host -> slug
+
+    def _link_url(u: str) -> str:
+        """A plain https link for a utility button; anything else is refused."""
+        u = u.strip()
+        if not u:
+            return ""
+        if not re.match(r"^https?://", u, re.I):
+            u = "https://" + u
+        u = re.sub(r"^http://", "https://", u, flags=re.I)
+        if len(u) > 200 or not re.fullmatch(r"https://[A-Za-z0-9.-]+\.[A-Za-z]{2,}(?::\d{2,5})?(?:/[^\s\"'<>]*)?", u):
+            raise HTTPException(400, "Use a full web link for your app, like https://app.yourtoken.xyz.")
+        return u
+
+    def _host(u: str) -> str:
+        d = u.strip().lower()
+        d = re.sub(r"^https?://", "", d).split("/")[0].split(":")[0].rstrip(".")
+        return d
+
     class SiteRequest(BaseModel):
         name: str = Field(min_length=1, max_length=60)
         ticker: str = Field(default="", max_length=8)
@@ -791,6 +815,11 @@ def install(app, g):
         story: str = Field(default="", max_length=1500)
         team: list[TeamMember] = Field(default_factory=list, max_length=4)
         roadmap: list[RoadItem] = Field(default_factory=list, max_length=6)
+        app_url: str = Field(default="", max_length=200)
+        app_label: str = Field(default="", max_length=24)
+        links: list[SiteLink] = Field(default_factory=list, max_length=3)
+        clean: bool = False
+        domain: str = Field(default="", max_length=80)
 
     def _link_x(u: str) -> str:
         u = u.strip()
@@ -838,7 +867,27 @@ def install(app, g):
             team.append({"name": m.name.strip(), "role": m.role.strip(), "x": _link_x(m.x) if m.x.strip() else ""})
         road = [{"title": r.title.strip(), "status": r.status if r.status in ("done", "now", "next") else "next"}
                 for r in data.roadmap if r.title.strip()]
+        app_url = _link_url(data.app_url)
+        app_label = re.sub(r"\s+", " ", data.app_label).strip()[:24] or ("Open the app" if app_url else "")
+        links = []
+        for lk in data.links:
+            if not lk.url.strip():
+                continue
+            u = _link_url(lk.url)
+            links.append({"label": re.sub(r"\s+", " ", lk.label).strip()[:24] or _host(u), "url": u})
         who, holder = await g["who_and_holder"](request)
+        wallet = g["read_cookie"](request) if g["GATING_ACTIVE"] else None
+        balance = (await g["status_holder"](wallet, True))[1] if wallet else 0.0
+        if data.clean and balance < CLEAN_HOLD:
+            raise HTTPException(403, f"Hold {CLEAN_HOLD:,} $ORYNX in your connected wallet to remove the Orynx badge.")
+        domain = _host(data.domain)
+        if domain:
+            if not re.fullmatch(r"(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}", domain) or len(domain) > 80:
+                raise HTTPException(400, "Use a domain like yourtoken.xyz or app.yourtoken.xyz.")
+            if domain.endswith(("orynxai.xyz", "vercel.app", "ponsfamily.com")):
+                raise HTTPException(400, "Use a domain you own.")
+            if not holder:
+                raise HTTPException(403, f"Custom domains are for holders. Hold {g['MIN_HOLD']:,} $ORYNX in your connected wallet.")
         slug = re.sub(r"[^a-z0-9-]", "", data.slug.lower())[:24]
         old = None
         if slug:
@@ -875,8 +924,23 @@ def install(app, g):
         site = {"name": data.name.strip(), "ticker": data.ticker.strip().upper(), "tagline": data.tagline.strip(), "mode": mode,
                  "description": data.description.strip(), "features": features, "ca": ca, "x": x, "tg": tg, "theme": theme,
                  "basic": data.basic.lower(), "accent": data.accent.lower(), "holder": bool(holder or (old or {}).get("holder")),
-                 "story": data.story.strip(), "team": team, "roadmap": road,
+                 "story": data.story.strip(), "team": team, "roadmap": road, "app": app_url, "app_label": app_label, "links": links,
+                 "clean": wallet if data.clean else "", "domain": (old or {}).get("domain", ""),
                  "kh": hashlib.sha256(key.encode()).hexdigest(), "t": (old or {}).get("t") or int(time.time()), "u": int(time.time())}
+        dom_state = None
+        if domain != site["domain"]:
+            if site["domain"]:
+                try:
+                    if await _redis("GET", DOMAIN_KEY + site["domain"]) == slug:
+                        await _redis("DEL", DOMAIN_KEY + site["domain"])
+                except Exception:
+                    pass
+            if domain:
+                ok = await _redis("SET", DOMAIN_KEY + domain, slug, "NX")
+                if not ok and await _redis("GET", DOMAIN_KEY + domain) != slug:
+                    raise HTTPException(409, "That domain is already linked to another mini site.")
+                dom_state = await g["connect_domain"](domain) if g.get("connect_domain") else "pending"
+            site["domain"] = domain
         await _redis("SET", f"orynx:sitelogo:{slug}", _b64.b64encode(small).decode())
         await _redis("SET", f"orynx:site:{slug}", json.dumps(site))
         _cache.pop("site:" + slug, None)
@@ -885,7 +949,10 @@ def install(app, g):
                 await _redis("SADD", "orynx:site:cas", ca)
             except Exception:
                 pass
-        return {"ok": True, "slug": slug, "key": key, "url": f"{g['SITE']}/s/{slug}"}
+        out = {"ok": True, "slug": slug, "key": key, "url": f"{g['SITE']}/s/{slug}", "clean": bool(site["clean"])}
+        if site["domain"]:
+            out["domain"] = {"name": site["domain"], "state": dom_state or "saved"}
+        return out
 
     async def _get_site(slug: str) -> dict | None:
         if not re.fullmatch(r"[a-z0-9-]{1,24}", slug):
@@ -1021,9 +1088,11 @@ def install(app, g):
             soc += f'<a class="ic" href="{e(s["x"])}" target="_blank" rel="noopener" aria-label="X">{ICON_X}</a>'
         if s["tg"]:
             soc += f'<a class="ic" href="{e(s["tg"])}" target="_blank" rel="noopener" aria-label="Telegram">{ICON_TG}</a>'
+        app_btn = (f'<a class="btn{"" if s["ca"] else " main"} app" href="{e(s["app"])}" target="_blank" rel="noopener">{e(s.get("app_label") or "Open the app")}'
+                   '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg></a>') if s.get("app") else ""
         cta = (f'<a class="btn main" href="https://ponsfamily.com/launchpad/{s["ca"]}" target="_blank" rel="noopener">Buy {e(tk) or "it"} on pons</a>'
-               f'<a class="btn" href="#verify">Check the address</a>'
-               if s["ca"] else '<span class="btn main soon">Launching soon on pons</span>')
+               + (app_btn or f'<a class="btn" href="#verify">Check the address</a>')
+               if s["ca"] else app_btn + '<span class="btn soon">Launching soon on pons</span>' if app_btn else '<span class="btn main soon">Launching soon on pons</span>')
         if s["tg"] and not s["ca"]:
             cta += f'<a class="btn" href="{e(s["tg"])}" target="_blank" rel="noopener">Join the Telegram</a>'
         if s["x"] and not s["ca"]:
@@ -1070,6 +1139,43 @@ def install(app, g):
             lab = {"done": "Done", "now": "Building now", "next": "Next"}
             items = "".join(f'<li class="rm {r["status"]}"><span class="rm-s">{lab[r["status"]]}</span><b>{e(r["title"])}</b></li>' for r in s["roadmap"])
             road_html = f'<section aria-labelledby="road-h"><h2 id="road-h">Roadmap</h2><ol class="road">{items}</ol></section>'
+        # home page extras: the product links, an about teaser, a roadmap preview and the community
+        util_html = ""
+        if s.get("app") or s.get("links"):
+            arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+            main = ""
+            if s.get("app"):
+                main = (f'<a class="u-main" href="{e(s["app"])}" target="_blank" rel="noopener"><span class="u-ic">{arrow}</span>'
+                        f'<span class="u-t"><b>{e(s.get("app_label") or "Open the app")}</b><small>{e(_host(s["app"]))}</small></span><span class="u-go">Open</span></a>')
+            chips = "".join(f'<a class="u-chip" href="{e(lk["url"])}" target="_blank" rel="noopener">{e(lk["label"])}{arrow}</a>' for lk in s.get("links", []))
+            util_html = (f'<section class="util" aria-labelledby="util-h"><h2 id="util-h">Use {e(s["name"])}</h2>'
+                         f'<p class="sub">The product behind the token. Try it now.</p>{main}'
+                         + (f'<div class="u-links">{chips}</div>' if chips else "") + '</section>')
+        teaser_html = ""
+        desc = (s.get("description") or "").strip()
+        if desc and desc != s["tagline"]:
+            short = desc if len(desc) <= 240 else desc[:240].rsplit(" ", 1)[0] + "…"
+            teaser_html = (f'<section class="teaser" aria-labelledby="tz-h"><div><h2 id="tz-h">About {e(s["name"])}</h2><p>{e(short)}</p>'
+                           f'<a class="more" href="#about" data-go="about">Read the full story</a></div>'
+                           f'<dl class="facts"><div><dt>Ticker</dt><dd>{e(tk or s["name"])}</dd></div><div><dt>Chain</dt><dd>Robinhood Chain</dd></div>'
+                           f'<div><dt>Launchpad</dt><dd>pons</dd></div><div><dt>Status</dt><dd>{"Live on pons" if s["ca"] else "Launching soon"}</dd></div></dl></section>')
+        roadp_html = ""
+        if s.get("roadmap"):
+            lab = {"done": "Done", "now": "Building now", "next": "Next"}
+            pick = [r for r in s["roadmap"] if r["status"] != "done"][:3] or s["roadmap"][-3:]
+            items = "".join(f'<li class="rm {r["status"]}"><span class="rm-s">{lab[r["status"]]}</span><b>{e(r["title"])}</b></li>' for r in pick)
+            roadp_html = (f'<section aria-labelledby="rp-h"><div class="sec-h"><h2 id="rp-h">What\'s next</h2><a class="more" href="#roadmap" data-go="roadmap">Full roadmap</a></div>'
+                          f'<ol class="road">{items}</ol></section>')
+        comm_html = ""
+        if s["x"] or s["tg"]:
+            cards = ""
+            if s["x"]:
+                cards += (f'<a class="cm" href="{e(s["x"])}" target="_blank" rel="noopener"><span class="cm-i">{ICON_X}</span>'
+                          f'<span><b>Follow on X</b><small>@{e(s["x"].rsplit("/", 1)[-1])}</small></span></a>')
+            if s["tg"]:
+                cards += (f'<a class="cm" href="{e(s["tg"])}" target="_blank" rel="noopener"><span class="cm-i">{ICON_TG}</span>'
+                          f'<span><b>Join the Telegram</b><small>{e(s["tg"].replace("https://", ""))}</small></span></a>')
+            comm_html = f'<section aria-labelledby="cm-h"><h2 id="cm-h">Join the community</h2><div class="cms">{cards}</div></section>'
         n_name = max((len(k) for k in s["name"].split()), default=4) + (3 if s["theme"] == "night" else 0)
         h1 = ("clamp(44px,7vw,92px)" if n_name <= 6 else "clamp(38px,5.6vw,74px)" if n_name <= 9
               else "clamp(32px,4.4vw,58px)" if n_name <= 13 else "clamp(28px,3.4vw,46px)")
@@ -1083,12 +1189,20 @@ def install(app, g):
                  "STATUS": "Live on pons" if s["ca"] else "Launching soon", "DASH": "\u2014",
                  "CA_SHORT": f'{s["ca"][:6]}\u2026{s["ca"][-4:]}' if s["ca"] else "Coming at launch",
                  "STORY": story_html, "TEAM": team_html, "ROADMAP": road_html,
+                 "UTILITY": util_html, "TEASER": teaser_html, "ROAD_PREVIEW": roadp_html, "COMMUNITY": comm_html,
                  "NAV_EXTRA": ('<a class="t" href="#team-h">Team</a>' if team_html else "") + ('<a class="t" href="#road-h">Roadmap</a>' if road_html else ""), "FOLLOW": follow, "THEME": s["theme"], **w}
         tpl = _cache.get("tpl_site")
         if not tpl:
             tpl = (g["Path"](__file__).parent / "static" / "site.html").read_text(encoding="utf-8")
             _cache["tpl_site"] = tpl
         page = re.sub(r"\{\{([A-Z0-9_]+)\}\}", lambda m: str(swap.get(m.group(1), "")), tpl)
+        if s.get("clean"):
+            try:
+                _h_ok, bal = await g["status_holder"](s["clean"])
+            except Exception:
+                bal = 0.0
+            if bal >= CLEAN_HOLD:  # the badge comes back if the wallet drops below 5M
+                page = re.sub(r"<!--orx-badge-->.*?<!--/orx-badge-->", "", page, flags=re.S)
         return Response(page, media_type="text/html", headers={"Cache-Control": "public, max-age=60, s-maxage=60"})
 
     class DeleteSiteRequest(BaseModel):
