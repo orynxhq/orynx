@@ -25,6 +25,8 @@ KEY_LIST = "orynx:watch:list"
 KEY_CURSOR = "orynx:watch:cursor"
 KEY_LOCK = "orynx:watch:lock"
 KEY_SCAN = "orynx:watch:s:"
+KEY_LOGO = "orynx:watch:logo:"
+SEL_TOKEN_INFO = "0xabb1dc44"  # getTokenInfo() on pons launcher tokens: deployer, logo, description, socials
 
 
 def install(app, g):
@@ -125,6 +127,37 @@ def install(app, g):
             pass
         return s
 
+    def logo_url(raw: str) -> str:
+        u = (raw or "").strip()
+        if u.startswith("ipfs://"):
+            u = "https://ipfs.io/ipfs/" + u[7:].removeprefix("ipfs/")
+        elif u.startswith("ar://"):
+            u = "https://arweave.net/" + u[5:]
+        return u if u.startswith("https://") and len(u) <= 500 and '"' not in u and "<" not in u else ""
+
+    async def read_logo(token: str) -> str:
+        """The logo the creator set on pons, read from the token contract. Cached; "" means none."""
+        try:
+            hit = await redis("GET", KEY_LOGO + token)
+            if hit is not None:
+                return hit
+        except Exception:
+            pass
+        url = ""
+        try:
+            from eth_abi import decode
+            raw = await rpc("eth_call", [{"to": token, "data": SEL_TOKEN_INFO}, "latest"]) or "0x"
+            if len(raw) > 2:
+                info = decode(["address", "string", "string", "(string,string,string,string,string)"], bytes.fromhex(raw[2:]))
+                url = logo_url(info[1])
+        except Exception:
+            url = ""
+        try:
+            await redis("SET", KEY_LOGO + token, url, "EX", "86400" if url else "3600")
+        except Exception:
+            pass
+        return url
+
     @app.get("/api/watch")
     async def watch():
         hit = memo.get("w")
@@ -154,6 +187,9 @@ def install(app, g):
             done = await asyncio.gather(*(scan_one(r["token"]) for r in batch))
             for r, s in zip(batch, done):
                 r["scan"] = s
+        logos = await asyncio.gather(*(read_logo(r["token"]) for r in rows), return_exceptions=True)
+        for r, u in zip(rows, logos):
+            r["logo"] = u if isinstance(u, str) else ""
         pending = sum(1 for r in rows if r["scan"] is None)
         out = {"items": rows, "pending": pending, "updated": int(time.time())}
         memo["w"] = (out, time.time())

@@ -39,6 +39,7 @@
   .wl-row.new{animation:wlIn .5s ease-out}
   @keyframes wlIn{from{background:#12201a}to{background:#080808}}
   .wl-badge{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font:400 14px var(--display);border:3px solid #333;background:#0f0f0f;letter-spacing:.02em}
+  .wl-badge{position:relative;overflow:hidden}.wl-badge img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%}.wl-badge.has-img{color:transparent}
   .wl-row.low .wl-badge{border-color:#4ade80}.wl-row.medium .wl-badge{border-color:#fbbf24}.wl-row.high .wl-badge{border-color:#f43f5e}
   .wl-name b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .wl-name small{display:block;color:var(--graphite);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -131,7 +132,13 @@
     const li = el("li", "wl-row " + (s ? s.verdict : "wait"));
     if (seen && !seen.has(it.token)) li.classList.add("new");
     const sym = s && s.symbol ? s.symbol : "";
-    li.append(el("span", "wl-badge", (sym || "?").slice(0, 2).toUpperCase()));
+    const badge = el("span", "wl-badge", (sym || "?").slice(0, 2).toUpperCase());
+    if (it.logo) {
+      const im = el("img"); im.alt = ""; im.loading = "lazy"; im.referrerPolicy = "no-referrer"; im.src = it.logo;
+      im.onerror = () => { im.remove(); badge.classList.remove("has-img"); };
+      badge.classList.add("has-img"); badge.append(im);
+    }
+    li.append(badge);
     const nm = el("div", "wl-name");
     nm.append(el("b", "", s ? (s.name || "Unnamed token") + (sym ? " $" + sym : "") : "Scanning " + cut(it.token)));
     nm.append(el("small", "", [ago(it.t) && "Launched " + ago(it.t), it.deployer && "by " + cut(it.deployer)].filter(Boolean).join(" · ")));
