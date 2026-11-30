@@ -10,6 +10,7 @@ Installed from features.py via install(app, g), after scanner.install (needs g["
 
 import asyncio
 import json
+import re
 import time
 from datetime import datetime, timedelta
 
@@ -157,6 +158,13 @@ def install(app, g):
         except Exception:
             pass
         return url
+
+    @app.get("/api/logo/{token}")
+    async def token_logo(token: str):
+        t = token.strip().lower()
+        if not re.fullmatch(r"0x[0-9a-f]{40}", t):
+            return JSONResponse({"logo": ""}, status_code=400)
+        return JSONResponse({"logo": await read_logo(t)}, headers={"Cache-Control": "public, max-age=600"})
 
     @app.get("/api/watch")
     async def watch():

@@ -18,6 +18,10 @@ from pydantic import BaseModel, Field
 ZERO = "0x0000000000000000000000000000000000000000"
 DEAD = "0x000000000000000000000000000000000000dead"
 TOPIC_TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"
+V4_POOL_MANAGER = "0x8366a39cc670b4001a1121b8f6a443a643e40951"  # holds every Uniswap v4 pool's tokens after graduation
+SEL_TOKEN_INFO = "0xabb1dc44"  # getTokenInfo() on pons tokens: deployer, logo, description, socials
+SNIPE_BLOCKS = 40  # buys this close to the launch block count as sniped (blocks are ~0.25 s)
+BUBBLES = 30       # wallets drawn on the bubble map
 SLOT_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"  # EIP-1967 implementation slot
 CACHE_SECONDS = 300
 KEY_SYMBOL = "orynx:scan:symbols"  # ticker -> list of scanned contract addresses
@@ -51,6 +55,14 @@ class ScanRequest(BaseModel):
     token: str = Field(pattern=r"^0x[0-9a-fA-F]{40}$")
 
 
+def _for_ai(facts: dict) -> dict:
+    """The facts without the bubble map, which is only for drawing."""
+    f = dict(facts)
+    if f.get("holders"):
+        f["holders"] = {k: v for k, v in f["holders"].items() if k != "bubbles"}
+    return f
+
+
 def _has(code: str, selector: str) -> bool:
     return ("63" + selector) in code
 
@@ -67,23 +79,108 @@ def install(app, g):
         except Exception:
             return "0x"
 
-    async def holders_spread(token: str, start: int, skip: set, decimals: int, supply: float) -> dict | None:
+    def _find(parent: dict, a: str) -> str:
+        while parent.get(a, a) != a:
+            parent[a] = parent.get(parent[a], parent[a])
+            a = parent[a]
+        return a
+
+    async def holders_spread(token: str, start: int, skip: set, market: set, decimals: int, supply: float, dev: str) -> dict | None:
+        """Holder spread plus what the transfers say: dev behaviour, launch snipers, linked wallets and a bubble map."""
         tip = await chain["block_latest"]()
         logs = await asyncio.wait_for(chain["log_window"](token, [TOPIC_TRANSFER], start, tip), 14)
-        if len(logs) > 60000:
+        if len(logs) > 60000 or not supply:
             return None
+        unit = 10 ** decimals
+        moves = [("0x" + lg["topics"][1][-40:], "0x" + lg["topics"][2][-40:], int(lg.get("data", "0x0") or "0x0", 16),
+                  int(lg.get("blockNumber", "0x0"), 16)) for lg in logs]
+        # routers and other hubs touch many wallets; treat them like the market, not like a person
+        seen: dict = {}
+        for a, b, _n, _k in moves:
+            seen.setdefault(a, set()).add(b)
+            seen.setdefault(b, set()).add(a)
+        hubs = {a for a, peers in seen.items() if len(peers) > 25 and a not in skip}
+        market = market | hubs
         bal: dict = {}
-        for lg in logs:
-            a, b = "0x" + lg["topics"][1][-40:], "0x" + lg["topics"][2][-40:]
-            n = int(lg.get("data", "0x0") or "0x0", 16)
+        links: dict = {}           # wallet pair -> tokens moved directly between them
+        sniped: set = set()
+        dev_got = dev_sold = 0
+        dev_out: set = set()
+        for a, b, n, blk in moves:
             bal[a] = bal.get(a, 0) - n
             bal[b] = bal.get(b, 0) + n
-        dead = max(0, bal.get(DEAD, 0)) / 10 ** decimals
-        rows = sorted(((v / 10 ** decimals) for a, v in bal.items() if v > 0 and a.lower() not in skip), reverse=True)
-        if not supply:
+            if a in market and b not in skip and b not in market and blk - start <= SNIPE_BLOCKS and b != dev:
+                sniped.add(b)
+            if a not in skip and b not in skip and a not in market and b not in market and a != b:
+                k = (a, b) if a < b else (b, a)
+                links[k] = links.get(k, 0) + n
+            if dev:
+                if b == dev:
+                    dev_got += n
+                if a == dev:
+                    if b in market:
+                        dev_sold += n
+                    elif b not in skip:
+                        dev_out.add(b)
+        pct = lambda v: v / unit / supply * 100
+        dead = pct(max(0, bal.get(DEAD, 0)))
+        held = {a: v for a, v in bal.items() if v > 0 and a not in skip and a not in hubs}
+        rows = sorted(held.items(), key=lambda x: x[1], reverse=True)
+        out = {"count": len(rows), "top1": pct(rows[0][1]) if rows else 0.0,
+               "top10": sum(pct(v) for _a, v in rows[:10]), "burned": dead}
+        # linked wallets: holders joined by direct wallet-to-wallet transfers
+        parent: dict = {}
+        for (a, b) in links:
+            if a in held and b in held:
+                ra, rb = _find(parent, a), _find(parent, b)
+                if ra != rb:
+                    parent[ra] = rb
+        groups: dict = {}
+        for a in held:
+            groups.setdefault(_find(parent, a), []).append(a)
+        clusters = sorted(([m for m in v] for v in groups.values() if len(v) >= 2),
+                          key=lambda m: sum(held[x] for x in m), reverse=True)
+        out["linked"] = [{"wallets": len(m), "pct": round(sum(pct(held[x]) for x in m), 2)} for m in clusters[:3]]
+        snipers_now = [a for a in sniped if a in held]
+        out["snipers"] = {"count": len(sniped), "holding": len(snipers_now), "pct": round(sum(pct(held[a]) for a in snipers_now), 2)}
+        if dev:
+            out["dev"] = {"wallet": dev, "pct": round(pct(max(0, bal.get(dev, 0))), 2),
+                          "sold_share": round(dev_sold / dev_got * 100, 1) if dev_got else 0.0,
+                          "sent_to": len(dev_out), "linked_pct": round(sum(pct(held[a]) for a in dev_out if a in held), 2)}
+        # bubble map: the biggest holders, their links and tags
+        top = [a for a, _v in rows[:BUBBLES]]
+        if dev and dev in held and dev not in top:
+            top.append(dev)
+        cid = {a: i for i, m in enumerate(clusters) for a in m}
+        nodes = [{"a": a, "p": round(pct(held[a]), 3), "c": cid.get(a, -1),
+                  "t": ("dev" if a == dev else "snipe" if a in sniped else "")} for a in top]
+        idx = {a: i for i, a in enumerate(top)}
+        edges = [[idx[a], idx[b]] for (a, b) in links if a in idx and b in idx]
+        out["bubbles"] = {"nodes": nodes, "links": edges[:120]}
+        return out
+
+    async def token_info(token: str) -> dict:
+        """pons tokens expose getTokenInfo(): deployer, logo, description and socials."""
+        try:
+            from eth_abi import decode
+            raw = await call(token, SEL_TOKEN_INFO)
+            if len(raw) <= 2:
+                return {}
+            d = decode(["address", "string", "string", "(string,string,string,string,string)"], bytes.fromhex(raw[2:]))
+            soc = dict(zip(["x", "telegram", "discord", "website", "farcaster"], [v.strip()[:120] for v in d[3]]))
+            return {"deployer": d[0].lower(), "description": d[2].strip()[:300], "socials": {k: v for k, v in soc.items() if v}}
+        except Exception:
+            return {}
+
+    async def launches_by(dev: str) -> int | None:
+        """How many pons launches this wallet made in the recent block window."""
+        try:
+            tip = await chain["block_latest"]()
+            logs = await rpc("eth_getLogs", [{"fromBlock": hex(max(0, tip - 9_000_000)), "toBlock": hex(tip),
+                                              "address": chain["PONS_V2"], "topics": [g["T_LAUNCH_PONS"], None, None, pad(dev)]}]) or []
+            return len(logs)
+        except Exception:
             return None
-        return {"count": len(rows), "top1": rows[0] / supply * 100 if rows else 0.0,
-                "top10": sum(rows[:10]) / supply * 100 if rows else 0.0, "burned": dead / supply * 100}
 
     async def read_facts(token: str) -> dict:
         facts: dict = {"token": token, "checked": int(time.time()), "missing": []}
@@ -121,9 +218,19 @@ def install(app, g):
         except Exception:
             facts["missing"].append("pons launch lookup")
         facts["pons"] = bool(info)
-        skip = {ZERO, DEAD, chain["PONS_V2"].lower()}
+        skip = {ZERO, DEAD, chain["PONS_V2"].lower(), V4_POOL_MANAGER}
         if info:
+            market = {info["curve"].lower(), V4_POOL_MANAGER}
             skip |= {info["curve"].lower(), info["pair"].lower()}
+            meta = await token_info(token)
+            dev = meta.get("deployer", "")
+            if meta:
+                facts["socials"] = meta.get("socials", {})
+                facts["has_description"] = bool(meta.get("description"))
+            if dev and dev != ZERO:
+                n = await launches_by(dev)
+                if n is not None:
+                    facts["dev_launches"] = n
             try:
                 bond = await chain["bonding_token"](token)
                 if bond:
@@ -137,7 +244,7 @@ def install(app, g):
             except Exception:
                 pass
             try:
-                spread = await holders_spread(token, info["block"], skip, decimals, supply)
+                spread = await holders_spread(token, info["block"], skip, market, decimals, supply, dev if dev != ZERO else "")
                 if spread:
                     facts["holders"] = spread
                 else:
@@ -188,6 +295,42 @@ def install(app, g):
                 out.append({"level": "green", "title": "Healthy holder spread", "detail": f"{h['count']} holders, top 10 hold {h['top10']:.1f}%."})
             if h["burned"] >= 0.5:
                 out.append({"level": "green", "title": "Supply has been burned", "detail": f"{h['burned']:.2f}% sits in the dead address."})
+        if h:
+            d = h.get("dev")
+            if d:
+                if d["sold_share"] >= 50:
+                    out.append({"level": "red", "title": "The dev sold most of their bag", "detail": f"The launch wallet has sold {d['sold_share']}% of the tokens it got."})
+                elif d["sold_share"] > 0:
+                    out.append({"level": "amber", "title": "The dev has sold some", "detail": f"The launch wallet has sold {d['sold_share']}% of the tokens it got."})
+                if d["pct"] >= 10:
+                    out.append({"level": "red", "title": "The dev holds a big bag", "detail": f"The launch wallet holds {d['pct']}% of supply."})
+                elif d["pct"] >= 3:
+                    out.append({"level": "amber", "title": "The dev holds a sizeable bag", "detail": f"The launch wallet holds {d['pct']}% of supply."})
+                if d["linked_pct"] >= 5:
+                    out.append({"level": "red", "title": "Dev-funded wallets hold a lot", "detail": f"Wallets the dev sent tokens to hold {d['linked_pct']}% of supply."})
+                elif d["sent_to"] >= 3:
+                    out.append({"level": "amber", "title": "The dev spread tokens around", "detail": f"The launch wallet sent tokens to {d['sent_to']} other wallets."})
+                if d["sold_share"] == 0 and d["pct"] < 3 and d["sent_to"] == 0:
+                    out.append({"level": "green", "title": "The dev hasn't dumped", "detail": "No sells and no hand-offs from the launch wallet."})
+            sn = h.get("snipers") or {}
+            if sn.get("pct", 0) >= 15:
+                out.append({"level": "red", "title": "Sniped at launch", "detail": f"{sn['count']} wallets bought in the first seconds; {sn['holding']} still hold {sn['pct']}% of supply."})
+            elif sn.get("pct", 0) >= 5:
+                out.append({"level": "amber", "title": "Some launch snipers", "detail": f"{sn['count']} wallets bought in the first seconds and still hold {sn['pct']}% of supply."})
+            lk = (h.get("linked") or [None])[0]
+            if lk and lk["pct"] >= 10:
+                out.append({"level": "red", "title": "Linked wallets hold a lot", "detail": f"{lk['wallets']} wallets that moved tokens between each other hold {lk['pct']}% together. See the bubble map."})
+            elif lk and lk["pct"] >= 4:
+                out.append({"level": "amber", "title": "Some wallets are linked", "detail": f"{lk['wallets']} connected wallets hold {lk['pct']}% together. See the bubble map."})
+        if f.get("dev_launches") is not None and f["dev_launches"] >= 10:
+            out.append({"level": "red", "title": "Serial launcher", "detail": f"The dev wallet launched {f['dev_launches']} pons tokens recently."})
+        elif f.get("dev_launches") is not None and f["dev_launches"] >= 3:
+            out.append({"level": "amber", "title": "The dev launches often", "detail": f"The dev wallet launched {f['dev_launches']} pons tokens recently."})
+        if "socials" in f:
+            if f["socials"]:
+                out.append({"level": "green", "title": "Socials linked", "detail": "Set on pons: " + ", ".join(k.capitalize() if k != "x" else "X" for k in f["socials"]) + "."})
+            else:
+                out.append({"level": "amber", "title": "No socials linked", "detail": "The creator set no X, Telegram, Discord or website on pons."})
         if f.get("age_hours") is not None and f["age_hours"] < 24:
             out.append({"level": "amber", "title": "Brand new", "detail": f"Launched {f['age_hours']} hours ago. Very little track record."})
         score = 0
@@ -366,7 +509,7 @@ def install(app, g):
         if g["client_ai"] and facts.get("is_contract"):
             try:
                 take = (await g["ask_ai"](g["MODEL_TEXT"], RULES_SCAN.replace("{NAME}", g["NAME_BOT"]),
-                                          "FACTS:\n" + json.dumps(facts) + "\n\nFLAGS:\n" + json.dumps(flags) +
+                                          "FACTS:\n" + json.dumps(_for_ai(facts)) + "\n\nFLAGS:\n" + json.dumps(flags) +
                                           f"\n\nRisk score {score}/100 ({verdict}).", 220, timeout=40)).strip()
             except Exception as err:
                 log.warning("Scan take failed: %s", err)

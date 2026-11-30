@@ -28,7 +28,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Michroma&display=swap" rel="stylesheet">
 <script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
-<link rel="stylesheet" href="/app.css?v=39">
+<link rel="stylesheet" href="/app.css?v=40">
 <link rel="stylesheet" href="/light.css?v=5">
 </head>
 <body>
@@ -597,12 +597,18 @@
       <p class="sc-err" id="scanErr" role="alert"></p>
       <div class="sc-out" id="scanOut" hidden aria-live="polite">
         <div class="sc-top">
-          <div><small class="sc-lbl">Token</small><h3 id="scName">-</h3><code id="scAddr"></code></div>
+          <div><small class="sc-lbl">Token</small><div class="sc-tokrow"><img id="scLogo" alt="" hidden referrerpolicy="no-referrer"><h3 id="scName">-</h3></div><code id="scAddr"></code></div>
           <div class="sc-verdict" id="scVerdict"><b id="scScore">0</b><span id="scLevel">Low risk</span></div>
         </div>
         <div class="sc-take" id="scTakeBox"><small>Si Dev</small><p id="scTake"></p></div>
         <ul class="sc-flags" id="scFlags"></ul>
         <div class="sc-facts" id="scFacts"></div>
+        <div class="sc-bub" id="scBub" hidden>
+          <div class="sc-bub-head"><b>Bubble map</b><span>The biggest holders. Lines join wallets that sent tokens to each other; same color means one linked group.</span></div>
+          <svg id="scBubSvg" viewBox="0 0 480 420" role="img" aria-label="Bubble map of the biggest holders"></svg>
+          <div class="sc-bub-key"><span><i class="k-dev"></i>Dev wallet</span><span><i class="k-link"></i>Linked group</span><span><i class="k-snipe"></i>Bought in the first seconds</span><span><i class="k-solo"></i>On its own</span></div>
+          <p class="sc-bub-info" id="scBubInfo">Tap a bubble to see the wallet.</p>
+        </div>
         <p class="sc-miss" id="scMiss"></p>
         <div class="sc-links"><button type="button" class="sc-devbtn" id="scDevBtn">Check the dev wallet</button><a id="scExplorer" target="_blank" rel="noopener">View on explorer</a><a id="scPons" target="_blank" rel="noopener">Open on pons</a></div>
         <p class="sc-stale" id="scStale" hidden></p>
@@ -705,8 +711,8 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=41"></script>
+<script src="/app.js?v=42"></script>
 <script src="/features.js?v=5" defer></script>
-<script src="/watch.js?v=2" defer></script>
+<script src="/watch.js?v=3" defer></script>
 </body>
 </html>

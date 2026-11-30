@@ -98,6 +98,20 @@
   .db-connect{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
   .db-err{color:#ffb4b4;font-size:14px;margin:10px 0 0}
   @media (max-width:900px){.db-kits{grid-template-columns:repeat(2,minmax(0,1fr))}.db-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.db-perks{grid-template-columns:1fr}.db-card{padding:20px}}
+  .sc-bub{margin-top:18px;border:1px solid #1f1f1f;border-radius:20px;padding:18px;background:#060606}
+  .sc-bub-head b{display:block;font-size:16px;margin-bottom:4px}.sc-bub-head span{color:var(--graphite);font-size:13px}
+  #scBubSvg{display:block;width:100%;height:auto;margin:10px 0 6px;touch-action:manipulation}
+  #scBubSvg circle{cursor:pointer;transition:opacity .15s;outline:none}
+  #scBubSvg circle:focus-visible{stroke:#fff;stroke-width:4}
+  #scBubSvg g.dim circle,#scBubSvg g.dim text{opacity:.25}
+  #scBubSvg text{font:700 15px var(--body);fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central}
+  .sc-bub-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--graphite)}
+  .sc-bub-key span{display:inline-flex;align-items:center;gap:6px}.sc-bub-key i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .k-dev{background:#ff7a3a}.k-link{background:#a78bfa}.k-snipe{border:2px dashed #fbbf24}.k-solo{background:#3a3a40}
+  .sc-bub-info{margin:10px 0 0;font-size:13px;color:var(--graphite);overflow-wrap:anywhere}.sc-bub-info a{color:var(--paper)}
+  html[data-mode="light"] .sc-bub{background:#fafaf8;border-color:#e6e6e2}
+  html[data-mode="light"] #scBubSvg text{fill:#111}
+  html[data-mode="light"] .k-solo{background:#d4d4d0}
   html[data-mode="light"] .st-watch{background:#fff;border-color:#d7eadf}
   html[data-mode="light"] .st-watch .st-ic{background:#ecfdf3;color:#15803d;border-color:#bbe5cb}
   html[data-mode="light"] .st-watch .st-txt small{color:#15803d}
@@ -296,6 +310,76 @@
     cards.push(kc);
     body.replaceChildren(...cards);
   }
+
+  /* ---------------- Bubble map on the scan report ---------------- */
+  const GROUP = ["#a78bfa", "#38bdf8", "#f472b6", "#34d399", "#facc15", "#fb923c"];
+  const NS = "http://www.w3.org/2000/svg";
+  function bubbles(data) {
+    const box = $("scBub"), svg = $("scBubSvg"); if (!box || !svg) return;
+    const nodes = (data && data.nodes || []).filter((n) => n.p > 0);
+    if (nodes.length < 2) { box.hidden = true; return; }
+    box.hidden = false;
+    const light = document.documentElement.dataset.mode === "light";
+    const W = 480, H = 420, sumP = nodes.reduce((t, n) => t + n.p, 0) || 1;
+    svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+    const area = W * H * 0.36;
+    const ns = nodes.map((n, i) => {
+      const r = Math.max(11, Math.min(92, Math.sqrt(n.p / sumP * area / Math.PI))), ang = i * 2.399963, d = 30 * Math.sqrt(i);
+      return { ...n, i, r, x: W / 2 + d * Math.cos(ang), y: H / 2 + d * Math.sin(ang), vx: 0, vy: 0 };
+    });
+    const ls = (data.links || []).filter(([a, b]) => ns[a] && ns[b]);
+    // a small, deterministic force layout: links pull, bubbles push apart, everything drifts to the middle
+    for (let k = 0; k < 320; k++) {
+      const heat = 1 - k / 320;
+      for (const [a, b] of ls) {
+        const A = ns[a], B = ns[b], dx = B.x - A.x, dy = B.y - A.y, dist = Math.hypot(dx, dy) || 1, want = A.r + B.r + 14;
+        const f = (dist - want) * 0.02; A.vx += dx / dist * f; A.vy += dy / dist * f; B.vx -= dx / dist * f; B.vy -= dy / dist * f;
+      }
+      for (let i = 0; i < ns.length; i++) for (let j = i + 1; j < ns.length; j++) {
+        const A = ns[i], B = ns[j], dx = B.x - A.x, dy = B.y - A.y, dist = Math.hypot(dx, dy) || 0.01, min = A.r + B.r + 4;
+        if (dist < min) { const f = (min - dist) / dist * 0.5; A.vx -= dx * f * 0.5; A.vy -= dy * f * 0.5; B.vx += dx * f * 0.5; B.vy += dy * f * 0.5; }
+      }
+      for (const n of ns) {
+        n.vx += (W / 2 - n.x) * 0.004; n.vy += (H / 2 - n.y) * 0.006;
+        n.x += n.vx * heat; n.y += n.vy * heat; n.vx *= 0.6; n.vy *= 0.6;
+        n.x = Math.max(n.r + 2, Math.min(W - n.r - 2, n.x)); n.y = Math.max(n.r + 2, Math.min(H - n.r - 2, n.y));
+      }
+    }
+    const solo = light ? ["#e4e4e0", "#c4c4bf"] : ["#2a2a30", "#4a4a52"];
+    const color = (n) => n.t === "dev" ? ["#ff7a3a", "#ffb08a"] : n.c >= 0 ? [GROUP[n.c % GROUP.length], "#ffffff55"] : solo;
+    svg.replaceChildren();
+    const gl = document.createElementNS(NS, "g"), gn = document.createElementNS(NS, "g");
+    for (const [a, b] of ls) {
+      const l = document.createElementNS(NS, "line");
+      l.setAttribute("x1", ns[a].x); l.setAttribute("y1", ns[a].y); l.setAttribute("x2", ns[b].x); l.setAttribute("y2", ns[b].y);
+      l.setAttribute("stroke", light ? "#9a9a95" : "#6b6b75"); l.setAttribute("stroke-width", "1.5"); gl.append(l);
+    }
+    const info = $("scBubInfo");
+    const pick = (n) => {
+      svg.classList.add("picked");
+      gn.querySelectorAll("g").forEach((x) => x.classList.toggle("dim", +x.dataset.i !== n.i && !(n.c >= 0 && +x.dataset.c === n.c)));
+      const tag = n.t === "dev" ? "Dev wallet. " : n.t === "snipe" ? "Bought in the first seconds. " : "";
+      const grp = n.c >= 0 ? "Part of a linked group. " : "";
+      info.replaceChildren(document.createTextNode(`${tag}${grp}Holds ${n.p < 0.01 ? "<0.01" : n.p.toFixed(2)}% of supply. `));
+      const a = document.createElement("a"); a.href = "https://robin.etherscan.io/address/" + n.a; a.target = "_blank"; a.rel = "noopener"; a.textContent = cut(n.a) + " ↗";
+      info.append(a);
+    };
+    ns.slice().sort((a, b) => b.r - a.r).forEach((n) => {
+      const g = document.createElementNS(NS, "g"); g.dataset.i = n.i; g.dataset.c = n.c;
+      const c = document.createElementNS(NS, "circle"); const [fill, stroke] = color(n);
+      c.setAttribute("cx", n.x); c.setAttribute("cy", n.y); c.setAttribute("r", n.r); c.setAttribute("fill", fill);
+      c.setAttribute("stroke", n.t === "snipe" ? "#fbbf24" : stroke); c.setAttribute("stroke-width", n.t === "snipe" ? "3" : "1.5");
+      if (n.t === "snipe") c.setAttribute("stroke-dasharray", "5 4");
+      c.setAttribute("tabindex", "0"); c.setAttribute("aria-label", `Wallet ${cut(n.a)}, ${n.p.toFixed(2)}% of supply`);
+      c.addEventListener("click", () => pick(n)); c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(n); } });
+      g.append(c);
+      if (n.r >= 22) { const t = document.createElementNS(NS, "text"); t.setAttribute("x", n.x); t.setAttribute("y", n.y); t.textContent = n.p >= 10 ? Math.round(n.p) + "%" : n.p.toFixed(1) + "%"; g.append(t); }
+      gn.append(g);
+    });
+    svg.append(gl, gn);
+    info.textContent = "Tap a bubble to see the wallet.";
+  }
+  window.orynxBubbles = bubbles;
 
   function route() {
     const p = page();
