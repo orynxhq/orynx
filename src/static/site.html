@@ -80,10 +80,13 @@ body[data-theme="luxe"] .btn,body[data-theme="luxe"] .tk,body[data-theme="luxe"]
 body[data-theme="luxe"] .btn.main{background:linear-gradient(135deg,#f1d68a,#b8902f);color:#140f05;border-color:#d6b25e}
 @media (prefers-reduced-motion:reduce){body[data-theme="terminal"] h1::after{animation:none}}
 
-/* oversized ticker band, static */
-.band{border-block:var(--bw) solid var(--line);overflow:hidden;white-space:nowrap;padding:10px 0;user-select:none}
-.band span{font-family:var(--disp);font-weight:{{H1_WEIGHT}};font-size:clamp(64px,11vw,150px);line-height:1;letter-spacing:{{H1_TRACK}};color:transparent;-webkit-text-stroke:1.5px var(--line);margin-right:.35em}
-.band span:nth-child(2){color:var(--ink);-webkit-text-stroke:0}
+/* ticker band, scrolling */
+.band{border-block:var(--bw) solid var(--line);overflow:hidden;white-space:nowrap;padding:12px 0;user-select:none}
+.band-run{display:inline-flex;width:max-content;animation:bandRun 26s linear infinite}
+.band span{font-family:var(--disp);font-weight:{{H1_WEIGHT}};font-size:clamp(30px,5.2vw,64px);line-height:1;letter-spacing:{{H1_TRACK}};color:transparent;-webkit-text-stroke:1.2px var(--line);padding-right:.5em}
+.band span:nth-child(odd){color:var(--ink);-webkit-text-stroke:0}
+@keyframes bandRun{to{transform:translateX(-50%)}}
+@media (prefers-reduced-motion:reduce){.band-run{animation:none}}
 
 /* sections */
 section{padding:88px 0}
@@ -297,7 +300,7 @@ h1 .c{display:inline-block;opacity:0;transform:translateY(.42em) rotate(4deg);fi
 .o-r i:nth-child(1){transform:translateX(-120%) rotate(-14deg)}.o-r i:nth-child(2){transform:translateX(-80%) rotate(-5deg)}.o-r i:nth-child(3){transform:translateX(-30%) rotate(5deg)}.o-r i:nth-child(4){transform:translateX(15%) rotate(14deg)}
 .orx2:hover .o-r i:nth-child(1){transform:translateX(-135%) rotate(-18deg)}.orx2:hover .o-r i:nth-child(4){transform:translateX(30%) rotate(18deg)}
 .o-r i{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-.band span{font-size:clamp(52px,11vw,150px)}
+.band span{font-size:clamp(30px,5.2vw,64px)}
 
 @media (max-width:860px){
   .hero{padding:28px 0 64px}
@@ -348,7 +351,7 @@ h2{font-size:clamp(26px,3vw,38px)}
 .tk,.px{font-size:13px}
 .stats b{font-size:clamp(22px,2.4vw,32px)}
 .stats span{font-size:13px}
-.band span{font-size:clamp(40px,8vw,104px)}
+.band span{font-size:clamp(28px,4.6vw,56px)}
 .about p{font-size:clamp(16px,1.6vw,18px)}
 .facts dd{font-size:17px}
 .story-t p{font-size:17px}
@@ -413,7 +416,7 @@ h2{font-size:clamp(26px,3vw,38px)}
 
   <div class="wrap"><div class="stats" id="stats" hidden></div></div>
 
-  <div class="band" aria-hidden="true"><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span></div>
+  <div class="band" aria-hidden="true"><div class="band-run"><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span><span>{{TICKER_BIG}}</span></div></div>
 
   <div class="wrap">
     <section aria-labelledby="pts-h">
