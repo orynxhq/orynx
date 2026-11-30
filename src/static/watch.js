@@ -107,6 +107,7 @@
   #scBubSvg text{font:700 15px var(--body);fill:#fff;pointer-events:none;text-anchor:middle;dominant-baseline:central}
   .sc-bub-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--graphite)}
   .sc-bub-key span{display:inline-flex;align-items:center;gap:6px}.sc-bub-key i{width:11px;height:11px;border-radius:50%;display:inline-block}
+  .k-lp{background:#083344;border:2px solid #22d3ee}html[data-mode="light"] .k-lp{background:#cffafe;border-color:#0891b2}
   .k-dev{background:#ff7a3a}.k-link{background:#a78bfa}.k-snipe{border:2px dashed #fbbf24}.k-solo{background:#3a3a40}
   .sc-bub-info{margin:10px 0 0;font-size:13px;color:var(--graphite);overflow-wrap:anywhere}.sc-bub-info a{color:var(--paper)}
   html[data-mode="light"] .sc-bub{background:#fafaf8;border-color:#e6e6e2}
@@ -312,7 +313,7 @@
   }
 
   /* ---------------- Bubble map on the scan report ---------------- */
-  const GROUP = ["#a78bfa", "#38bdf8", "#f472b6", "#34d399", "#facc15", "#fb923c"];
+  const GROUP = ["#a78bfa", "#f472b6", "#34d399", "#facc15", "#e879f9", "#a3e635"];
   const NS = "http://www.w3.org/2000/svg";
   function bubbles(data) {
     const box = $("scBub"), svg = $("scBubSvg"); if (!box || !svg) return;
@@ -320,11 +321,14 @@
     if (nodes.length < 2) { box.hidden = true; return; }
     box.hidden = false;
     const light = document.documentElement.dataset.mode === "light";
-    const W = 480, H = 420, sumP = nodes.reduce((t, n) => t + n.p, 0) || 1;
+    const W = 480, H = 420, people = nodes.filter((n) => n.t !== "lp"), sumP = people.reduce((t, n) => t + n.p, 0) || 1;
     svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
-    const area = W * H * 0.36;
+    const area = W * H * (nodes.length > people.length ? 0.28 : 0.36);
+    const size = (p) => Math.max(11, Math.min(92, Math.sqrt(p / sumP * area / Math.PI)));
+    const bigPerson = Math.max(...people.map((n) => size(n.p)), 30);
     const ns = nodes.map((n, i) => {
-      const r = Math.max(11, Math.min(92, Math.sqrt(n.p / sumP * area / Math.PI))), ang = i * 2.399963, d = 30 * Math.sqrt(i);
+      // liquidity can be most of the supply; keep it a little bigger than the biggest holder so people stay readable
+      const r = n.t === "lp" ? Math.min(Math.max(size(n.p), 26), bigPerson * 1.3, 96) : size(n.p), ang = i * 2.399963, d = 30 * Math.sqrt(i);
       return { ...n, i, r, x: W / 2 + d * Math.cos(ang), y: H / 2 + d * Math.sin(ang), vx: 0, vy: 0 };
     });
     const ls = (data.links || []).filter(([a, b]) => ns[a] && ns[b]);
@@ -346,7 +350,7 @@
       }
     }
     const solo = light ? ["#e4e4e0", "#c4c4bf"] : ["#2a2a30", "#4a4a52"];
-    const color = (n) => n.t === "dev" ? ["#ff7a3a", "#ffb08a"] : n.c >= 0 ? [GROUP[n.c % GROUP.length], "#ffffff55"] : solo;
+    const color = (n) => n.t === "lp" ? (light ? ["#cffafe", "#0891b2"] : ["#083344", "#22d3ee"]) : n.t === "dev" ? ["#ff7a3a", "#ffb08a"] : n.c >= 0 ? [GROUP[n.c % GROUP.length], "#ffffff55"] : solo;
     svg.replaceChildren();
     const gl = document.createElementNS(NS, "g"), gn = document.createElementNS(NS, "g");
     for (const [a, b] of ls) {
@@ -358,7 +362,7 @@
     const pick = (n) => {
       svg.classList.add("picked");
       gn.querySelectorAll("g").forEach((x) => x.classList.toggle("dim", +x.dataset.i !== n.i && !(n.c >= 0 && +x.dataset.c === n.c)));
-      const tag = n.t === "dev" ? "Dev wallet. " : n.t === "snipe" ? "Bought in the first seconds. " : "";
+      const tag = n.t === "lp" ? `Liquidity: ${n.l || "pool"}. Not a holder. ` : n.t === "dev" ? "Dev wallet. " : n.t === "snipe" ? "Bought in the first seconds. " : "";
       const grp = n.c >= 0 ? "Part of a linked group. " : "";
       info.replaceChildren(document.createTextNode(`${tag}${grp}Holds ${n.p < 0.01 ? "<0.01" : n.p.toFixed(2)}% of supply. `));
       const a = document.createElement("a"); a.href = "https://robin.etherscan.io/address/" + n.a; a.target = "_blank"; a.rel = "noopener"; a.textContent = cut(n.a) + " ↗";
@@ -368,12 +372,12 @@
       const g = document.createElementNS(NS, "g"); g.dataset.i = n.i; g.dataset.c = n.c;
       const c = document.createElementNS(NS, "circle"); const [fill, stroke] = color(n);
       c.setAttribute("cx", n.x); c.setAttribute("cy", n.y); c.setAttribute("r", n.r); c.setAttribute("fill", fill);
-      c.setAttribute("stroke", n.t === "snipe" ? "#fbbf24" : stroke); c.setAttribute("stroke-width", n.t === "snipe" ? "3" : "1.5");
+      c.setAttribute("stroke", n.t === "snipe" ? "#fbbf24" : stroke); c.setAttribute("stroke-width", n.t === "snipe" || n.t === "lp" ? "3" : "1.5");
       if (n.t === "snipe") c.setAttribute("stroke-dasharray", "5 4");
       c.setAttribute("tabindex", "0"); c.setAttribute("aria-label", `Wallet ${cut(n.a)}, ${n.p.toFixed(2)}% of supply`);
       c.addEventListener("click", () => pick(n)); c.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(n); } });
       g.append(c);
-      if (n.r >= 22) { const t = document.createElementNS(NS, "text"); t.setAttribute("x", n.x); t.setAttribute("y", n.y); t.textContent = n.p >= 10 ? Math.round(n.p) + "%" : n.p.toFixed(1) + "%"; g.append(t); }
+      if (n.r >= 22) { const t = document.createElementNS(NS, "text"); t.setAttribute("x", n.x); t.setAttribute("y", n.y); t.textContent = (n.t === "lp" ? "LP " : "") + (n.p >= 10 ? Math.round(n.p) + "%" : n.p.toFixed(1) + "%"); g.append(t); }
       gn.append(g);
     });
     svg.append(gl, gn);

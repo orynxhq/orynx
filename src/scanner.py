@@ -85,7 +85,15 @@ def install(app, g):
             a = parent[a]
         return a
 
-    async def holders_spread(token: str, start: int, skip: set, market: set, decimals: int, supply: float, dev: str) -> dict | None:
+    async def is_pool(addr: str, token: str) -> bool:
+        """A v2/v3-style pool answers token0()/token1(), and one of them is this token."""
+        code = await rpc("eth_getCode", [addr, "latest"]) or "0x"
+        if len(code) <= 2:
+            return False
+        t0, t1 = await asyncio.gather(call(addr, "0x0dfe1681"), call(addr, "0xd21220a7"))
+        return token.lower() in (("0x" + t0[-40:]).lower() if len(t0) >= 42 else "", ("0x" + t1[-40:]).lower() if len(t1) >= 42 else "")
+
+    async def holders_spread(token: str, start: int, skip: set, market: set, decimals: int, supply: float, dev: str, curve: str = "") -> dict | None:
         """Holder spread plus what the transfers say: dev behaviour, launch snipers, linked wallets and a bubble map."""
         tip = await chain["block_latest"]()
         logs = await asyncio.wait_for(chain["log_window"](token, [TOPIC_TRANSFER], start, tip), 14)
@@ -125,8 +133,21 @@ def install(app, g):
         pct = lambda v: v / unit / supply * 100
         dead = pct(max(0, bal.get(DEAD, 0)))
         held = {a: v for a, v in bal.items() if v > 0 and a not in skip and a not in hubs}
+        # liquidity is not a holder: the pons curve, the Uniswap v4 PoolManager and any v2/v3 pool contract
+        lp: dict = {}
+        for a, label in ((curve, "pons bonding curve"), (V4_POOL_MANAGER, "Uniswap v4 pool")):
+            if a and bal.get(a, 0) > 0:
+                lp[a] = (label, bal[a])
+        hub_bal = sorted(((a, bal[a]) for a in hubs if bal.get(a, 0) > 0 and a not in lp), key=lambda x: x[1], reverse=True)[:6]
+        cands = [a for a, _v in sorted(held.items(), key=lambda x: x[1], reverse=True)[:12]] + [a for a, _v in hub_bal]
+        found = await asyncio.gather(*(is_pool(a, token) for a in cands), return_exceptions=True)
+        for a, hit in zip(cands, found):
+            if hit is True:
+                lp[a] = ("Uniswap pool", held.pop(a, None) or bal[a])
         rows = sorted(held.items(), key=lambda x: x[1], reverse=True)
-        out = {"count": len(rows), "top1": pct(rows[0][1]) if rows else 0.0,
+        liq = sorted(({"a": a, "label": lb, "pct": round(pct(v), 2)} for a, (lb, v) in lp.items()), key=lambda x: -x["pct"])
+        out = {"liquidity": liq, "liquidity_pct": round(sum(x["pct"] for x in liq), 2),
+               "count": len(rows), "top1": pct(rows[0][1]) if rows else 0.0,
                "top10": sum(pct(v) for _a, v in rows[:10]), "burned": dead}
         # linked wallets: holders joined by direct wallet-to-wallet transfers
         parent: dict = {}
@@ -152,9 +173,9 @@ def install(app, g):
         if dev and dev in held and dev not in top:
             top.append(dev)
         cid = {a: i for i, m in enumerate(clusters) for a in m}
-        nodes = [{"a": a, "p": round(pct(held[a]), 3), "c": cid.get(a, -1),
+        nodes = [{"a": x["a"], "p": x["pct"], "c": -1, "t": "lp", "l": x["label"]} for x in liq if x["pct"] > 0] + [{"a": a, "p": round(pct(held[a]), 3), "c": cid.get(a, -1),
                   "t": ("dev" if a == dev else "snipe" if a in sniped else "")} for a in top]
-        idx = {a: i for i, a in enumerate(top)}
+        idx = {n["a"]: i for i, n in enumerate(nodes)}
         edges = [[idx[a], idx[b]] for (a, b) in links if a in idx and b in idx]
         out["bubbles"] = {"nodes": nodes, "links": edges[:120]}
         return out
@@ -244,7 +265,7 @@ def install(app, g):
             except Exception:
                 pass
             try:
-                spread = await holders_spread(token, info["block"], skip, market, decimals, supply, dev if dev != ZERO else "")
+                spread = await holders_spread(token, info["block"], skip, market, decimals, supply, dev if dev != ZERO else "", info["curve"].lower())
                 if spread:
                     facts["holders"] = spread
                 else:
@@ -293,6 +314,9 @@ def install(app, g):
                 out.append({"level": "amber", "title": "Very few holders", "detail": f"Only {h['count']} wallets hold it right now."})
             elif h["top1"] < 8 and h["top10"] < 50:
                 out.append({"level": "green", "title": "Healthy holder spread", "detail": f"{h['count']} holders, top 10 hold {h['top10']:.1f}%."})
+            if h.get("liquidity_pct"):
+                where = ", ".join(f"{x['label']} {x['pct']}%" for x in h["liquidity"][:2])
+                out.append({"level": "green", "title": "Liquidity counted apart", "detail": f"{h['liquidity_pct']}% of supply sits in liquidity ({where}). It is not counted as a holder."})
             if h["burned"] >= 0.5:
                 out.append({"level": "green", "title": "Supply has been burned", "detail": f"{h['burned']:.2f}% sits in the dead address."})
         if h:

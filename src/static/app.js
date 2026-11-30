@@ -1516,6 +1516,7 @@ loadQuota();
     if (f.age_hours != null) facts.push(["Age", f.age_hours < 48 ? f.age_hours + " h" : Math.round(f.age_hours / 24) + " days"]);
     if ("renounced" in f) facts.push(["Owner", f.renounced ? "Renounced" : short(f.owner || "")]);
     const hd = f.holders || {};
+    if (hd.liquidity_pct) facts.push(["In liquidity", hd.liquidity_pct + "%"]);
     if (hd.dev) facts.push(["Dev holds", hd.dev.pct + "%" + (hd.dev.sold_share ? " · sold " + hd.dev.sold_share + "%" : "")]);
     if (hd.snipers && hd.snipers.count) facts.push(["Launch snipers", hd.snipers.count + " · hold " + hd.snipers.pct + "%"]);
     if (hd.linked && hd.linked[0]) facts.push(["Biggest linked group", hd.linked[0].wallets + " wallets · " + hd.linked[0].pct + "%"]);
