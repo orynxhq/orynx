@@ -968,6 +968,8 @@ def install(app, g):
         return data
 
     g["get_site"] = _get_site
+    g["site_colors"] = _color_theme
+    g["site_theme"] = THEME
 
     @app.get("/s/{slug}/logo.png", include_in_schema=False)
     async def site_logo(slug: str):
@@ -1192,7 +1194,7 @@ def install(app, g):
             sheet_ca = (f'<div class="sh-ca"><div><small>Contract</small><code>{c[:6]}\u2026{c[-4:]}</code></div>'
                         f'<button type="button" data-copy><span data-l>Copy</span></button></div>')
             foot_ca = f'<button class="ft-ca" type="button" data-copy><span data-l>Copy contract</span> <code>{c[:6]}\u2026{c[-4:]}</code></button>'
-        swap = {"NAV_BUY": nav_buy, "SHEET_CA": sheet_ca, "FOOT_CA": foot_ca, "H1_SIZE": h1, "NAME": e(s["name"]), "TICKER_DOLLAR": e(tk), "TICKER_DOLLAR_OR": e(tk or s["name"]), "TAGLINE": e(s["tagline"]),
+        swap = {"PATH_EMBED": f"/embed/scan/{slug}?in=site", "NAV_BUY": nav_buy, "SHEET_CA": sheet_ca, "FOOT_CA": foot_ca, "H1_SIZE": h1, "NAME": e(s["name"]), "TICKER_DOLLAR": e(tk), "TICKER_DOLLAR_OR": e(tk or s["name"]), "TAGLINE": e(s["tagline"]),
                  "URL": url, "PATH": f"/s/{slug}", "FONT_URL": t["font"], "DISP": t["disp"], "BODY": t["body"], "H1_WEIGHT": t["h1"], "H2_WEIGHT": t["h2"],
                  "H1_TRACK": t["track"], "RADIUS": t["radius"], "BW": t["bw"], "HALO": t["halo"], "LABEL_CHAIN": "Robinhood Chain",
                  "SOC": soc, "CTA": cta, "CA_BLOCK": ca_block, "DESCRIPTION": e(s["description"] or s["tagline"]),

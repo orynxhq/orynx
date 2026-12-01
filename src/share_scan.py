@@ -62,7 +62,7 @@ def install(app, g):
             raw = await redis("GET", "orynx:scan:last:" + token)
             if raw:
                 r = json.loads(raw)
-                if r.get("v") == 2:
+                if r.get("v") == g.get("REPORT_V", 3):
                     return r
         except Exception:
             pass

@@ -257,6 +257,23 @@
   .ms-dom input{background:#000;border:1px solid #333;border-radius:12px;padding:11px 12px;color:#fff;font:inherit;font-size:14px}
   .ms-dns{margin-top:10px;font-size:13px}.ms-dns p{margin:0 0 8px}
   .ms-rec{display:grid;grid-template-columns:auto auto 1fr;gap:6px 18px;border:1px dashed #3a3a3a;border-radius:12px;padding:10px 12px}
+  .ms-tools{margin-top:16px;display:grid;gap:12px}.ms-tools[hidden]{display:none}
+  .ms-tool{border:1px solid #2e2e2e;border-radius:16px;padding:16px}
+  .ms-tool-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
+  .ms-tool-h i{flex:none;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;background:#161618}
+  .ms-tool-h i svg{width:19px;height:19px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .ms-tool-h b{display:block;font-size:15px}.ms-tool-h small{display:block;font-size:12.5px;color:#8c8c8c}
+  .ms-code{display:block;background:#000;border:1px solid #2a2a2a;border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,Menlo,monospace;color:#cfcfcf;white-space:pre-wrap;word-break:break-all;margin:0 0 10px}
+  .ms-acts{display:flex;flex-wrap:wrap;gap:8px}.ms-acts .pill{min-height:40px;font-size:14px;padding:0 16px}
+  .ms-steps{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:8px;counter-reset:st}
+  .ms-steps li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:13.5px;color:#cfcfcf;line-height:1.45}
+  .ms-steps li::before{counter-increment:st;content:counter(st);width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:#1c1c1f;font-weight:700;font-size:12px;color:#fff}
+  .ms-steps a{color:#fff}
+  .ms-tok{width:100%;background:#000;border:1px solid #333;border-radius:12px;padding:12px 14px;color:#fff;font:13px ui-monospace,Menlo,monospace;margin-bottom:8px}
+  .ms-live{display:flex;align-items:center;gap:10px;font-size:14px;margin-bottom:10px}.ms-live i{width:9px;height:9px;border-radius:50%;background:#3ecf8e;box-shadow:0 0 0 4px rgba(62,207,142,.18)}
+  .ms-warn{margin:8px 0 0;font-size:12px;color:#8c8c8c}
+  html[data-mode="light"] .ms-tool{border-color:#e2e2de}html[data-mode="light"] .ms-tool-h i,html[data-mode="light"] .ms-steps li::before{background:#efefec;color:#0b0b0b}html[data-mode="light"] .ms-tool-h i svg{stroke:#0b0b0b}
+  html[data-mode="light"] .ms-code,html[data-mode="light"] .ms-tok{background:#f5f5f2;border-color:#e2e2de;color:#0b0b0b}html[data-mode="light"] .ms-steps li,html[data-mode="light"] .ms-steps a{color:#2a2a2a}
   .ms-rec small{display:block;color:#8c8c8c;font-size:11px}.ms-rec b{font-size:13px;word-break:break-all}
   html[data-mode="light"] .ms-pro,html[data-mode="light"] .ms-rec{border-color:#e2e2de}html[data-mode="light"] .ms-chk,html[data-mode="light"] .ms-dom{border-color:#ececea}
   html[data-mode="light"] .ms-dom input{background:#f5f5f2;border-color:#e2e2de;color:#0b0b0b}html[data-mode="light"] .ms-chk input{accent-color:#0b0b0b}
@@ -315,7 +332,14 @@
       </div>
       <div class="banner-act"><button class="pill solid" id="msBtn" type="button">Publish my site</button></div>
       <p class="ms-msg" id="msMsg" hidden></p>
-      <div class="ms-out" id="msOut" hidden><code id="msUrl"></code><a class="pill solid" id="msOpen" target="_blank" rel="noopener">Open site</a><button class="pill line" id="msCopy" type="button">Copy link</button><a class="pill line" id="msX2" target="_blank" rel="noopener">Post on X</a></div>`;
+      <div class="ms-out" id="msOut" hidden><code id="msUrl"></code><a class="pill solid" id="msOpen" target="_blank" rel="noopener">Open site</a><button class="pill line" id="msCopy" type="button">Copy link</button><a class="pill line" id="msX2" target="_blank" rel="noopener">Post on X</a></div>
+      <div class="ms-tools" id="msTools" hidden>
+        <div class="ms-tool"><div class="ms-tool-h"><i><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><div><b>Token scanner</b><small>Your site has a Scanner page. Add it to your own website too.</small></div></div>
+          <code class="ms-code" id="msEmbed"></code>
+          <div class="ms-acts"><button class="pill solid" type="button" id="msEmbedCopy">Copy embed code</button><a class="pill line" id="msEmbedOpen" target="_blank" rel="noopener">Preview</a></div></div>
+        <div class="ms-tool"><div class="ms-tool-h"><i><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg></i><div><b>Telegram scanner bot</b><small>Your own bot that scans tokens in DMs and groups. Si Dev sets it up.</small></div></div>
+          <div id="msBot"></div></div>
+      </div>`;
     ref.insertAdjacentElement("afterend", g);
     g.querySelectorAll(".ms-theme button").forEach((b) => b.onclick = () => { themePick = b.dataset.t; g.querySelectorAll(".ms-theme button").forEach((x) => x.setAttribute("aria-pressed", String(x === b))); });
     $("msBtn").onclick = publish;
@@ -378,11 +402,54 @@
     const u = (k.kit.options || [])[0] || {};
     $("msX2").href = "https://x.com/intent/post?text=" + encodeURIComponent(`${u.name || ""}${u.ticker ? " $" + u.ticker : ""} has a home now 🏠\n${k.kit.tagline || ""}\n\n${r.url}`);
     $("msBtn").textContent = "Update my site";
+    showTools(r);
+  }
+  function showTools(r) {
+    const box = $("msTools"); if (!box) return;
+    const s = r && r.slug && r.key ? r : null; box.hidden = !s; if (!s) return;
+    const base = location.origin;
+    const code = `<iframe src="${base}/embed/scan/${s.slug}" style="width:100%;height:640px;border:0" title="Token scanner" loading="lazy"></iframe>\n<script src="${base}/embed.js" async><\/script>`;
+    $("msEmbed").textContent = code; $("msEmbedOpen").href = `${base}/embed/scan/${s.slug}`;
+    $("msEmbedCopy").onclick = () => navigator.clipboard.writeText(code).then(() => { $("msEmbedCopy").textContent = "Copied"; setTimeout(() => $("msEmbedCopy").textContent = "Copy embed code", 1400); }).catch(() => {});
+    botPanel(s);
+  }
+  async function botPanel(s, force) {
+    const el = $("msBot"); if (!el) return;
+    let st = force;
+    if (!st) { el.innerHTML = '<p class="ms-hint">Checking your bot…</p>'; try { st = await api("/api/tgbot/status", { slug: s.slug, key: s.key }); } catch (err) { el.innerHTML = `<p class="ms-msg err">${esc(err.message)}</p>`; return; } }
+    const form = (replace) => `<ol class="ms-steps"><li><span>Open <a href="https://t.me/BotFather" target="_blank" rel="noopener">@BotFather</a> in Telegram and send <b>/newbot</b>. Pick a name and a username that ends in "bot".</span></li>
+        <li><span>BotFather replies with an API token like <b>123456789:AAH…</b>. Copy it and paste it below.</span></li>
+        <li><span>Press Connect. Si Dev sets the commands, writes the bot's profile and turns it on.</span></li></ol>
+      <input class="ms-tok" id="msTok" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the BotFather API token" aria-label="BotFather API token">
+      <label class="ms-chk"><input type="checkbox" id="msAuto" ${st.auto === false ? "" : "checked"}><span><b>Scan addresses pasted in groups</b><small>Off means people in groups use /scan. DMs always scan.</small></span></label>
+      <div class="ms-acts"><button class="pill solid" type="button" id="msBotGo">${replace ? "Replace token" : "Connect bot"}</button>${replace ? '<button class="pill line" type="button" id="msBotBack">Cancel</button>' : ""}</div>
+      <p class="ms-warn">Only paste the token here on orynxai.xyz, never in a chat or DM. It's stored encrypted and only used to run your bot. If it ever leaks, send /revoke to BotFather and connect the new one.</p>
+      <p class="ms-msg" id="msBotMsg" hidden></p>`;
+    if (!st.connected) { el.innerHTML = form(false); wireBot(s, st); return; }
+    el.innerHTML = `<div class="ms-live"><i></i><span><b>@${esc(st.username)}</b> is live${st.scans ? ` · ${st.scans} scans so far` : ""}</span></div>
+      <label class="ms-chk"><input type="checkbox" id="msAuto" ${st.auto === false ? "" : "checked"}><span><b>Scan addresses pasted in groups</b><small>Off means people in groups use /scan. DMs always scan.</small></span></label>
+      <div class="ms-acts"><a class="pill solid" href="https://t.me/${esc(st.username)}" target="_blank" rel="noopener">Open bot</a><a class="pill line" href="https://t.me/${esc(st.username)}?startgroup=true" target="_blank" rel="noopener">Add to a group</a>
+      <button class="pill line" type="button" id="msBotNew">Replace token</button><button class="pill line" type="button" id="msBotOff">Disconnect</button></div>
+      <p class="ms-msg" id="msBotMsg" hidden></p>`;
+    $("msAuto").onchange = async () => { try { await api("/api/tgbot/connect", { slug: s.slug, key: s.key, token: "", auto: $("msAuto").checked }); say("Saved."); } catch (err) { say(err.message, true); } };
+    $("msBotNew").onclick = () => { el.innerHTML = form(true); wireBot(s, st); $("msBotBack").onclick = () => botPanel(s, st); };
+    $("msBotOff").onclick = async () => { if (!window.confirm || window.confirm(`Disconnect @${st.username}? The bot stops answering until you connect it again.`)) { try { await api("/api/tgbot/disconnect", { slug: s.slug, key: s.key }); botPanel(s, { connected: false }); } catch (err) { say(err.message, true); } } };
+  }
+  function say(t, bad) { const m = $("msBotMsg"); if (!m) return; m.textContent = t; m.className = "ms-msg" + (bad ? " err" : ""); m.hidden = false; }
+  function wireBot(s, st) {
+    $("msBotGo").onclick = async () => {
+      const tok = $("msTok").value.trim(), btn = $("msBotGo");
+      if (!/^\d{5,14}:[A-Za-z0-9_-]{30,60}$/.test(tok)) { say("That doesn't look like a BotFather token. It looks like 123456789:AAH… with a colon in the middle.", true); return; }
+      btn.disabled = true; btn.textContent = "Si Dev is setting it up…";
+      try { const r = await api("/api/tgbot/connect", { slug: s.slug, key: s.key, token: tok, auto: $("msAuto").checked }); $("msTok").value = "";
+        botPanel(s, { connected: true, username: r.username, auto: r.auto, scans: 0 }); }
+      catch (err) { say(err.message, true); btn.disabled = false; btn.textContent = "Connect bot"; }
+    };
   }
   function fillSite() {
     if (!$("siteGroup")) return;
     const k = kitNow(); const s = k && readSites()[k.kid];
-    $("msOut").hidden = true; $("msMsg").hidden = true; $("msBtn").textContent = "Publish my site";
+    $("msOut").hidden = true; $("msMsg").hidden = true; $("msBtn").textContent = "Publish my site"; showTools(null);
     ["msCa", "msX", "msTg"].forEach((id) => { $(id).value = ""; });
     resetExtra(s || {});
     if (s) {

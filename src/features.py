@@ -124,6 +124,8 @@ def install(app, g):
     domains.install(app, g)
     import share_scan
     share_scan.install(app, g)
+    import project_tools
+    project_tools.install(app, g)
     try:
         _install_hey(app)
     except Exception:

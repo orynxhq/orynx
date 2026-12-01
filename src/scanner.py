@@ -425,6 +425,7 @@ def install(app, g):
         return res
 
     g["scan_quiet"] = scan_quiet
+    g["REPORT_V"] = REPORT_V
 
     @app.get("/api/scan/find")
     async def scan_find(q: str = ""):
