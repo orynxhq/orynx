@@ -288,8 +288,9 @@
     const ul = el("ul", "db-perks"); perks.forEach((p) => { const li = el("li", on ? "on" : ""); li.append(el("i", "", on ? "✓" : "–"), el("span", "", p)); ul.append(li); }); pk.append(ul);
     cards.push(pk);
     // 4. kits on this device
+    if (me.wallet && window.orynxApp && window.orynxApp.pullKits) { try { await window.orynxApp.pullKits(); } catch (_) {} }
     const kits = await kitsHere(), sites = sitesHere();
-    const kc = el("div", "db-card"); kc.append(el("h3", "", "Your kits"), el("p", "", "Saved in this browser. Tap one to open it again."));
+    const kc = el("div", "db-card"); kc.append(el("h3", "", "Your kits"), el("p", "", me.wallet ? "Saved to your wallet, so they open on any device where you connect it. Tap one to open it." : "Saved in this browser. Connect your wallet to open them on any device."));
     if (kits.length) {
       const g = el("div", "db-kits");
       kits.slice(0, 12).forEach((d) => {

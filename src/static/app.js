@@ -58,6 +58,8 @@ async function loadQuota() {
     if (s.total) { $("totalNum").textContent = num(s.total); $("totalKit").hidden = false; $("metaRight").hidden = true; }
     $("logoInfo").textContent = gating && holder ? "(PNG, HQ 2048 × 2048 · 4 options)" : "(PNG, 1024 × 1024 · HQ 2048 for $ORYNX holders)";
     showWallet(s);
+    const w = (s.gating && s.wallet) || null;
+    if (w !== walletNow) { walletNow = w; if (w) pullKits(); }
     if (s.token) showToken(s.token);
     if (typeof s.chat === "number" && !records.length) $("chatQuota").textContent = `${holder ? "Holder" : "Free"} questions left today: ${s.chat}`;
   } catch (_) {}
@@ -930,6 +932,34 @@ async function allHistory() {
     catch (_) { ok([]); }
   });
 }
+// ---- kits saved to the connected wallet: synced through /api/mykits so they open on any device
+let walletNow = null;
+const pushTimers = {};
+function pushKit(d) {
+  if (!walletNow || !d || !d.kit || !d.kid) return;
+  clearTimeout(pushTimers[d.kid]);
+  pushTimers[d.kid] = setTimeout(() => {
+    const pick = (d.logos || [])[d.pick || 0];
+    const logos = pick && pick.src && pick.src.length <= 380000 ? [pick] : [];
+    const body = JSON.stringify({ kid: d.kid, t: d.t || Date.now(), kit: d.kit, mode: d.mode, sig: d.sig, pick: 0, logos, check: d.check || [], brief: d.brief, ticker: d.ticker, link: d.link });
+    fetch("/api/mykits", { method: "POST", headers: { "Content-Type": "application/json" }, body }).catch(() => {});
+  }, 1500);
+}
+async function pullKits() {
+  try {
+    const r = await fetch("/api/mykits"); if (!r.ok) return;
+    const { kits = [] } = await r.json();
+    const db = await openDb(); if (!db) return;
+    const here = await allHistory(); const byKid = new Map(here.map((x) => [x.kid, x]));
+    const fresh = kits.filter((k) => k && k.kid && k.kit && (!byKid.has(k.kid) || (byKid.get(k.kid).t || 0) < (k.t || 0)));
+    if (fresh.length) {
+      await new Promise((ok) => { try { const tx = db.transaction("kits", "readwrite"); fresh.forEach((k) => tx.objectStore("kits").put(k)); tx.oncomplete = ok; tx.onerror = ok; } catch (_) { ok(); } });
+      drawHistory();
+    }
+    const there = new Set(kits.map((k) => k.kid));
+    here.filter((x) => !there.has(x.kid)).slice(0, 12).forEach(pushKit);  // first connect: keep this device's kits too
+  } catch (_) {}
+}
 let timerHistory = null;
 function saveHistory(data) {
   clearTimeout(timerHistory);
@@ -937,6 +967,7 @@ function saveHistory(data) {
     const db = await openDb(); if (!db || !data.kit) return;
     try {
       const tx = db.transaction("kits", "readwrite"); tx.objectStore("kits").put(data);
+      pushKit(data);
       tx.oncomplete = async () => {
         const entries = await allHistory();
         if (entries.length > 24) { const t2 = db.transaction("kits", "readwrite"); entries.slice(24).forEach((x) => t2.objectStore("kits").delete(x.kid)); }
@@ -948,6 +979,7 @@ function saveHistory(data) {
 async function deleteHistory(kid) {
   const db = await openDb(); if (!db) return;
   try { const tx = db.transaction("kits", "readwrite"); tx.objectStore("kits").delete(kid); tx.oncomplete = drawHistory; } catch (_) {}
+  if (walletNow) fetch("/api/mykits/" + encodeURIComponent(kid), { method: "DELETE" }).catch(() => {});
 }
 async function drawHistory() {
   const entries = await allHistory();
@@ -961,7 +993,7 @@ async function drawHistory() {
     sm.textContent = `${u.ticker ? "$" + u.ticker + " · " : ""}${n}/${CHECKLIST.length} done`;
     t.append(nb, document.createElement("br"), sm);
     const x = document.createElement("button"); x.className = "x"; x.type = "button"; x.textContent = "×"; x.setAttribute("aria-label", "Remove " + (u.name || "kit"));
-    x.onclick = (e) => { e.stopPropagation(); if (confirm("Remove this kit from this device?")) deleteHistory(d.kid); };
+    x.onclick = (e) => { e.stopPropagation(); if (confirm(walletNow ? "Remove this kit from this device and your wallet?" : "Remove this kit from this device?")) deleteHistory(d.kid); };
     const openIt = () => { if (busy) return; openData(d); try { localStorage.setItem(SAVE, JSON.stringify({ ...d, t: Date.now() })); } catch (_) {} $("restored").hidden = true; $("result").scrollIntoView({ behavior: smooth(), block: "start" }); };
     b.onclick = openIt; b.onkeydown = (e) => { if (e.key === "Enter") openIt(); };
     b.append(g, t, x); return b;
@@ -1479,7 +1511,7 @@ restoreKit();
 loadGallery();
 drawHistory();
 // shared with watch.js (the holder dashboard); app.js runs inside a block, so async functions are not global
-window.orynxApp = { allHistory, openData, connectWallet, loadQuota };
+window.orynxApp = { allHistory, openData, connectWallet, loadQuota, pullKits, wallet: () => walletNow };
 loadRef();
 installBondCss(); loadBurn(); loadBonding(); setInterval(() => { if (!document.hidden) loadBonding(); }, 60000);
 
@@ -1526,6 +1558,12 @@ loadQuota();
     $("scMiss").textContent = (f.missing || []).length ? "Couldn't check: " + f.missing.join(", ") + "." : "";
     $("scExplorer").href = "https://robin.etherscan.io/token/" + r.token;
     $("scPons").href = "https://ponsfamily.com/launchpad/" + r.token; $("scPons").hidden = !f.pons;
+    const link = location.origin + "/r/" + r.token.toLowerCase();
+    const worst = (r.flags || []).find((x) => x.level === "red") || (r.flags || []).find((x) => x.level === "amber");
+    $("scShare").href = "https://x.com/intent/post?text=" + encodeURIComponent(
+      `${r.name || "This token"}${r.symbol ? " $" + r.symbol : ""} on the Orynx red flag scanner: ${LEVEL[r.verdict] || "Checked"} · ${r.score}/100` +
+      (worst ? `\n\n${worst.level === "red" ? "🚩" : "⚠️"} ${worst.title}` : "") + `\n\nBubble map + full report 👇\n${link}`);
+    $("scCopyLink").onclick = () => navigator.clipboard.writeText(link).then(() => { $("scShareNote").textContent = "Link copied"; setTimeout(() => $("scShareNote").textContent = "", 1600); }).catch(() => {});
     $("scanOut").dataset.has = "1"; $("scanOut").hidden = false; $("devOut").hidden = true;
     requestAnimationFrame(() => $("scanOut").scrollIntoView({ behavior: smooth(), block: "start" }));
   }
@@ -1618,6 +1656,17 @@ loadQuota();
     } catch (_) {}
   }
   loadRecent(); setInterval(() => { if (!document.hidden) loadRecent(); }, 60000);
+  // shared links land on /?scan=0x…#scan: open the saved report (no quota), or fill the box
+  const shared = new URLSearchParams(location.search).get("scan");
+  if (shared && /^0x[0-9a-fA-F]{40}$/.test(shared)) {
+    history.replaceState(null, "", "/#scan");
+    $("scanCa").value = shared; setMode("token");
+    fetch("/api/scan/last?token=" + shared).then((x) => x.ok ? x.json() : null).then((r) => {
+      if (!r || !r.token) return;
+      show(r); const st = $("scStale"); st.hidden = false;
+      st.textContent = `Report from ${ago((r.facts && r.facts.checked) || 0)}. Press Scan for fresh data.`;
+    }).catch(() => {});
+  }
   openDevFull = (r) => { $("scanCa").value = r.facts.token; location.hash = "#scan"; setTimeout(() => { setMode("dev"); showDev(r); }, 60); };
   $("scDevBtn").onclick = () => { const ca = $("scAddr").textContent.trim(); $("scanCa").value = ca; setMode("dev"); runDev(ca); };
   openFullScan = (r) => { $("scanCa").value = r.token; location.hash = "#scan"; setTimeout(() => show(r), 60); };

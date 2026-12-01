@@ -127,7 +127,7 @@
       <a class="mn-lead" href="#build" data-act="build" style="--i:${n++}"><span class="mn-ic">${svg("spark")}</span><span><b>Build a kit</b><small>Describe one idea, get a name, ticker, logo and first posts in seconds.</small></span><span class="mn-go">Start →</span></a>
       <div class="mn-cols">${GROUPS.map(([h, items]) => `<div class="mn-grp"><h3>${esc(h)}</h3><ul>${items.map(item).join("")}</ul></div>`).join("")}</div>
       <div class="mn-foot"><span class="mn-ca">$ORYNX <code>${CA.slice(0, 6)}…${CA.slice(-4)}</code><button type="button" id="mnCopy">Copy CA</button></span>
-        <span class="mn-sp"></span><a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq on X</a><span>Built for pons on Robinhood Chain</span></div>
+        <span class="mn-sp"></span><a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq on X</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>Built for pons on Robinhood Chain</span></div>
     </div>`;
   document.body.appendChild(panel);
 

@@ -14,7 +14,7 @@ import re
 import time
 from datetime import datetime, timedelta
 
-from fastapi import Request
+from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 
 KEEP = 30                 # launches kept in the list
@@ -232,6 +232,69 @@ def install(app, g):
             "left": left, "free": limits(False), "holder_limits": limits(True),
             "reset_in": seconds_to_reset(),
         }, headers={"Cache-Control": "no-store"})
+
+    # ------------------------------------------------------------ kits saved to the connected wallet
+    KITS_MAX, KIT_BYTES = 30, 450_000
+
+    def wallet_of(request: Request) -> str:
+        w = g["read_cookie"](request) if g["GATING_ACTIVE"] else None
+        if not w:
+            raise HTTPException(401, "Connect your wallet to save kits to it.")
+        return w
+
+    @app.get("/api/mykits")
+    async def my_kits(request: Request):
+        w = wallet_of(request)
+        try:
+            raw = await redis("HGETALL", "orynx:wk:" + w) or []
+        except Exception:
+            raw = []
+        kits = []
+        for i in range(1, len(raw), 2):
+            try:
+                kits.append(json.loads(raw[i]))
+            except Exception:
+                pass
+        kits.sort(key=lambda d: d.get("t", 0), reverse=True)
+        return JSONResponse({"kits": kits[:KITS_MAX]}, headers={"Cache-Control": "no-store"})
+
+    @app.post("/api/mykits")
+    async def save_my_kit(request: Request):
+        w = wallet_of(request)
+        body = await request.body()
+        if len(body) > KIT_BYTES:
+            raise HTTPException(413, "This kit is too big to save to your wallet.")
+        try:
+            d = json.loads(body)
+        except Exception:
+            raise HTTPException(400, "That kit couldn't be read.")
+        kid = str(d.get("kid", ""))[:64]
+        if not re.fullmatch(r"[A-Za-z0-9_-]{4,64}", kid) or not isinstance(d.get("kit"), dict):
+            raise HTTPException(400, "That kit couldn't be read.")
+        keep = {k: d[k] for k in ("kid", "t", "kit", "mode", "sig", "pick", "logos", "check", "brief", "ticker", "link") if k in d}
+        key = "orynx:wk:" + w
+        await redis("HSET", key, kid, json.dumps(keep))
+        n = await redis("HLEN", key) or 0
+        if n > KITS_MAX:  # drop the oldest
+            raw = await redis("HGETALL", key) or []
+            ts = sorted(((json.loads(raw[i]).get("t", 0), raw[i - 1]) for i in range(1, len(raw), 2)))
+            for _t, k in ts[: n - KITS_MAX]:
+                await redis("HDEL", key, k)
+        return {"ok": True}
+
+    @app.delete("/api/mykits/{kid}")
+    async def delete_my_kit(kid: str, request: Request):
+        w = wallet_of(request)
+        await redis("HDEL", "orynx:wk:" + w, kid[:64])
+        return {"ok": True}
+
+    @app.get("/privacy", include_in_schema=False)
+    async def privacy_page():
+        return g["_static"]("privacy.html", "text/html; charset=utf-8")
+
+    @app.get("/terms", include_in_schema=False)
+    async def terms_page():
+        return g["_static"]("terms.html", "text/html; charset=utf-8")
 
     @app.get("/menu.js", include_in_schema=False)
     async def menu_js():
