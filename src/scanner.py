@@ -22,7 +22,7 @@ V4_POOL_MANAGER = "0x8366a39cc670b4001a1121b8f6a443a643e40951"  # holds every Un
 SEL_TOKEN_INFO = "0xabb1dc44"  # getTokenInfo() on pons tokens: deployer, logo, description, socials
 SNIPE_BLOCKS = 40  # buys this close to the launch block count as sniped (blocks are ~0.25 s)
 BUBBLES = 30       # wallets drawn on the bubble map
-REPORT_V = 2       # bump when the report changes shape; older saved reports get re-read
+REPORT_V = 3       # bump when the report changes shape; older saved reports get re-read
 SLOT_IMPL = "0x360894a13ba1a3210667c828492db98dca3e2076cc3735a920a3ca505d382bbc"  # EIP-1967 implementation slot
 CACHE_SECONDS = 300
 KEY_SYMBOL = "orynx:scan:symbols"  # ticker -> list of scanned contract addresses
@@ -277,6 +277,30 @@ def install(app, g):
             facts["missing"].append("holder spread (only read for pons launches)")
         return facts
 
+    def score_for(f: dict, flags: list) -> int:
+        """Risk score 0-100. Flags set the base; measured facts fine-tune it, so two clean
+        tokens rarely land on the same number. Never below 3: no token is risk-free."""
+        reds = sum(1 for x in flags if x["level"] == "red")
+        ambers = sum(1 for x in flags if x["level"] == "amber")
+        greens = sum(1 for x in flags if x["level"] == "green")
+        s = 6 + 25 * reds + 10 * ambers - min(8, 2 * greens)
+        h = f.get("holders") or {}
+        if h:
+            s += min(14, h.get("top10", 0) * 0.2)          # concentration
+            s += min(6, h.get("top1", 0) * 0.35)
+            d = h.get("dev") or {}
+            s += min(6, d.get("pct", 0) * 0.5) + min(5, d.get("sold_share", 0) * 0.05)
+            s += min(6, (h.get("snipers") or {}).get("pct", 0) * 0.3)
+            s += min(4, ((h.get("linked") or [{}])[0] or {}).get("pct", 0) * 0.3)
+            if h.get("count", 0) < 100:
+                s += 3
+        age = f.get("age_hours")
+        if age is not None and age < 72:
+            s += 4 if age < 24 else 2
+        miss = f.get("missing") or []
+        s += sum(8 if m.startswith("holder spread") else 3 for m in miss[:3])   # what we couldn't read counts as risk
+        return int(round(max(3, min(100, s))))
+
     def flags_for(f: dict) -> tuple[list, int]:
         out: list = []
         if not f.get("is_contract"):
@@ -358,10 +382,7 @@ def install(app, g):
                 out.append({"level": "amber", "title": "No socials linked", "detail": "The creator set no X, Telegram, Discord or website on pons."})
         if f.get("age_hours") is not None and f["age_hours"] < 24:
             out.append({"level": "amber", "title": "Brand new", "detail": f"Launched {f['age_hours']} hours ago. Very little track record."})
-        score = 0
-        for x in out:
-            score += {"red": 30, "amber": 12, "green": -8}[x["level"]]
-        score = max(0, min(100, score + 20))
+        score = score_for(f, out)
         order = {"red": 0, "amber": 1, "green": 2}
         out.sort(key=lambda x: order[x["level"]])
         return out, score
@@ -449,7 +470,7 @@ def install(app, g):
         if not (res.get("facts") or {}).get("is_token"):
             return
         row = json.dumps({"token": res["token"], "name": res.get("name", ""), "symbol": res.get("symbol", ""),
-                          "verdict": res["verdict"], "score": res["score"], "t": int(time.time())})
+                          "verdict": res["verdict"], "score": res["score"], "t": int(time.time()), "v": REPORT_V})
         try:
             await redis("SET", "orynx:scan:last:" + res["token"], json.dumps(res), "EX", "604800")
             old = await redis("LRANGE", "orynx:scan:recent", "0", "59") or []
@@ -479,6 +500,17 @@ def install(app, g):
                     continue
         except Exception as err:
             log.warning("Recent scans read failed: %s", err)
+        for it in items:
+            if it.get("v") == REPORT_V:
+                continue
+            try:
+                saved = json.loads(await redis("GET", "orynx:scan:last:" + it["token"]) or "null")
+                if saved and saved.get("facts"):
+                    _fl, sc = flags_for(saved["facts"])
+                    it["score"] = sc
+                    it["verdict"] = "high" if sc >= 60 else "medium" if sc >= 30 else "low"
+            except Exception:
+                continue
         res = {"items": items}
         memo["__recent"] = (res, time.time())
         return res
