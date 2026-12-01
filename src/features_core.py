@@ -1179,7 +1179,20 @@ def install(app, g):
         n_name = max((len(k) for k in s["name"].split()), default=4) + (3 if s["theme"] == "night" else 0)
         h1 = ("clamp(44px,7vw,92px)" if n_name <= 6 else "clamp(38px,5.6vw,74px)" if n_name <= 9
               else "clamp(32px,4.4vw,58px)" if n_name <= 13 else "clamp(28px,3.4vw,46px)")
-        swap = {"H1_SIZE": h1, "NAME": e(s["name"]), "TICKER_DOLLAR": e(tk), "TICKER_DOLLAR_OR": e(tk or s["name"]), "TAGLINE": e(s["tagline"]),
+        arrow_up = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>'
+        if s["ca"]:
+            nav_buy = f'<a class="nbuy" href="https://ponsfamily.com/launchpad/{s["ca"]}" target="_blank" rel="noopener">Buy {e(tk) or "now"}{arrow_up}</a>'
+        elif s.get("app"):
+            nav_buy = f'<a class="nbuy" href="{e(s["app"])}" target="_blank" rel="noopener">{e(s.get("app_label") or "Open the app")}{arrow_up}</a>'
+        else:
+            nav_buy = ""
+        sheet_ca = foot_ca = ""
+        if s["ca"]:
+            c = s["ca"]
+            sheet_ca = (f'<div class="sh-ca"><div><small>Contract</small><code>{c[:6]}\u2026{c[-4:]}</code></div>'
+                        f'<button type="button" data-copy><span data-l>Copy</span></button></div>')
+            foot_ca = f'<button class="ft-ca" type="button" data-copy><span data-l>Copy contract</span> <code>{c[:6]}\u2026{c[-4:]}</code></button>'
+        swap = {"NAV_BUY": nav_buy, "SHEET_CA": sheet_ca, "FOOT_CA": foot_ca, "H1_SIZE": h1, "NAME": e(s["name"]), "TICKER_DOLLAR": e(tk), "TICKER_DOLLAR_OR": e(tk or s["name"]), "TAGLINE": e(s["tagline"]),
                  "URL": url, "PATH": f"/s/{slug}", "FONT_URL": t["font"], "DISP": t["disp"], "BODY": t["body"], "H1_WEIGHT": t["h1"], "H2_WEIGHT": t["h2"],
                  "H1_TRACK": t["track"], "RADIUS": t["radius"], "BW": t["bw"], "HALO": t["halo"], "LABEL_CHAIN": "Robinhood Chain",
                  "SOC": soc, "CTA": cta, "CA_BLOCK": ca_block, "DESCRIPTION": e(s["description"] or s["tagline"]),

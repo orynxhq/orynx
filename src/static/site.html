@@ -416,14 +416,104 @@ h2{font-size:clamp(26px,3vw,38px)}
   .ex{display:grid;grid-template-columns:44px 1fr;column-gap:14px;align-items:center}
   .ex .ex-i{grid-row:span 2;margin:0}.ex::after{display:none}
 }
+
+/* ---------- premium navbar ---------- */
+html{scroll-padding-top:110px}
+.prog{position:fixed;left:0;right:0;top:0;height:2px;z-index:40;pointer-events:none}
+.prog i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,transparent,var(--acc))}
+.top{position:sticky;top:0;z-index:30;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:14px 0 0;transition:padding .35s cubic-bezier(.2,.8,.2,1)}
+.top .bar{width:min(1180px,100% - 32px);margin:0 auto;height:64px;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;padding:0 10px 0 12px;border-radius:999px;
+  background:color-mix(in srgb,var(--card) 62%,transparent);backdrop-filter:blur(18px) saturate(1.5);-webkit-backdrop-filter:blur(18px) saturate(1.5);
+  border:var(--bw) solid color-mix(in srgb,var(--line) 85%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 9%,transparent),0 18px 50px -28px rgba(0,0,0,.55);transition:height .35s cubic-bezier(.2,.8,.2,1),background .35s,box-shadow .35s}
+.top.scr{padding-top:8px}
+.top.scr .bar{height:56px;background:color-mix(in srgb,var(--card) 84%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--ink) 9%,transparent),0 22px 60px -26px rgba(0,0,0,.7)}
+.brand{gap:11px;font-size:17px;justify-self:start}
+.brand img{width:38px;height:38px;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 22%,transparent)}
+.btk{font-family:var(--body);font-weight:700;font-size:12px;letter-spacing:.02em;padding:4px 9px;border-radius:999px;color:var(--acc);background:color-mix(in srgb,var(--acc) 13%,transparent)}
+.btk:empty{display:none}
+.nav{position:relative;gap:2px;padding:4px;border-radius:999px;background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.nav a.t{position:relative;z-index:1;padding:8px 16px;font-size:14px;font-weight:600;color:var(--muted);background:none!important;transition:color .25s}
+.nav a.t:hover,.nav a.t[aria-current="page"]{color:var(--ink)}
+.ind{position:absolute;z-index:0;top:4px;bottom:4px;left:0;width:0;border-radius:999px;background:var(--bg);border:var(--bw) solid color-mix(in srgb,var(--line) 90%,transparent);box-shadow:0 6px 18px -8px rgba(0,0,0,.5);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),width .45s cubic-bezier(.2,.8,.2,1),opacity .2s}
+.act{justify-self:end;display:flex;align-items:center;gap:8px}
+.act .soc{gap:6px}
+.act .ic{width:38px;height:38px;background:transparent;border-color:transparent;transition:background .2s,border-color .2s}
+.act .ic:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);border-color:var(--line)}
+.npx{display:inline-flex;align-items:baseline;gap:7px;padding:7px 12px;border-radius:999px;font-size:13px;font-variant-numeric:tabular-nums;border:var(--bw) solid var(--line)}
+.npx[hidden]{display:none}.npx b{font-weight:700}.npx em{font-style:normal;font-weight:700}.npx .up{color:#3ecf8e}.npx .down{color:#ff6b6b}
+.nbuy{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 18px;border-radius:999px;background:var(--acc);color:var(--acc-ink);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap;box-shadow:0 10px 26px -12px var(--acc);transition:transform .2s,box-shadow .2s}
+.nbuy:hover{transform:translateY(-1px);box-shadow:0 14px 30px -10px var(--acc)}
+.nbuy svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.mbtn{display:none;width:44px;height:44px;border-radius:999px;border:var(--bw) solid var(--line);background:var(--card);cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+.mbtn i{display:block;width:16px;height:1.8px;border-radius:2px;background:var(--ink);transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.mbtn[aria-expanded="true"] i:first-child{transform:translateY(3.4px) rotate(45deg)}.mbtn[aria-expanded="true"] i:last-child{transform:translateY(-3.4px) rotate(-45deg)}
+.mbtn:focus-visible,.nbuy:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+.sheet{position:fixed;inset:0;z-index:25;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);opacity:0;transition:opacity .3s}
+.sheet.open{opacity:1}
+.sh-in{height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:110px 24px calc(28px + env(safe-area-inset-bottom))}
+.sh-nav{display:flex;flex-direction:column}
+.sh-nav a.t{display:flex;align-items:center;justify-content:space-between;padding:16px 4px;border-bottom:var(--bw) solid color-mix(in srgb,var(--line) 70%,transparent);font-family:var(--disp);font-weight:{{H2_WEIGHT}};font-size:30px;line-height:1.1;text-decoration:none;color:var(--muted);transform:translateY(14px);opacity:0;transition:transform .45s cubic-bezier(.2,.8,.2,1),opacity .45s,color .2s}
+.sheet.open .sh-nav a.t{transform:none;opacity:1}
+.sh-nav a.t[aria-current="page"]{color:var(--ink)}
+.sh-nav a.t[aria-current="page"]::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 5px color-mix(in srgb,var(--acc) 22%,transparent)}
+.sh-foot{display:flex;flex-direction:column;gap:14px}
+.sh-ca{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 16px;border-radius:18px;border:var(--bw) solid var(--line);background:var(--card)}
+.sh-ca small{display:block;font-size:12px;color:var(--muted)}.sh-ca code{font-size:15px;font-weight:700}
+.sh-ca button{border:0;border-radius:999px;padding:9px 14px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);font:700 13px var(--body);cursor:pointer}
+.sh-row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sh-row .nbuy{flex:1;justify-content:center;height:50px;font-size:15px}
+body.lock{overflow:hidden}body.lock .dock{display:none!important}
+body[data-theme="terminal"] .top .bar,body[data-theme="terminal"] .nav,body[data-theme="terminal"] .ind,body[data-theme="terminal"] .nbuy,body[data-theme="terminal"] .npx,body[data-theme="terminal"] .mbtn{border-radius:8px}
+body[data-theme="luxe"] .top .bar,body[data-theme="luxe"] .nav,body[data-theme="luxe"] .ind,body[data-theme="luxe"] .nbuy,body[data-theme="luxe"] .npx,body[data-theme="luxe"] .mbtn{border-radius:3px}
+body[data-theme="luxe"] .nbuy{background:linear-gradient(135deg,#f1d68a,#b8902f);color:#140f05;letter-spacing:.04em}
+body[data-theme="pop"] .top .bar{border:2px solid var(--ink);box-shadow:4px 4px 0 var(--ink);backdrop-filter:none;background:var(--card)}
+body[data-theme="pop"] .ind{border:2px solid var(--ink);box-shadow:none;background:var(--acc)}
+body[data-theme="pop"] .nbuy{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+@media (max-width:1060px){.npx{display:none!important}}
+@media (max-width:960px){.act .soc{display:none}}
+@media (max-width:860px){
+  html{scroll-padding-top:90px}
+  .top{padding-top:10px}.top.scr{padding-top:6px}
+  .top .bar{grid-template-columns:1fr auto;height:58px;width:calc(100% - 20px);padding:0 7px 0 9px}
+  .top.scr .bar{height:54px}
+  .nav{display:none}
+  .brand{font-size:16px}.brand img{width:34px;height:34px}
+  .act .nbuy{height:40px;padding:0 15px;font-size:13px}
+  .act .nbuy svg{display:none}
+  .has-ca .act .nbuy{display:none}
+  .mbtn{display:flex}
+  .sh-in{padding-top:96px}
+}
+@media (max-width:380px){.btk{display:none}.act .nbuy{padding:0 12px}}
+@media (prefers-reduced-motion:reduce){.top,.top .bar,.ind,.sh-nav a.t,.sheet{transition:none}}
+
+/* ---------- footer ---------- */
+footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--line);font-size:14px;color:var(--muted)}
+.ft-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:40px}
+.ft-b .brand{margin-bottom:14px}
+.ft-b p{margin:0 0 18px;max-width:36ch;font-size:15px;line-height:1.55}
+.ft-b .soc{display:flex;gap:8px}
+.ft-c{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.ft-c b{font-family:var(--disp);font-weight:{{H2_WEIGHT}};font-size:15px;color:var(--ink);margin-bottom:4px}
+.ft-c a{text-decoration:none;color:var(--muted);transition:color .2s}.ft-c a:hover{color:var(--ink)}
+.ft-ca{border:0;background:none;padding:0;color:var(--muted);font:inherit;cursor:pointer;text-align:left}
+.ft-ca code{font-weight:700;color:var(--ink)}.ft-ca:hover code{text-decoration:underline}
+.ft-low{display:flex;flex-wrap:wrap;justify-content:space-between;gap:14px;margin-top:44px;padding-top:22px;border-top:var(--bw) solid color-mix(in srgb,var(--line) 60%,transparent);font-size:13px}
+@media (max-width:860px){.ft-top{grid-template-columns:1fr 1fr;gap:28px}.ft-b{grid-column:1/-1}footer.ft{padding-top:44px}}
 </style>
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body class="{{BODY_CLASS}}" data-theme="{{THEME}}">
-<header class="top"><div class="wrap">
-  <a class="brand" href="#top"><img src="{{PATH}}/logo.png" alt=""><span>{{NAME}}</span></a>
-  <nav class="nav" aria-label="Pages"><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#buy" data-go="buy">How to buy</a><span class="soc">{{SOC}}</span></nav>
-</div><nav class="tabs" aria-label="Pages"><div class="tabs-in"><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#buy" data-go="buy">How to buy</a></div></nav></header>
+<div class="prog" aria-hidden="true"><i id="prog"></i></div>
+<header class="top" id="hdr"><div class="bar">
+  <a class="brand" href="#home" data-go="home" aria-label="{{NAME}} home"><img src="{{PATH}}/logo.png" alt=""><span class="bn">{{NAME}}</span><span class="btk">{{TICKER_DOLLAR}}</span></a>
+  <nav class="nav" aria-label="Pages"><span class="ind" id="ind" aria-hidden="true"></span><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#buy" data-go="buy">How to buy</a></nav>
+  <div class="act"><span class="npx" id="navPx" hidden><b></b><em></em></span><span class="soc">{{SOC}}</span>{{NAV_BUY}}<button class="mbtn" id="mBtn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><i></i><i></i></button></div>
+</div></header>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="sh-in">
+  <nav class="sh-nav" aria-label="Pages"><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#buy" data-go="buy">How to buy</a></nav>
+  <div class="sh-foot">{{SHEET_CA}}<div class="sh-row"><span class="soc">{{SOC}}</span>{{NAV_BUY}}</div></div>
+</div></div>
 
 <main id="top">
 <div class="pg on" data-pg="home">
@@ -525,9 +615,14 @@ h2{font-size:clamp(26px,3vw,38px)}
       <div class="o-r" aria-hidden="true"><i style="--c:#08080a;--a:#c9b8ff"></i><i style="--c:#050806;--a:#39ff88"></i><i style="--c:#09051a;--a:#ff4fd8"></i><i style="--c:#0c0b09;--a:#d6b25e"></i></div>
     </a><!--/orx-badge-->
 
-    <footer>
-      <span>Not financial advice. Always check the contract address before you buy.</span>
-      <!--orx-badge--><a class="made" href="https://orynxai.xyz/?ref=minisite" target="_blank" rel="noopener"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="currentColor" stroke-width="54"/><circle cx="362.1" cy="149.9" r="34" fill="currentColor"/></svg>Made with Orynx</a><!--/orx-badge-->
+    <footer class="ft">
+      <div class="ft-top">
+        <div class="ft-b"><a class="brand" href="#home" data-go="home"><img src="{{PATH}}/logo.png" alt=""><span class="bn">{{NAME}}</span></a><p>{{TAGLINE}}</p><span class="soc">{{SOC}}</span></div>
+        <div class="ft-c"><b>Pages</b><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#buy" data-go="buy">How to buy</a></div>
+        <div class="ft-c"><b>Token</b><span>{{TICKER_DOLLAR_OR}}</span><span>Robinhood Chain</span><span>Launched on pons</span>{{FOOT_CA}}</div>
+      </div>
+      <div class="ft-low"><span>Not financial advice. Always check the contract address before you buy.</span>
+      <!--orx-badge--><a class="made" href="https://orynxai.xyz/?ref=minisite" target="_blank" rel="noopener"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="currentColor" stroke-width="54"/><circle cx="362.1" cy="149.9" r="34" fill="currentColor"/></svg>Made with Orynx</a><!--/orx-badge--></div>
     </footer>
   </div>
 </main>
@@ -541,6 +636,23 @@ h2{font-size:clamp(26px,3vw,38px)}
   var b1=document.getElementById('cpy'),b2=document.getElementById('cpy2');
   if(b1)b1.onclick=function(){copy(b1,'Copy address')};
   if(b2)b2.onclick=function(){copy(b2,'Copy address')};
+  document.querySelectorAll('[data-copy]').forEach(function(b){b.onclick=function(){if(!ca)return;navigator.clipboard&&navigator.clipboard.writeText(ca.dataset.full).then(function(){var w=b.querySelector('[data-l]')||b;var o=w.textContent;w.textContent='Copied';setTimeout(function(){w.textContent=o},1400)})}});
+  /* navbar */
+  var hdr=document.getElementById('hdr'),pr=document.getElementById('prog'),tk=false;
+  function onScroll(){tk=false;var y=window.scrollY,h=document.documentElement.scrollHeight-innerHeight;hdr.classList.toggle('scr',y>12);if(pr)pr.style.transform='scaleX('+(h>0?Math.min(1,y/h):0)+')'}
+  window.addEventListener('scroll',function(){if(!tk){tk=true;requestAnimationFrame(onScroll)}},{passive:true});onScroll();
+  var ind=document.getElementById('ind');
+  window.placeInd=function(){var a=document.querySelector('.nav a.t[aria-current]');if(!ind)return;if(!a||!a.offsetWidth){ind.style.opacity=0;return}ind.style.width=a.offsetWidth+'px';ind.style.transform='translateX('+a.offsetLeft+'px)';ind.style.opacity=1};
+  window.addEventListener('resize',function(){placeInd()});if(document.fonts)document.fonts.ready.then(function(){placeInd()});
+  var sh=document.getElementById('sheet'),mb=document.getElementById('mBtn');
+  function sheet(open){if(!sh)return;mb.setAttribute('aria-expanded',String(open));mb.setAttribute('aria-label',open?'Close menu':'Open menu');document.body.classList.toggle('lock',open);
+    if(open){sh.hidden=false;requestAnimationFrame(function(){sh.classList.add('open')});sh.querySelectorAll('.sh-nav a.t').forEach(function(a,i){a.style.transitionDelay=(still?0:60+i*45)+'ms'});var f=sh.querySelector('.sh-nav a.t[aria-current]')||sh.querySelector('.sh-nav a.t');if(f)setTimeout(function(){f.focus({preventScroll:true})},50)}
+    else{sh.classList.remove('open');sh.querySelectorAll('.sh-nav a.t').forEach(function(a){a.style.transitionDelay='0ms'});setTimeout(function(){if(mb.getAttribute('aria-expanded')==='false')sh.hidden=true},still?0:300)}}
+  window.closeSheet=function(){if(mb&&mb.getAttribute('aria-expanded')==='true'){sheet(false);mb.focus({preventScroll:true})}};
+  if(mb)mb.onclick=function(){sheet(mb.getAttribute('aria-expanded')!=='true')};
+  if(sh)sh.addEventListener('click',function(e){if(e.target.closest('a'))sheet(false)});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')closeSheet()});
+  matchMedia('(min-width: 861px)').addEventListener('change',function(m){if(m.matches)sheet(false)});
   var coin=document.getElementById('coin');
   var still=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   var tc=document.getElementById('tcard');
@@ -648,7 +760,7 @@ h2{font-size:clamp(26px,3vw,38px)}
   function loadMk(){return fetch('{{PATH}}/market?range='+rng).then(function(r){return r.json()}).then(function(d){
     var m=d.market||{};if(!m.present)return;CD=d.candles;
     var ch=m.change24||0,cls=ch>=0?'up':'down';
-    var tp=document.getElementById('tcP');if(tp)tp.textContent=fp(m.price);var hp=document.getElementById('heroPx');hp.querySelector('b').textContent=fp(m.price);var em=hp.querySelector('em');em.textContent=pct(ch);em.className=cls;hp.hidden=false;
+    var tp=document.getElementById('tcP');if(tp)tp.textContent=fp(m.price);var hp=document.getElementById('heroPx');hp.querySelector('b').textContent=fp(m.price);var em=hp.querySelector('em');em.textContent=pct(ch);em.className=cls;hp.hidden=false;var np=document.getElementById('navPx');if(np){np.querySelector('b').textContent=fp(m.price);var ne=np.querySelector('em');ne.textContent=pct(ch);ne.className=cls;np.hidden=false}
     document.getElementById('mkP').textContent=fp(m.price);var mc=document.getElementById('mkC');mc.textContent=pct(ch)+' 24h';mc.className=cls;
     var st=document.getElementById('mkStats');st.innerHTML='';[[fu(m.mcap),'Market cap'],[fu(m.volume24),'24h volume'],[fu(m.liquidity),'Liquidity'],[m.buys24+' / '+m.sells24,'Buys / sells 24h']].forEach(function(x){var dv=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=x[0];s.textContent=x[1];dv.append(b,s);st.append(dv)});
     document.getElementById('mkDs').href=m.url;
@@ -670,7 +782,7 @@ h2{font-size:clamp(26px,3vw,38px)}
     else if(id){target=document.getElementById(id);var holder=target&&target.closest('.pg');if(holder)pg=holder.dataset.pg;}
     document.querySelectorAll('.pg').forEach(function(x){x.classList.toggle('on',x.dataset.pg===pg)});
     document.querySelectorAll('[data-go]').forEach(function(a){if(a.dataset.go===pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
-    var cur=document.querySelector('.tabs a[aria-current]');if(cur&&cur.scrollIntoView)cur.scrollIntoView({block:'nearest',inline:'center'});
+    if(window.placeInd)placeInd();
     if(target&&id!=='top')setTimeout(function(){target.scrollIntoView({behavior:still?'auto':'smooth'})},60);else window.scrollTo(0,0);
     if(pg==='chart'&&typeof CD!=='undefined'&&CD)setTimeout(function(){chart(CD)},30);
     if(push&&location.hash!=='#'+(id||pg))history.pushState(null,'','#'+(id||pg));
