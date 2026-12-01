@@ -88,6 +88,9 @@ def install(app, g):
             return None
 
     g["bot_of_site"] = bot_of_site
+    g["esc"] = esc
+    g["unseal_bot"] = unseal
+    g["tg_call"] = tg
 
     # ------------------------------------------------------------------ 1. scanner widget
     @app.get("/embed.js", include_in_schema=False)
@@ -178,7 +181,7 @@ def install(app, g):
             await tg(token, "setMyCommands", commands=[
                 {"command": "scan", "description": "Scan a token address"},
                 {"command": "ca", "description": f"Official {('$' + s['ticker']) if s.get('ticker') else s['name']} contract"},
-                {"command": "price", "description": "Live price"},
+                {"command": "price", "description": "Live price"}] + list(g.get("bot_commands_extra", [])) + [
                 {"command": "help", "description": "How to use this bot"}])
         except Exception as err:
             raise HTTPException(502, f"Telegram refused the setup: {err}. Try again in a minute.")
@@ -194,10 +197,12 @@ def install(app, g):
             except Exception:
                 pass
             await redis("DEL", f"orynx:tgbot:{cur['id']}")
+            await redis("SREM", "orynx:tgbots", cur["id"])
         rec = {"id": bid, "slug": slug, "username": me.get("username", ""), "tok": seal(token), "secret": secret,
-               "auto": bool(data.auto), "t": int(time.time())}
+               "auto": bool(data.auto), "t": int(time.time()), "alerts": (cur or {}).get("alerts", {}) if cur and cur["id"] == bid else {}}
         await redis("SET", f"orynx:tgbot:{bid}", json.dumps(rec))
         await redis("SET", f"orynx:site:tgbot:{slug}", bid)
+        await redis("SADD", "orynx:tgbots", bid)
         return {"ok": True, "username": rec["username"], "auto": rec["auto"], "short": short}
 
     @app.post("/api/tgbot/status")
@@ -219,6 +224,7 @@ def install(app, g):
             except Exception:
                 pass
             await redis("DEL", f"orynx:tgbot:{b['id']}")
+            await redis("SREM", "orynx:tgbots", b["id"])
         await redis("DEL", f"orynx:site:tgbot:{slug}")
         return {"ok": True}
 
@@ -326,11 +332,14 @@ def install(app, g):
             cmd, arg = m.group(1).lower(), m.group(3)
         send = lambda **kw: tg(b["_tok"], "sendMessage", chat_id=chat, parse_mode="HTML", disable_web_page_preview=True,
                                reply_to_message_id=mid, allow_sending_without_reply=True, **kw)
+        if cmd and g.get("bot_extra") and await g["bot_extra"](b, s, cmd, arg, msg, send, tg):
+            return
         if cmd in ("start", "help"):
             await send(text=(f"<b>{esc(s['name'])} scanner</b>\n\nSend me any Robinhood Chain token address and I'll check it: "
                              "risk score, red flags, holder spread and a bubble map.\n\n"
-                             "/scan 0x… scan a token\n/ca the official " + esc(tk) + " contract\n/price live price\n\n"
-                             "Add me to a group and I'll scan addresses people paste."
+                             "/scan 0x… scan a token\n/ca the official " + esc(tk) + " contract\n/price live price\n"
+                             "/whales top holders\n/burns tokens burned\n/rank 0x… your holder rank\n/shill a post to share on X\n\n"
+                             "Add me to a group and I'll scan addresses people paste. Group admins can send /buyalerts on for buy, burn and whale alerts."
                              + ("" if b.get("auto", True) else " (In groups, use /scan.)")),
                        reply_markup={"inline_keyboard": [[{"text": "Add to a group", "url": f"https://t.me/{b['username']}?startgroup=true"},
                                                           {"text": "Website", "url": f"{SITE}/s/{b['slug']}"}]]})
@@ -389,11 +398,17 @@ def install(app, g):
             b["_tok"] = unseal(b["tok"])
             before = int(b.get("scans", 0))
             await handle(b, msg)
-            if int(b.get("scans", 0)) != before:
+            dirty = b.pop("_dirty", False)
+            if int(b.get("scans", 0)) != before or dirty:
                 b.pop("_tok", None)
+                fresh = json.loads(await redis("GET", f"orynx:tgbot:{bid}") or "{}")
+                if fresh.get("alert_b"):
+                    b["alert_b"] = max(int(fresh["alert_b"]), int(b.get("alert_b", 0)))
                 await redis("SET", f"orynx:tgbot:{bid}", json.dumps(b))
         except Exception as err:
             log.warning("Bot %s update failed: %s", bid, err)
+        if g.get("bot_nudge") and b.get("alerts"):
+            await g["bot_nudge"](bid)
         return {"ok": True}
 
 

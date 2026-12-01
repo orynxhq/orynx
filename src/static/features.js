@@ -257,6 +257,8 @@
   .ms-dom input{background:#000;border:1px solid #333;border-radius:12px;padding:11px 12px;color:#fff;font:inherit;font-size:14px}
   .ms-dns{margin-top:10px;font-size:13px}.ms-dns p{margin:0 0 8px}
   .ms-rec{display:grid;grid-template-columns:auto auto 1fr;gap:6px 18px;border:1px dashed #3a3a3a;border-radius:12px;padding:10px 12px}
+  .ms-dt{display:grid;gap:6px;font-size:12.5px;color:#8c8c8c}.ms-dt input{background:#000;border:1px solid #333;border-radius:12px;padding:11px 12px;color:#fff;font:inherit;font-size:14px;color-scheme:dark}
+  html[data-mode="light"] .ms-dt input{background:#f5f5f2;border-color:#e2e2de;color:#0b0b0b;color-scheme:light}
   .ms-tools{margin-top:16px;display:grid;gap:12px}.ms-tools[hidden]{display:none}
   .ms-tool{border:1px solid #2e2e2e;border-radius:16px;padding:16px}
   .ms-tool-h{display:flex;align-items:center;gap:12px;margin-bottom:10px}
@@ -314,6 +316,7 @@
       <p class="ms-sub">Turn this kit into a one-page site for your token. No coding needed. Add your contract address now or after you launch.</p>
       <div class="ms-theme" role="group" aria-label="Site style">${THEME_MS.map((t) => `<button type="button" data-t="${t.id}" aria-pressed="${t.id === themePick}"><i style="background:${t.w[0]}"><b style="background:${t.w[1]}"></b></i>${t.name}</button>`).join("")}</div>
       <div class="ms-in"><input id="msCa" maxlength="42" placeholder="Contract address (optional, 0x…)" aria-label="Contract address">
+      <label class="ms-dt" id="msLaunchL"><span>No contract yet? Set a launch time for a countdown (your local time)</span><input id="msLaunch" type="datetime-local" aria-label="Launch date and time"></label>
       <input id="msX" maxlength="60" placeholder="X handle, e.g. @yourtoken (optional)" aria-label="X handle">
       <input id="msTg" maxlength="80" placeholder="Telegram link, e.g. t.me/yourtoken (optional)" aria-label="Telegram link"></div>
       <details class="ms-more" id="msMore"><summary>Add your story, team and roadmap (optional)</summary><div class="ms-pad">
@@ -337,7 +340,7 @@
         <div class="ms-tool"><div class="ms-tool-h"><i><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></i><div><b>Token scanner</b><small>Your site has a Scanner page. Add it to your own website too.</small></div></div>
           <code class="ms-code" id="msEmbed"></code>
           <div class="ms-acts"><button class="pill solid" type="button" id="msEmbedCopy">Copy embed code</button><a class="pill line" id="msEmbedOpen" target="_blank" rel="noopener">Preview</a></div></div>
-        <div class="ms-tool"><div class="ms-tool-h"><i><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg></i><div><b>Telegram scanner bot</b><small>Your own bot that scans tokens in DMs and groups. Si Dev sets it up.</small></div></div>
+        <div class="ms-tool"><div class="ms-tool-h"><i><svg viewBox="0 0 24 24"><path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/><path d="m9 13 8-6"/></svg></i><div><b>Telegram scanner bot</b><small>Scans, buy alerts, whales, burns and raid posts for your group. Si Dev sets it up.</small></div></div>
           <div id="msBot"></div></div>
       </div>`;
     ref.insertAdjacentElement("afterend", g);
@@ -384,9 +387,11 @@
     const roadmap = [...$("msRoad").children].map((r) => ({ title: r.querySelector("input").value.trim(), status: r.querySelector("select").value })).filter((x) => x.title);
     const links = [...$("msLinks").children].map((r) => { const i = r.querySelectorAll("input"); return { url: i[0].value.trim(), label: i[1].value.trim() }; }).filter((l) => l.url);
     return { story: $("msStory").value.trim(), team, roadmap, app_url: $("msApp").value.trim(), app_label: $("msAppL").value.trim(), links,
-      clean: $("msClean").checked };
+      clean: $("msClean").checked, launch_at: launchAt() };
   }
+  function launchAt() { const v = $("msLaunch") && $("msLaunch").value; const t = v ? Math.floor(new Date(v).getTime() / 1000) : 0; return t > 0 ? t : 0; }
   function resetExtra(s = {}) {
+    if ($("msLaunch")) { const t = s.launch_at || 0; $("msLaunch").value = t ? new Date(t * 1000 - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16) : ""; }
     $("msStory").value = s.story || ""; $("msTeam").innerHTML = ""; $("msRoad").innerHTML = "";
     (s.team || []).forEach((m) => addTeam(m)); (s.roadmap || []).forEach((r) => addRoad(r));
     if (!(s.team || []).length) addTeam(); if (!(s.roadmap || []).length) { addRoad({ status: "done" }); addRoad({ status: "now" }); addRoad({ status: "next" }); }
@@ -430,6 +435,7 @@
       <label class="ms-chk"><input type="checkbox" id="msAuto" ${st.auto === false ? "" : "checked"}><span><b>Scan addresses pasted in groups</b><small>Off means people in groups use /scan. DMs always scan.</small></span></label>
       <div class="ms-acts"><a class="pill solid" href="https://t.me/${esc(st.username)}" target="_blank" rel="noopener">Open bot</a><a class="pill line" href="https://t.me/${esc(st.username)}?startgroup=true" target="_blank" rel="noopener">Add to a group</a>
       <button class="pill line" type="button" id="msBotNew">Replace token</button><button class="pill line" type="button" id="msBotOff">Disconnect</button></div>
+      <p class="ms-hint">Buy alerts: add the bot to your group, make it admin, then send <b>/buyalerts on</b> there (or <b>/buyalerts on 50</b> for buys over $50).</p>
       <p class="ms-msg" id="msBotMsg" hidden></p>`;
     $("msAuto").onchange = async () => { try { await api("/api/tgbot/connect", { slug: s.slug, key: s.key, token: "", auto: $("msAuto").checked }); say("Saved."); } catch (err) { say(err.message, true); } };
     $("msBotNew").onclick = () => { el.innerHTML = form(true); wireBot(s, st); $("msBotBack").onclick = () => botPanel(s, st); };

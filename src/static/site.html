@@ -490,6 +490,52 @@ body[data-theme="pop"] .nbuy{border:2px solid var(--ink);box-shadow:3px 3px 0 va
 
 /* scanner page */
 .scn iframe{display:block;width:100%;height:560px;border:0;margin-top:6px;border-radius:calc(var(--r) + 6px);background:transparent;color-scheme:normal}
+
+/* holders page */
+.hl-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:6px 0 18px}
+.hl-stats div{padding:18px 20px;border-radius:var(--r);border:var(--bw) solid var(--line);background:var(--card)}
+.hl-stats b{display:block;font-family:var(--disp);font-weight:{{H2_WEIGHT}};font-size:clamp(20px,2.2vw,28px);font-variant-numeric:tabular-nums}
+.hl-stats span{font-size:13px;color:var(--muted)}
+.hl-grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:14px;margin-bottom:14px}
+.hl-box{padding:22px;border-radius:calc(var(--r) + 4px);border:var(--bw) solid var(--line);background:var(--card);margin-bottom:14px;box-shadow:var(--shadow)}
+.hl-grid .hl-box{margin:0}
+.hl-h{margin-bottom:12px}.hl-h h3{margin:0;font-family:var(--disp);font-weight:{{H2_WEIGHT}};font-size:19px}.hl-h small{color:var(--muted);font-size:13px}
+.hl-feed{list-style:none;margin:0;padding:0;max-height:460px;overflow:auto}
+.hl-feed li{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:var(--bw) solid color-mix(in srgb,var(--line) 60%,transparent);font-size:14px}
+.hl-feed li:last-child{border-bottom:0}
+.hl-k{font-weight:700;font-size:12px;padding:4px 10px;border-radius:999px}
+.hl-k.buy{background:rgba(62,207,142,.15);color:#2fbf80}.hl-k.sell{background:rgba(255,107,107,.15);color:#f05f5f}.hl-k.burn{background:rgba(255,140,60,.16);color:#f0782c}
+.hl-feed .w{font-family:ui-monospace,Menlo,monospace;font-size:13px;color:var(--muted);text-decoration:none}.hl-feed .w:hover{color:var(--ink)}
+.hl-feed b{font-variant-numeric:tabular-nums}.hl-feed small{display:block;color:var(--muted);font-size:12px;text-align:right}
+.hl-feed li.whale{background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:12px;padding-inline:10px;margin-inline:-10px}
+.hl-empty{display:block!important;color:var(--muted);font-size:14px;padding:14px 0!important}
+.hl-rank{display:flex;gap:8px}.hl-rank input{flex:1;min-width:0;border-radius:999px;border:var(--bw) solid var(--line);background:var(--bg);color:var(--ink);font:500 14px ui-monospace,Menlo,monospace;padding:0 16px;min-height:48px}
+.hl-rank input:focus{outline:2px solid var(--acc);outline-offset:1px}
+.hl-me{margin-top:12px;padding:16px;border-radius:var(--r);background:color-mix(in srgb,var(--acc) 12%,transparent);font-size:15px}
+.hl-me b{font-family:var(--disp);font-size:28px;display:block}
+.hl-list{margin:0;padding:0;list-style:none;counter-reset:d}
+.hl-list li{counter-increment:d;display:grid;grid-template-columns:28px 1fr auto;gap:10px;padding:9px 0;border-bottom:var(--bw) solid color-mix(in srgb,var(--line) 60%,transparent);font-size:14px}
+.hl-list li::before{content:counter(d);color:var(--muted);font-weight:700}
+.hl-list a,.hl-tr a{font-family:ui-monospace,Menlo,monospace;font-size:13px;text-decoration:none}
+.hl-tr{display:grid;grid-template-columns:40px minmax(0,1.4fr) 1fr 1fr 90px;gap:10px;align-items:center;padding:12px 0;border-bottom:var(--bw) solid color-mix(in srgb,var(--line) 60%,transparent);font-size:14px;font-variant-numeric:tabular-nums}
+.hl-th{color:var(--muted);font-size:12px;font-weight:700;padding-top:0}
+.hl-bar{display:flex;align-items:center;gap:10px}.hl-bar i{height:6px;border-radius:3px;background:var(--acc);display:block;min-width:3px}
+.hl-ok{color:#2fbf80;font-weight:700;font-size:13px}.hl-no{color:var(--muted);font-size:13px}
+.hl-note{color:var(--muted);font-size:13px}
+@media (max-width:860px){.hl-stats{grid-template-columns:1fr 1fr}.hl-grid{grid-template-columns:1fr}.hl-tr{grid-template-columns:28px minmax(0,1fr) 70px 62px}.hl-tr>:nth-child(4){display:none}.hl-box{padding:18px}}
+
+/* raid kit */
+.raid-card{padding:26px;border-radius:calc(var(--r) + 4px);border:var(--bw) solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.raid-card p{margin:0 0 20px;font-size:clamp(17px,1.8vw,20px);line-height:1.5;white-space:pre-line;min-height:3em}
+.raid-act{display:flex;flex-wrap:wrap;gap:10px}
+.raid-n{color:var(--muted);font-size:14px;font-weight:600}
+
+/* launch countdown */
+.cd{margin-top:22px;display:inline-flex;flex-wrap:wrap;align-items:center;gap:14px;padding:14px 16px 14px 20px;border-radius:calc(var(--r) + 4px);border:var(--bw) solid var(--line);background:var(--card);box-shadow:var(--shadow)}
+.cd small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.cd-t{display:flex;gap:10px;font-family:var(--disp);font-weight:{{H2_WEIGHT}};font-size:clamp(22px,2.6vw,30px);font-variant-numeric:tabular-nums}
+.cd-t span{display:flex;align-items:baseline;gap:2px}.cd-t em{font-style:normal;font-size:.5em;color:var(--muted)}
+.cd .btn{min-height:44px}
 /* ---------- footer ---------- */
 footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--line);font-size:14px;color:var(--muted)}
 .ft-top{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) minmax(0,1fr);gap:40px}
@@ -510,11 +556,11 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
 <div class="prog" aria-hidden="true"><i id="prog"></i></div>
 <header class="top" id="hdr"><div class="bar">
   <a class="brand" href="#home" data-go="home" aria-label="{{NAME}} home"><img src="{{PATH}}/logo.png" alt=""><span class="bn">{{NAME}}</span><span class="btk">{{TICKER_DOLLAR}}</span></a>
-  <nav class="nav" aria-label="Pages"><span class="ind" id="ind" aria-hidden="true"></span><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#scan" data-go="scan">Scanner</a><a class="t" href="#buy" data-go="buy">How to buy</a></nav>
+  <nav class="nav" aria-label="Pages"><span class="ind" id="ind" aria-hidden="true"></span><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t need-ca" href="#holders" data-go="holders">Holders</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#scan" data-go="scan">Scanner</a><a class="t" href="#buy" data-go="buy">How to buy</a></nav>
   <div class="act"><span class="npx" id="navPx" hidden><b></b><em></em></span><span class="soc">{{SOC}}</span>{{NAV_BUY}}<button class="mbtn" id="mBtn" type="button" aria-expanded="false" aria-controls="sheet" aria-label="Open menu"><i></i><i></i></button></div>
 </div></header>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-label="Menu" hidden><div class="sh-in">
-  <nav class="sh-nav" aria-label="Pages"><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#scan" data-go="scan">Scanner</a><a class="t" href="#buy" data-go="buy">How to buy</a></nav>
+  <nav class="sh-nav" aria-label="Pages"><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t need-ca" href="#holders" data-go="holders">Holders</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#scan" data-go="scan">Scanner</a><a class="t" href="#buy" data-go="buy">How to buy</a></nav>
   <div class="sh-foot">{{SHEET_CA}}<div class="sh-row"><span class="soc">{{SOC}}</span>{{NAV_BUY}}</div></div>
 </div></div>
 
@@ -527,6 +573,7 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
       <h1 id="hName">{{NAME}}</h1>
       <p class="tag">{{TAGLINE}}</p>
       <div class="cta">{{CTA}}</div>
+      {{COUNTDOWN}}
     </div>
     <div class="stage" aria-hidden="true">
       <div class="tcard" id="tcard">
@@ -553,6 +600,12 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
     </section>
     {{TEASER}}
     {{ROAD_PREVIEW}}
+    <section class="raid" id="raid" aria-labelledby="raid-h">
+      <div class="sec-h"><h2 id="raid-h">Spread the word</h2><span class="raid-n" id="raidN"></span></div>
+      <p class="sub">Ready-made posts for X. Pick one, post it, done.</p>
+      <div class="raid-card"><p id="raidP">Loading posts…</p>
+        <div class="raid-act"><a class="btn main" id="raidX" target="_blank" rel="noopener">Post on X</a><button class="btn" type="button" id="raidNext">Another one</button><button class="btn" type="button" id="raidCp">Copy</button></div></div>
+    </section>
     {{COMMUNITY}}
 
     <section class="explore" aria-labelledby="exp-h">
@@ -561,7 +614,7 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
         <a class="ex need-ca" href="#chart" data-go="chart"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 14 4-4 3 3 5-6"/></svg></span><b>Price and chart</b><small>Live price, candles and the contract to check</small></a>
         <a class="ex" href="#about" data-go="about"><span class="ex-i"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><b>About and team</b><small>The story and who is behind it</small></a>
         <a class="ex need-road" href="#roadmap" data-go="roadmap"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg></span><b>Roadmap</b><small>What's done and what's next</small></a>
-        <a class="ex" href="#scan" data-go="scan"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Token scanner</b><small>Check any token before you buy</small></a><a class="ex" href="#buy" data-go="buy"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M3 7h18l-2 11H5z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg></span><b>How to buy</b><small>Three steps on pons</small></a>
+        <a class="ex need-ca" href="#holders" data-go="holders"><span class="ex-i"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.5 3.5 5.2"/></svg></span><b>Holders and whales</b><small>Top holders, whale moves, burns and your rank</small></a><a class="ex" href="#scan" data-go="scan"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 4.4 3.4 8.3 8 9 4.6-.7 8-4.6 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg></span><b>Token scanner</b><small>Check any token before you buy</small></a><a class="ex" href="#buy" data-go="buy"><span class="ex-i"><svg viewBox="0 0 24 24"><path d="M3 7h18l-2 11H5z"/><path d="M8 7a4 4 0 0 1 8 0"/></svg></span><b>How to buy</b><small>Three steps on pons</small></a>
       </div>
     </section>
   </div>
@@ -577,6 +630,25 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
       <p class="mk-note" id="mkNote"></p>
       <div class="mk-stats" id="mkStats"></div>
       <div class="mk-foot"><a class="lnk" id="mkDs" target="_blank" rel="noopener">Open on DEX Screener</a></div>
+    </section>
+</div></div>
+
+<div class="pg" data-pg="holders"><div class="wrap pg-wrap">
+    <section class="hl" aria-labelledby="hl-h">
+      <h2 id="hl-h">Holders</h2>
+      <p class="sub" id="hlSub">Read live from Robinhood Chain. Liquidity pools and burned tokens are not counted as holders.</p>
+      <div class="hl-stats" id="hlStats"><div><b>—</b><span>Holders</span></div><div><b>—</b><span>Top 10 hold</span></div><div><b>—</b><span>Burned</span></div><div><b>—</b><span>Market cap</span></div></div>
+      <div class="hl-grid">
+        <div class="hl-box"><div class="hl-h"><h3>Whale moves</h3><small>Latest buys, sells and burns</small></div><ul class="hl-feed" id="hlFeed"><li class="hl-empty">Loading…</li></ul></div>
+        <div class="hl-box"><div class="hl-h"><h3>Check your rank</h3><small>Paste your wallet to see where you stand</small></div>
+          <form class="hl-rank" id="hlRank"><input id="hlW" placeholder="0x… your wallet" aria-label="Wallet address" autocomplete="off" spellcheck="false"><button class="btn main" type="submit">Check</button></form>
+          <div class="hl-me" id="hlMe" hidden></div>
+          <div class="hl-h" style="margin-top:26px"><h3>Diamond hands</h3><small>Longest holders with 0.1% or more who never sold</small></div><ol class="hl-list" id="hlDia"></ol></div>
+      </div>
+      <div class="hl-box"><div class="hl-h"><h3>Top holders</h3><small>Biggest wallets right now</small></div>
+        <div class="hl-tbl" role="table" aria-label="Top holders"><div class="hl-tr hl-th" role="row"><span role="columnheader">#</span><span role="columnheader">Wallet</span><span role="columnheader">Share</span><span role="columnheader">Holding since</span><span role="columnheader">Sold</span></div><div id="hlTop"></div></div></div>
+      <div class="hl-box" id="burns"><div class="hl-h"><h3>Burns</h3><small id="hlBurnT">Tokens sent to the dead address</small></div><ul class="hl-feed" id="hlBurn"></ul></div>
+      <p class="hl-note" id="hlNote"></p>
     </section>
 </div></div>
 
@@ -629,7 +701,7 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
     <footer class="ft">
       <div class="ft-top">
         <div class="ft-b"><a class="brand" href="#home" data-go="home"><img src="{{PATH}}/logo.png" alt=""><span class="bn">{{NAME}}</span></a><p>{{TAGLINE}}</p><span class="soc">{{SOC}}</span></div>
-        <div class="ft-c"><b>Pages</b><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#scan" data-go="scan">Scanner</a><a class="t" href="#buy" data-go="buy">How to buy</a></div>
+        <div class="ft-c"><b>Pages</b><a class="t" href="#home" data-go="home">Home</a><a class="t need-ca" href="#chart" data-go="chart">Chart</a><a class="t need-ca" href="#holders" data-go="holders">Holders</a><a class="t" href="#about" data-go="about">About</a><a class="t need-road" href="#roadmap" data-go="roadmap">Roadmap</a><a class="t" href="#scan" data-go="scan">Scanner</a><a class="t" href="#buy" data-go="buy">How to buy</a></div>
         <div class="ft-c"><b>Token</b><span>{{TICKER_DOLLAR_OR}}</span><span>Robinhood Chain</span><span>Launched on pons</span>{{FOOT_CA}}</div>
       </div>
       <div class="ft-low"><span>Not financial advice. Always check the contract address before you buy.</span>
@@ -784,9 +856,64 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
     var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(function(){if(CD)chart(CD)},150)});
   }
 
+
+  /* ---------- holders, whales, burns ---------- */
+  (function(){
+    var P='{{PATH}}',EX='https://robin.etherscan.io/',on=false,tmr=null,last=0;
+    function sh(a){return a.slice(0,6)+'…'+a.slice(-4)}
+    function num(n){return n>=1e9?(n/1e9).toFixed(2)+'B':n>=1e6?(n/1e6).toFixed(2)+'M':n>=1e3?(n/1e3).toFixed(1)+'K':n>=10?Math.round(n).toLocaleString('en-US'):n.toFixed(2)}
+    function usd(v){return v>=1e3?'$'+num(v):'$'+v.toFixed(v<10?2:0)}
+    function ago(t){if(!t)return'';var s=Date.now()/1e3-t;return s<60?'just now':s<3600?Math.floor(s/60)+'m ago':s<86400?Math.floor(s/3600)+'h ago':Math.floor(s/86400)+'d ago'}
+    function day(t){return t?new Date(t*1e3).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}):'—'}
+    function E(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+    function wa(a){var x=E('a','w',sh(a));x.href=EX+'address/'+a;x.target='_blank';x.rel='noopener';return x}
+    function draw(d){
+      var st=document.getElementById('hlStats').children;
+      [[d.count.toLocaleString('en-US')],[d.top10.toFixed(1)+'%'],[d.burned_pct.toFixed(2)+'%'],[d.mcap?usd(d.mcap):'—']].forEach(function(v,i){st[i].querySelector('b').textContent=v[0]});
+      var f=document.getElementById('hlFeed');f.innerHTML='';
+      d.recent.forEach(function(e){var li=E('li',e.whale?'whale':'');li.append(E('span','hl-k '+e.k,(e.whale&&e.k!=='burn'?'🐋 ':'')+e.k[0].toUpperCase()+e.k.slice(1)));
+        var m=E('div');m.append(E('b','',num(e.n)+(e.usd?' · '+usd(e.usd):'')),document.createTextNode(' '),wa(e.w));li.append(m);
+        var r=E('a','',ago(e.t)||'tx');r.href=EX+'tx/'+e.tx;r.target='_blank';r.rel='noopener';var sm=E('small');sm.append(r);li.append(sm);f.append(li)});
+      if(!d.recent.length)f.append(E('li','hl-empty','No trades yet.'));
+      var top=document.getElementById('hlTop');top.innerHTML='';var mx=d.top.length?d.top[0].pct:1;
+      d.top.forEach(function(h,i){var r=E('div','hl-tr');r.setAttribute('role','row');r.append(E('span','',String(i+1)));var c=E('span');c.append(wa(h.a));r.append(c);
+        var b=E('span','hl-bar');var bi=E('i');bi.style.width=Math.max(3,h.pct/mx*90)+'px';b.append(bi,document.createTextNode(h.pct.toFixed(2)+'%'));r.append(b);
+        r.append(E('span','',day(h.t)));r.append(E('span',h.sold?'hl-no':'hl-ok',h.sold?'Some':'Never'));top.append(r)});
+      var di=document.getElementById('hlDia');di.innerHTML='';
+      d.diamond.forEach(function(h){var li=E('li');li.append(wa(h.a),E('span','',h.pct.toFixed(2)+'% · '+day(h.t)));di.append(li)});
+      if(!d.diamond.length)di.append(E('li','hl-empty','Nobody qualifies yet.'));
+      var bu=document.getElementById('hlBurn');bu.innerHTML='';document.getElementById('hlBurnT').textContent=num(d.burned)+' burned in total, '+d.burned_pct.toFixed(2)+'% of supply';
+      d.burns.forEach(function(x){var li=E('li');li.append(E('span','hl-k burn','Burn'));var m=E('div');m.append(E('b','',num(x.n)),document.createTextNode(' '),wa(x.w));li.append(m);
+        var r=E('a','',day(x.t));r.href=EX+'tx/'+x.tx;r.target='_blank';r.rel='noopener';var sm=E('small');sm.append(r);li.append(sm);bu.append(li)});
+      if(!d.burns.length)bu.append(E('li','hl-empty','No burns yet.'));
+      document.getElementById('hlNote').textContent='Updated '+ago(d.updated)+'. Wallets that are contracts (routers, pools) are left out.';
+    }
+    function load(){fetch(P+'/holders').then(function(r){return r.json()}).then(function(d){last=Date.now();if(d.present)draw(d);else{document.getElementById('hlFeed').innerHTML='';document.getElementById('hlFeed').append(E('li','hl-empty',d.note||'No holder data yet.'))}}).catch(function(){})}
+    window.hlLoad=function(open){on=open;clearInterval(tmr);if(!open)return;if(Date.now()-last>30000)load();tmr=setInterval(function(){if(on&&!document.hidden)load()},60000)};
+    var rf=document.getElementById('hlRank');if(rf)rf.onsubmit=function(e){e.preventDefault();var me=document.getElementById('hlMe'),w=document.getElementById('hlW').value.trim();me.hidden=false;me.textContent='Checking…';
+      fetch(P+'/rank?wallet='+encodeURIComponent(w)).then(function(r){return r.json().then(function(d){if(!r.ok)throw new Error(typeof d.detail==='string'?d.detail:'Try again.');return d})}).then(function(d){me.innerHTML='';
+        if(!d.holder){me.textContent="This wallet doesn't hold it right now.";return}
+        me.append(E('b','','#'+d.rank+' of '+d.of),document.createTextNode(d.pct.toFixed(3)+'% of supply · holding since '+day(d.since)+(d.sold?'':' · never sold 💎')))}).catch(function(err){me.textContent=err.message})};
+  })();
+
+  /* ---------- raid kit ---------- */
+  (function(){
+    var P='{{PATH}}',posts=[],i=0,p=document.getElementById('raidP');if(!p)return;
+    function show(){if(!posts.length)return;var t=posts[i%posts.length];p.textContent=t;document.getElementById('raidX').href='https://x.com/intent/post?text='+encodeURIComponent(t);document.getElementById('raidN').textContent=(i%posts.length+1)+' / '+posts.length}
+    fetch(P+'/raid').then(function(r){return r.json()}).then(function(d){posts=d.posts||[];i=Math.floor(Math.random()*posts.length);show()}).catch(function(){p.textContent='Posts are not available right now.'});
+    document.getElementById('raidNext').onclick=function(){i++;show()};
+    document.getElementById('raidCp').onclick=function(){var b=this;navigator.clipboard&&navigator.clipboard.writeText(p.textContent).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},1400)})};
+  })();
+
+  /* ---------- launch countdown ---------- */
+  (function(){var c=document.getElementById('cd');if(!c)return;var at=+c.dataset.at*1000,t=c.querySelectorAll('.cd-t b');
+    function tick(){var s=Math.max(0,Math.floor((at-Date.now())/1000));[Math.floor(s/86400),Math.floor(s%86400/3600),Math.floor(s%3600/60),s%60].forEach(function(v,i){t[i].textContent=String(v).padStart(2,'0')});
+      if(s===0)c.querySelector('small').textContent='Launching now. Watch for the contract';}
+    tick();setInterval(tick,1000)})();
+
   /* ---------- pages ---------- */
-  var PG=['home','chart','about','roadmap','scan','buy'];
-  function avail(p){var el=document.querySelector('.pg[data-pg="'+p+'"]');if(!el)return false;if(p==='chart'&&!document.body.classList.contains('has-ca'))return false;if(p==='roadmap'&&!document.body.classList.contains('has-road'))return false;return true}
+  var PG=['home','chart','holders','about','roadmap','scan','buy'];
+  function avail(p){var el=document.querySelector('.pg[data-pg="'+p+'"]');if(!el)return false;if((p==='chart'||p==='holders')&&!document.body.classList.contains('has-ca'))return false;if(p==='roadmap'&&!document.body.classList.contains('has-road'))return false;return true}
   function goPage(raw,push){
     var id=(raw||'').replace(/^#/,''),pg='home',target=null;
     if(PG.indexOf(id)>=0&&avail(id))pg=id;
@@ -795,6 +922,7 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
     document.querySelectorAll('[data-go]').forEach(function(a){if(a.dataset.go===pg)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')});
     if(window.placeInd)placeInd();
     if(pg==='scan'){var sf=document.getElementById('scnF');if(sf&&!sf.src)sf.src=sf.dataset.src}
+    if(window.hlLoad)hlLoad(pg==='holders');
     if(target&&id!=='top')setTimeout(function(){target.scrollIntoView({behavior:still?'auto':'smooth'})},60);else window.scrollTo(0,0);
     if(pg==='chart'&&typeof CD!=='undefined'&&CD)setTimeout(function(){chart(CD)},30);
     if(push&&location.hash!=='#'+(id||pg))history.pushState(null,'','#'+(id||pg));

@@ -19,3 +19,5 @@ jobs:
         run: curl -fsS --max-time 20 https://orynxai.xyz/api/market > /dev/null
       - name: Ping mini site tokens
         run: curl -fsS --max-time 60 https://orynxai.xyz/api/market/record-all > /dev/null || true
+      - name: Run project bot alerts
+        run: curl -fsS --max-time 60 https://orynxai.xyz/api/tools/tick > /dev/null || true

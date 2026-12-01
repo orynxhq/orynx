@@ -820,6 +820,7 @@ def install(app, g):
         links: list[SiteLink] = Field(default_factory=list, max_length=3)
         clean: bool = False
         domain: str = Field(default="", max_length=80)
+        launch_at: int = Field(default=0, ge=0, le=4_102_444_800)
 
     def _link_x(u: str) -> str:
         u = u.strip()
@@ -926,6 +927,7 @@ def install(app, g):
                  "basic": data.basic.lower(), "accent": data.accent.lower(), "holder": bool(holder or (old or {}).get("holder")),
                  "story": data.story.strip(), "team": team, "roadmap": road, "app": app_url, "app_label": app_label, "links": links,
                  "clean": wallet if data.clean else "", "domain": (old or {}).get("domain", ""),
+                 "launch_at": int(data.launch_at) if not ca and data.launch_at > time.time() - 86400 else 0,
                  "kh": hashlib.sha256(key.encode()).hexdigest(), "t": (old or {}).get("t") or int(time.time()), "u": int(time.time())}
         dom_state = None
         if domain != site["domain"]:
@@ -949,6 +951,11 @@ def install(app, g):
                 await _redis("SADD", "orynx:site:cas", ca)
             except Exception:
                 pass
+        if ca and not (old or {}).get("ca") and g.get("on_launch"):
+            try:  # the contract just went live: tell everyone who asked to be notified
+                await asyncio.wait_for(g["on_launch"](slug, site), 40)
+            except Exception as err:
+                log.warning("Launch notify failed for %s: %s", slug, err)
         out = {"ok": True, "slug": slug, "key": key, "url": f"{g['SITE']}/s/{slug}", "clean": bool(site["clean"])}
         if site["domain"]:
             out["domain"] = {"name": site["domain"], "state": dom_state or "saved"}
@@ -1194,7 +1201,19 @@ def install(app, g):
             sheet_ca = (f'<div class="sh-ca"><div><small>Contract</small><code>{c[:6]}\u2026{c[-4:]}</code></div>'
                         f'<button type="button" data-copy><span data-l>Copy</span></button></div>')
             foot_ca = f'<button class="ft-ca" type="button" data-copy><span data-l>Copy contract</span> <code>{c[:6]}\u2026{c[-4:]}</code></button>'
-        swap = {"PATH_EMBED": f"/embed/scan/{slug}?in=site", "NAV_BUY": nav_buy, "SHEET_CA": sheet_ca, "FOOT_CA": foot_ca, "H1_SIZE": h1, "NAME": e(s["name"]), "TICKER_DOLLAR": e(tk), "TICKER_DOLLAR_OR": e(tk or s["name"]), "TAGLINE": e(s["tagline"]),
+        countdown = ""
+        if not s["ca"] and int(s.get("launch_at") or 0) > time.time() - 3600:
+            bot = await g["bot_of_site"](slug) if g.get("bot_of_site") else None
+            if bot:
+                nb = f'<a class="btn main" href="https://t.me/{e(bot["username"])}?start=notify" target="_blank" rel="noopener">Notify me on Telegram</a>'
+            elif s["x"]:
+                nb = f'<a class="btn" href="{e(s["x"])}" target="_blank" rel="noopener">Follow for the CA</a>'
+            else:
+                nb = ""
+            unit = "".join(f'<span><b>00</b><em>{u}</em></span>' for u in ("d", "h", "m", "s"))
+            countdown = (f'<div class="cd" id="cd" data-at="{int(s["launch_at"])}"><div><small>Launching in</small>'
+                         f'<div class="cd-t" role="timer" aria-label="Time until launch">{unit}</div></div>{nb}</div>')
+        swap = {"COUNTDOWN": countdown, "PATH_EMBED": f"/embed/scan/{slug}?in=site", "NAV_BUY": nav_buy, "SHEET_CA": sheet_ca, "FOOT_CA": foot_ca, "H1_SIZE": h1, "NAME": e(s["name"]), "TICKER_DOLLAR": e(tk), "TICKER_DOLLAR_OR": e(tk or s["name"]), "TAGLINE": e(s["tagline"]),
                  "URL": url, "PATH": f"/s/{slug}", "FONT_URL": t["font"], "DISP": t["disp"], "BODY": t["body"], "H1_WEIGHT": t["h1"], "H2_WEIGHT": t["h2"],
                  "H1_TRACK": t["track"], "RADIUS": t["radius"], "BW": t["bw"], "HALO": t["halo"], "LABEL_CHAIN": "Robinhood Chain",
                  "SOC": soc, "CTA": cta, "CA_BLOCK": ca_block, "DESCRIPTION": e(s["description"] or s["tagline"]),
@@ -1241,5 +1260,5 @@ def install(app, g):
     # shared on-chain helpers for other feature layers (red flag scanner)
     g["_chain"] = {"info_launch": _info_launch, "bonding_token": _bonding_token, "log_window": _log_window,
                    "info_token": _info_token, "block_latest": _block_latest, "time_block": _time_block,
-                   "pad": _pad, "word": _word, "text_abi": _text_abi, "PONS_V2": PONS_V2}
+                   "pad": _pad, "word": _word, "text_abi": _text_abi, "PONS_V2": PONS_V2, "dex_pools": _dex_pools}
     g["T_LAUNCH_PONS"] = T_LAUNCH

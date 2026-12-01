@@ -126,6 +126,8 @@ def install(app, g):
     share_scan.install(app, g)
     import project_tools
     project_tools.install(app, g)
+    import project_live
+    project_live.install(app, g)
     try:
         _install_hey(app)
     except Exception:
