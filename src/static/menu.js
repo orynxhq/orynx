@@ -15,6 +15,7 @@
     chat: '<path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.1A8 8 0 1 1 20 12z"/><path d="M8.5 11h.01M12 11h.01M15.5 11h.01"/>',
     steps: '<path d="M5 6h14M5 12h10M5 18h6"/>',
     map: '<path d="M4 6.5 9 4l6 2.5L20 4v13.5L15 20l-6-2.5L4 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
+    gift: '<path d="M20 12v8.5H4V12M2.5 7.5h19V12h-19zM12 20.5v-13M12 7.5H8a2.3 2.3 0 1 1 0-4.6c2.9 0 4 4.6 4 4.6zM12 7.5h4a2.3 2.3 0 1 0 0-4.6c-2.9 0-4 4.6-4 4.6z"/>',
     help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.6h.01"/>',
   };
   const GROUPS = [
@@ -32,6 +33,7 @@
       ["#token", "coin", "Token page", "Price, chart and what holding unlocks."],
       ["#dash", "gauge", "Holder dashboard", "Your balance, limits left today and kits.", "New"],
       ["#burn", "flame", "Burn tracker", "Every $ORYNX burn, read from the chain."],
+      ["/rewards", "gift", "Rewards", "Invite friends or hold $ORYNX for one of 50 reward slots.", "New"],
     ]],
     ["Learn", [
       ["#consult", "chat", "Ask Si Dev", "Chat with our AI dev about your launch."],
