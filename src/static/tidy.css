@@ -69,3 +69,32 @@
   .usage-row b{font-size:26px!important}
   .usage-row span{font-size:12.5px!important}
 }
+
+/* ---------- Phones: other pages ---------- */
+@media (max-width:640px){
+  /* Footer: same links, half the height */
+  footer{padding-top:40px}
+  .foot-cta{padding:20px 18px;gap:14px}
+  .foot-grid{gap:22px 20px;margin-top:36px}
+  .foot-grid p{margin-top:10px}
+  .foot-col h4{margin-bottom:8px}
+  .foot-col a{padding:4px 0}
+  .foot-col[aria-label="Community"]{grid-column:1/-1}
+  .foot-col[aria-label="Community"] h4{width:100%}
+  .foot-col[aria-label="Community"]{display:flex;flex-wrap:wrap;column-gap:18px}
+  .foot-big{margin-top:36px}
+  .foot-bottom{padding:14px 0 20px;font-size:12px}
+
+  /* Si Dev: starter questions scroll sideways in one row */
+  .starters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:6px -14px 12px;padding:0 14px;scroll-padding:0 14px;-webkit-overflow-scrolling:touch}
+  .starters::-webkit-scrollbar{display:none}
+  .starters button{flex:none;white-space:nowrap;font-size:13.5px;padding:8px 13px}
+  .cs-head{margin-bottom:18px}
+
+  /* $ORYNX page */
+  .coin3d.lg{--s:112px}
+  .token-coin{margin-bottom:24px}
+  .ticker{margin-bottom:12px}
+  .perks{margin-bottom:20px}
+  .perks li{padding:11px 0}
+}
