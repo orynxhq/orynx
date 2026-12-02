@@ -144,7 +144,7 @@ Reply with ONLY one valid JSON object (no other text, no ```), with these keys:
   "rejected": false,
   "reason_rejected": "",
   "roast": "1-2 sentence funny roast of the idea, in your character's voice",
-  "options": [{"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}],
+  "options": [{"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}],
   "tagline": "one punchy line, max 10 words, saying what the AI does",
   "features": ["key feature 1", "key feature 2", "key feature 3"],
   "description": "project description, 2-3 sentences: the problem, what the AI does, who it is for",
@@ -164,6 +164,10 @@ Rules:
 - The tagline must be specific to this idea: name the concrete benefit or the user, with fresh wording.
 - Names should sound like a real AI product (short, brandable), not a meme.
 - Ticker: 3-6 capital letters, no $ sign.
+- Name options: give 6, and use a DIFFERENT naming approach for each so the list covers real range:
+  1) an invented, brandable word (like a startup name), 2) two words fused into one, 3) a real word used in a fresh way,
+  4) a short punchy one-syllable or two-syllable name, 5) a playful or witty name, 6) a bold mythic, cosmic or abstract name.
+  Each ticker matches its name (3-6 capital letters, easy to say, no two tickers alike). No numbers, no "AI" stuck on the end.
 - Each feature: max 12 words, concrete and believable for a small team to build.
 - Describe features as what the project does or aims to do. Never claim partnerships, audits,
   user numbers, or that something is already live.
@@ -194,7 +198,7 @@ Reply with ONLY one valid JSON object (no other text, no ```), with these keys:
   "rejected": false,
   "reason_rejected": "",
   "roast": "1-2 sentence funny roast of the idea, in your character's voice",
-  "options": [{"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}],
+  "options": [{"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}, {"name": "...", "ticker": "..."}],
   "tagline": "one catchy meme line, max 10 words",
   "features": ["lore point 1", "lore point 2", "lore point 3"],
   "description": "token description, 2-3 sentences, funny and memorable, the story behind the meme",
@@ -214,6 +218,10 @@ Rules:
 - The tagline must be specific to this idea: name the concrete benefit or the user, with fresh wording.
 - Names should be catchy, funny and easy to remember.
 - Ticker: 3-6 capital letters, no $ sign.
+- Name options: give 6, and use a DIFFERENT naming approach for each so the list covers real range:
+  1) an invented, brandable word (like a startup name), 2) two words fused into one, 3) a real word used in a fresh way,
+  4) a short punchy one-syllable or two-syllable name, 5) a playful or witty name, 6) a bold mythic, cosmic or abstract name.
+  Each ticker matches its name (3-6 capital letters, easy to say, no two tickers alike). No numbers, no "AI" stuck on the end.
 - Each lore point: max 14 words, part of a fun story the community can build on.
 - Never promise profits, returns, "guaranteed moon", or price increases.
 
@@ -833,7 +841,7 @@ async def ask_kit(system: str, message: str) -> dict:
         try:
             response = await client_ai.messages.create(
                 model=MODEL_TEXT,
-                max_tokens=2000,
+                max_tokens=2600,
                 system=system + "\n\nAlways deliver the result by calling the send_kit tool with exactly these fields. Do not reply with plain text.",
                 messages=[{"role": "user", "content": message}],
                 tools=[{"name": "send_kit", "description": "Return the finished launch kit, or the rejection.", "input_schema": SCHEMA_KIT}],
@@ -852,7 +860,7 @@ async def ask_kit(system: str, message: str) -> dict:
 def tidy_kit(kit: dict) -> dict:
     """Keep the data shape consistent, even when the AI skips some keys."""
     options = []
-    for p in (kit.get("options") or [])[:3]:
+    for p in (kit.get("options") or [])[:6]:
         if isinstance(p, dict):
             ticker = re.sub(r"[^A-Za-z0-9]", "", str(p.get("ticker", ""))).upper()[:8]
             options.append({"name": str(p.get("name", ""))[:60], "ticker": ticker})
@@ -1377,10 +1385,14 @@ async def make_logo(data: LogoRequest, request: Request):
         if "logo_idea" not in globals():
             import logo_smart
             logo_smart.install(globals())
-        idea = await logo_idea(data.brief, mode, data.variant)
+        idea, shown = await logo_idea(data.brief, mode, data.variant)
         if idea:
             direction = (f"Core idea for this option, draw this: {idea} "
                          f"(Composition hint, only if it fits the idea: {direction})")
+        if shown:
+            direction += (" Earlier logos for this project already used these ideas, so this one must look clearly "
+                          "different from all of them (other silhouette, other shapes, other composition): "
+                          + "; ".join(shown) + ".")
     message = (
         f"Logo concept: {data.brief}\n"
         f"Style: {list_style[style]}\n"
@@ -1540,7 +1552,7 @@ class RedoRequest(BaseModel):
     tagline: str = Field(default="", max_length=120)
     roast: str = Field(default="", max_length=2000)
     description: str = Field(default="", max_length=1500)
-    options: list[dict] = Field(default_factory=list, max_length=3)
+    options: list[dict] = Field(default_factory=list, max_length=6)
     tweet: list[str] = Field(default_factory=list, max_length=5)
 
 
@@ -1554,7 +1566,7 @@ SCHEMA_REDO = {
 }
 
 TASK_REDO = {
-    "name": "Give 3 fresh name and ticker options in \"options\", clearly different from the current ones. Fill only \"options\".",
+    "name": "Give 6 fresh name and ticker options in \"options\", each with a different naming approach (invented word, fused words, real word, short punchy, playful, mythic), all clearly different from the current ones. Fill only \"options\".",
     "tagline": "Write ONE fresh tagline in \"tagline\", clearly different from the current one. Fill only \"tagline\".",
     "tweet": "Write 3 fresh first posts for X in \"tweet\" (launch hook, how it works or lore, community question), clearly different from the current ones. Fill only \"tweet\".",
 }
@@ -1985,7 +1997,7 @@ async def version():
 
 @app.get("/api/ticker")
 async def check_ticker(t: str = ""):
-    items = [re.sub(r"[^A-Za-z0-9]", "", x).upper()[:8] for x in t.split(",")][:5]
+    items = [re.sub(r"[^A-Za-z0-9]", "", x).upper()[:8] for x in t.split(",")][:8]
     items = [x for x in items if x]
     result = {x: None for x in items}
     if not items or not (REDIS_URL and REDIS_TOKEN):
