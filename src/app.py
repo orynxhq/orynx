@@ -2037,6 +2037,11 @@ async def file_tidy_css():
     return _static("tidy.css", "text/css; charset=utf-8")
 
 
+@app.get("/play.js")
+async def file_play_js():
+    return _static("play.js", "application/javascript; charset=utf-8")
+
+
 @app.get("/tidy.js")
 async def file_tidy_js():
     return _static("tidy.js", "application/javascript; charset=utf-8")
