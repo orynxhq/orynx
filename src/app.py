@@ -2032,6 +2032,16 @@ async def file_light_css():
     return _static("light.css", "text/css; charset=utf-8")
 
 
+@app.get("/tidy.css")
+async def file_tidy_css():
+    return _static("tidy.css", "text/css; charset=utf-8")
+
+
+@app.get("/tidy.js")
+async def file_tidy_js():
+    return _static("tidy.js", "application/javascript; charset=utf-8")
+
+
 @app.get("/app.css")
 async def file_css():
     return _static("app.css", "text/css; charset=utf-8")

@@ -1,0 +1,71 @@
+/* Tidy pass: tighter, calmer layout. Loaded after app.css and light.css. */
+
+/* ---------- $ORYNX card: one surface, no card inside a card ---------- */
+#ca .bond.mkt{background:none;border:0;border-top:1px solid var(--rule-d);border-radius:0;padding:18px 0 0;margin:0 0 18px}
+#ca .ca-box > .bond.mkt:first-child{border-top:0;padding-top:0}
+#ca .gr-top{gap:6px 10px;justify-content:flex-start}
+#ca .gr-sub{font-size:12px;color:var(--smoke)}
+#ca .mk-live{font-size:12px;padding:3px 10px}
+#ca .mk-price{margin:12px 0 12px;align-items:center}
+#ca .mk-ch{font-size:13px;padding:3px 9px}
+#ca .mk-plot{height:150px}
+#ca .mk-stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;margin-top:12px;border:1px solid var(--rule-d);border-radius:14px;overflow:hidden}
+#ca .mk-stats div{border:0;border-radius:0;background:none;padding:11px 12px 10px}
+#ca .mk-stats div + div{border-left:1px solid var(--rule-d)}
+#ca .mk-stats b{font-size:17px}
+#ca .mk-stats span{font-size:11.5px}
+#ca .gr-note{font-size:12.5px;margin-top:10px}
+#ca .ca-more{font-size:14px}
+
+/* ---------- Roadmap: long lists fold on small screens ---------- */
+.road-more{display:none}
+@media (max-width:640px){
+  .road.folded .road-col li.fold,.road.folded .road-g.fold{display:none}
+  .road-more{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:44px;margin-top:6px;border:1px solid var(--rule-d);border-radius:999px;background:none;color:var(--paper);font:600 14px var(--body);cursor:pointer}
+  .road:not(.folded) .road-more{display:none}
+}
+
+/* ---------- Phones: less empty space everywhere ---------- */
+@media (max-width:640px){
+  .band{padding:44px 0}
+  .ca-sec{padding-top:28px}
+  h2{font-size:21px;margin-bottom:12px}
+
+  .ca-card{padding:20px 18px;gap:18px;border-radius:20px;box-shadow:none}
+  .ca-card > div > p{font-size:14.5px;margin-bottom:12px}
+  .ca-live{font-size:12px;padding:4px 10px;margin-bottom:10px}
+  #ca .mk-price b{font-size:26px}
+  #ca .mk-plot{height:124px}
+  #ca .mk-stats{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #ca .mk-stats div:nth-child(3){border-left:0}
+  #ca .mk-stats div:nth-child(n+3){border-top:1px solid var(--rule-d)}
+  #ca .mk-stats b{font-size:16px}
+  .ca-row{padding:6px 6px 6px 12px}
+  .ca-acts{margin-top:10px}
+
+  .road-intro{margin-bottom:18px}
+  .road-col{padding:18px 18px 12px;border-radius:18px}
+  .road-col li{padding:11px 0;font-size:14px}
+  .road-col li b{font-size:15px}
+  .road-g h4{margin-top:8px}
+
+  .kitlist li{padding:13px 0}
+  .kitlist span{font-size:14.5px}
+  .kitlist em{font-size:12.5px}
+
+  .steps li,.steps li + li{padding:18px 0}
+  .steps .n{font-size:28px;margin-bottom:10px}
+  .steps h4{font-size:17px}
+
+  .st-card{padding:18px}
+}
+
+/* Usage numbers: three across on phones instead of two plus one */
+@media (max-width:640px){
+  .usage-row{grid-template-columns:repeat(var(--n,3),minmax(0,1fr))!important}
+  .usage-row div{padding-top:14px!important;padding-bottom:4px!important}
+  .usage-row div:nth-child(n+2){padding-left:12px!important;border-left:1px solid var(--rule-d)!important}
+  .usage-row div:nth-child(n+3){border-top:0!important}
+  .usage-row b{font-size:26px!important}
+  .usage-row span{font-size:12.5px!important}
+}
