@@ -41,6 +41,22 @@ Each post under 260 characters, max 1 emoji, no hashtags. Never promise profits,
 Deliver it by calling the send_thread tool."""
 
 
+def task_thread(chain: str = "", pad: str = "") -> str:
+    """The thread task, pointed at the chain and launchpad the kit is for."""
+    c, p = g_ref["pick_chain"](chain, pad)
+    if c == "robinhood":
+        return TASK_THREAD
+    info = g_ref["CHAINS"][c]
+    name, site = info["pads"][p], info["sites"][p]
+    return (TASK_THREAD
+            .replace("live on pons, Robinhood Chain", f"live on {name}, {info['label']}")
+            .replace("search the ticker on pons (ponsfamily.com) on Robinhood Chain",
+                     f"search the ticker on {name} ({site}) on {info['label']}, paying with {info['gas']}"))
+
+
+g_ref = {}
+
+
 class ThreadRequest(BaseModel):
     mode: str = "ai"
     sig: str = Field(min_length=10, max_length=64)
@@ -50,6 +66,8 @@ class ThreadRequest(BaseModel):
     roast: str = Field(default="", max_length=2000)
     description: str = Field(default="", max_length=1500)
     features: list[str] = Field(default_factory=list, max_length=3)
+    chain: str = Field(default="robinhood", max_length=20)
+    pad: str = Field(default="", max_length=20)
 
 
 class RefRequest(BaseModel):
@@ -67,6 +85,7 @@ def tidy_ref(text: str) -> str:
 
 
 def install(app, g):
+    g_ref.update({"pick_chain": g["pick_chain"], "CHAINS": g["CHAINS"]})
     _redis = g["_redis"]
     _rpc = g["_rpc"]
     log = g["log"]
@@ -272,13 +291,13 @@ def install(app, g):
         context = json.dumps({"name": data.name, "ticker": data.ticker, "tagline": data.tagline,
                               "description": data.description, "points": data.features}, ensure_ascii=False)
         rules = g["RULES_TEXT_MEME"] if mode == "meme" else g["RULES_TEXT"]
-        system = g["PERSONA"] + "\n\n" + rules + "\n\nRight now you are writing the LAUNCH-DAY THREAD for an existing kit, in the same voice."
+        system = g["PERSONA"] + "\n\n" + rules + g["chain_note"](data.chain, data.pad) + "\n\nRight now you are writing the LAUNCH-DAY THREAD for an existing kit, in the same voice."
         result = None
         for _ in range(2):
             try:
                 response = await client.messages.create(
                     model=g["MODEL_TEXT"], max_tokens=1500, system=system,
-                    messages=[{"role": "user", "content": f"Kit: {context}\n\n{TASK_THREAD}"}],
+                    messages=[{"role": "user", "content": f"Kit: {context}\n\n{task_thread(data.chain, data.pad)}"}],
                     tools=[{"name": "send_thread", "description": "Return the 5-post thread.", "input_schema": SCHEMA_THREAD}],
                     tool_choice={"type": "auto"},
                 )

@@ -10,6 +10,30 @@ const MODES = {
   meme: { label: "What's your meme?", placeholder: "A frog who only trades at 3am", features: "Lore",
         ideas: ["A frog who only trades at 3am", "A cat CEO who never sells", "A chicken scared of liquidation"] },
 };
+// ---------- where the token launches: Robinhood Chain on pons (default) or Elysium ----------
+const LAUNCH = {
+  robinhood: { label: "Robinhood Chain", pads: { pons: { name: "pons", url: "https://ponsfamily.com/launchpad", create: "https://www.ponsfamily.com/launchpad/create" } }, pad: "pons" },
+  elysium: { label: "Elysium", pads: { ascend: { name: "Ascend", url: "https://app.ascendlaunch.xyz", create: "https://app.ascendlaunch.xyz" }, montra: { name: "Montra", url: "https://montramarkets.xyz", create: "https://montramarkets.xyz" } }, pad: "ascend" },
+};
+let chainSel = { chain: "robinhood", pad: "pons" };
+try { const c = JSON.parse(localStorage.getItem("orynx_chain") || "null"); if (c && LAUNCH[c.chain]) chainSel = { chain: c.chain, pad: LAUNCH[c.chain].pads[c.pad] ? c.pad : LAUNCH[c.chain].pad }; } catch (_) {}
+function launchOf(k) {
+  const c = k && LAUNCH[k.chain] ? k.chain : "robinhood", info = LAUNCH[c];
+  const p = k && info.pads[k.pad] ? k.pad : info.pad;
+  return { chain: c, pad: p, label: info.label, ...info.pads[p] };
+}
+function pickChain(chain, pad) {
+  if (!LAUNCH[chain]) return;
+  chainSel = { chain, pad: LAUNCH[chain].pads[pad] ? pad : LAUNCH[chain].pad };
+  try { localStorage.setItem("orynx_chain", JSON.stringify(chainSel)); } catch (_) {}
+  document.querySelectorAll(".cp").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.chain === chainSel.chain)));
+  document.querySelectorAll(".cpp").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pad === chainSel.pad)));
+  const pads = $("cpPads"); if (pads) pads.hidden = chainSel.chain !== "elysium";
+}
+document.querySelectorAll(".cp").forEach((b) => b.addEventListener("click", () => pickChain(b.dataset.chain)));
+document.querySelectorAll(".cpp").forEach((b) => b.addEventListener("click", () => pickChain("elysium", b.dataset.pad)));
+pickChain(chainSel.chain, chainSel.pad);
+
 function pickMode(m) {
   mode = m;
   document.querySelectorAll(".mode").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.mode === m)));
@@ -230,6 +254,8 @@ async function pickName(i, el) {
 
 function showKit(kit) {
   $("roast").textContent = kit.roast || "Fine. Idea accepted. Don't get cocky.";
+  const L = launchOf(kit), kc = $("kitChain");
+  if (kc) { kc.textContent = `For ${L.name} on ${L.label}`; kc.hidden = false; }
   drawNames(kit);
   $("featuresLabel").textContent = MODES[modeKit].features;
   fill("tagline", blockCopy(kit.tagline));
@@ -306,7 +332,7 @@ $("form").addEventListener("submit", async (ev) => {
   try {
     modeKit = mode;
     const name = $("nameOwn").value.trim(), tickerWant = $("tickerOwn").value.replace(/[^a-z0-9]/gi, "").toUpperCase();
-    const h = await api("/api/kit", { ide, mode: modeKit, name, ticker: tickerWant });
+    const h = await api("/api/kit", { ide, mode: modeKit, name, ticker: tickerWant, chain: chainSel.chain, pad: chainSel.pad });
     if (h.rejected) { showError("Can't build this one: " + h.reason + " Try an original idea. This didn't use your free kits."); return; }
     brief = h.kit.brief_logo || ide;
     ticker = (h.kit.options[0] && h.kit.options[0].ticker) || "logo";
@@ -903,8 +929,9 @@ async function checkTicker(options) {
     const p = options[i]; if (!p) return; const old = b.querySelector(".tk-tag"); if (old) old.remove();
     if (result[p.ticker]) { const t = document.createElement("span"); t.className = "tk-tag"; t.textContent = "Used on Orynx"; b.firstChild.append(t); used++; }
   });
-  note.innerHTML = used ? `Tickers marked "Used on Orynx" already appear in our community gallery. Also search <a href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener">pons</a> before you launch.`
-    : `None of these tickers are in the Orynx gallery yet. Also search <a href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener">pons</a> before you launch.`;
+  const L = launchOf(kitActive && kitActive.kit), padLink = `<a href="${L.url}" target="_blank" rel="noopener">${L.name}</a>`;
+  note.innerHTML = used ? `Tickers marked "Used on Orynx" already appear in our community gallery. Also search ${padLink} before you launch.`
+    : `None of these tickers are in the Orynx gallery yet. Also search ${padLink} before you launch.`;
   note.hidden = false;
 }
 const CHECKLIST = [
@@ -912,7 +939,7 @@ const CHECKLIST = [
   "Set up your X profile: name, bio and header",
   "Post your first post on X",
   "Open a Telegram group and pin the welcome message",
-  'Create your token on <a href="https://www.ponsfamily.com/launchpad/create" target="_blank" rel="noopener">pons</a>',
+  "CREATE",
   "Share your kit with the community",
 ];
 function drawChecklist() {
@@ -922,6 +949,8 @@ function drawChecklist() {
     const li = document.createElement("li"); const l = document.createElement("label");
     const c = document.createElement("input"); c.type = "checkbox"; c.checked = !!check[i];
     c.onchange = () => tick(i, c.checked);
+    const L = launchOf(kitActive.kit);
+    if (t === "CREATE") t = `Create your token on <a href="${L.create}" target="_blank" rel="noopener">${L.name}</a>${L.chain === "robinhood" ? "" : " on " + L.label}`;
     const s = document.createElement("span"); s.innerHTML = t; l.append(c, s); li.append(l); return li;
   }));
   countChecklist();
@@ -1035,12 +1064,12 @@ function drawThread() {
   $("threadBtn").textContent = th && th.length ? "New thread" : "Write my launch thread";
   $("threadBtn").hidden = !(kitActive && kitActive.sig);
   if (!th || !th.length) {
-    $("threadBox").replaceChildren(Object.assign(document.createElement("p"), { className: "th-empty", textContent: "A ready-to-post thread for the moment you go live on pons: the hook, the story, how to buy, your CA and the community call." }));
+    $("threadBox").replaceChildren(Object.assign(document.createElement("p"), { className: "th-empty", textContent: `A ready-to-post thread for the moment you go live on ${launchOf(kitActive && kitActive.kit).name}: the hook, the story, how to buy, your CA and the community call.` }));
     return;
   }
   const n = th.length;
   const block = th.map((t, i) => blockCopy(`${t}\n\n${i + 1}/${n}`, i === 0));
-  const cat = document.createElement("p"); cat.className = "th-note"; cat.textContent = "Replace [CA] with your contract address after you create the token on pons.";
+  const cat = document.createElement("p"); cat.className = "th-note"; cat.textContent = `Replace [CA] with your contract address after you create the token on ${launchOf(kitActive.kit).name}.`;
   $("threadBox").replaceChildren(...block, cat);
 }
 async function makeThread() {
@@ -1048,7 +1077,7 @@ async function makeThread() {
   const btn = $("threadBtn"), k = kitActive.kit, main = k.options[0] || { name: "", ticker: "" };
   btn.disabled = true; btn.textContent = "Writing..."; $("threadMsg").textContent = "";
   try {
-    const h = await api("/api/thread", { mode: kitActive.mode, sig: kitActive.sig, name: main.name, ticker: main.ticker, tagline: k.tagline,
+    const h = await api("/api/thread", { chain: launchOf(k).chain, pad: launchOf(k).pad, mode: kitActive.mode, sig: kitActive.sig, name: main.name, ticker: main.ticker, tagline: k.tagline,
       roast: k.roast, description: k.description, features: k.features });
     k.thread = h.thread; drawThread(); saveKit();
     $("threadMsg").textContent = `${h.left} rewrite${h.left === 1 ? "" : "s"} left today.`;
@@ -1304,7 +1333,7 @@ async function redoPart(btn) {
   document.querySelectorAll(".redo").forEach((b) => b.disabled = true); btn.textContent = "Rewriting...";
   $("redoMsg").hidden = true;
   try {
-    const h = await api("/api/redo", { part, mode: kitActive.mode, sig: kitActive.sig, name: main.name, ticker: main.ticker,
+    const h = await api("/api/redo", { part, chain: launchOf(kitActive.kit).chain, pad: launchOf(kitActive.kit).pad, mode: kitActive.mode, sig: kitActive.sig, name: main.name, ticker: main.ticker,
       tagline: k.tagline, roast: k.roast, description: k.description, options: k.options, tweet: k.tweet });
     if (part === "name") { k.options = h.value; kitActive.ticker = ticker = (h.value[0] && h.value[0].ticker) || ticker; }
     else if (part === "tagline") k.tagline = h.value;

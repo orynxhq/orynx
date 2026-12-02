@@ -301,3 +301,23 @@ html[data-mode="light"] .kotw-card{border-color:rgba(183,137,26,.35);background:
 @media (max-width:640px){.kotw-list{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;width:100%;margin:0 -2px;padding:2px}.kotw-list::-webkit-scrollbar{display:none}.kotw-mini{flex:none}}
 /* off-screen sections: loops pause until they scroll into view */
 .zz,.zz *,.zz *::before,.zz *::after{animation-play-state:paused!important}
+
+/* ---------- Chain picker in the builder ---------- */
+.chainpick{display:flex;align-items:center;flex-wrap:wrap;gap:8px 10px;margin:-4px 0 16px}
+.cp-lbl{font-size:13px;color:var(--smoke)}
+.cp-opts,.cp-pads{display:inline-flex;padding:3px;border:1px solid var(--rule-d);border-radius:999px;background:var(--raise)}
+.cp,.cpp{display:inline-flex;align-items:center;gap:6px;background:none;border:0;color:var(--graphite);font:600 13px var(--body);padding:6px 12px;min-height:32px;border-radius:999px;cursor:pointer}
+.cp[aria-pressed="true"],.cpp[aria-pressed="true"]{background:var(--paper);color:var(--ink)}
+.cp em{font-style:normal;font-size:10.5px;font-weight:700;color:#4ade80;border:1px solid rgba(74,222,128,.4);border-radius:999px;padding:1px 6px}
+.cp[aria-pressed="true"] em{color:#15803d;border-color:rgba(21,128,61,.45)}
+.cp:focus-visible,.cpp:focus-visible{outline:2px solid var(--paper);outline-offset:2px}
+.cp-pads[hidden]{display:none}
+.kit-chain{display:inline-block;margin-left:10px;font-size:11.5px;font-weight:600;color:var(--graphite);border:1px solid var(--rule-d);border-radius:999px;padding:1px 9px;vertical-align:1px}
+@media (max-width:640px){
+  .chainpick{gap:8px}
+  .cp-lbl{width:100%}
+  .cp-opts{flex:1}
+  .cp{flex:1;justify-content:center;padding:6px 8px}
+  .cp-pads{width:100%}
+  .cpp{flex:1;justify-content:center}
+}

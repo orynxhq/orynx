@@ -878,6 +878,39 @@ def tidy_kit(kit: dict) -> dict:
 
 
 # ---------------------------------------------------------------------------
+# CHAINS: where the token will launch. Robinhood Chain on pons is the default.
+# ---------------------------------------------------------------------------
+CHAINS = {
+    "robinhood": {"label": "Robinhood Chain", "gas": "ETH", "pads": {"pons": "pons"}, "pad": "pons",
+                  "sites": {"pons": "ponsfamily.com"}},
+    "elysium": {"label": "Elysium", "gas": "HYPE", "pads": {"ascend": "Ascend", "montra": "Montra"}, "pad": "ascend",
+                "sites": {"ascend": "app.ascendlaunch.xyz", "montra": "montramarkets.xyz"},
+                "about": "Elysium, the Hyperliquid L2 built by Kinetiq, where HYPE is the gas token"},
+}
+
+
+def pick_chain(chain: str = "", pad: str = "") -> tuple[str, str]:
+    """Return a known (chain, launchpad) pair, falling back to Robinhood Chain on pons."""
+    c = chain if chain in CHAINS else "robinhood"
+    p = pad if pad in CHAINS[c]["pads"] else CHAINS[c]["pad"]
+    return c, p
+
+
+def chain_note(chain: str = "", pad: str = "") -> str:
+    """Extra instructions so the copy names the right chain and launchpad. Empty for the default."""
+    c, p = pick_chain(chain, pad)
+    if c == "robinhood":
+        return ""
+    info = CHAINS[c]
+    pad_name = info["pads"][p]
+    return (f"\n\nIMPORTANT, launch venue: this token launches on {info['about']}, through the {pad_name} launchpad, "
+            f"and people buy it with {info['gas']}. Everywhere the rules say \"Robinhood Chain\" use \"{info['label']}\" instead, "
+            f"and everywhere they say \"pons\" use \"{pad_name}\" instead. The X bio ends with \"on {info['label']}\". "
+            f"Mention {pad_name} or {info['label']} in at least one post. Never mention Robinhood Chain or pons in this kit, "
+            f"the roast included. Do not state {pad_name} fees, curve numbers or rules as facts.")
+
+
+# ---------------------------------------------------------------------------
 # WEBSITE ROUTES
 # ---------------------------------------------------------------------------
 class KitRequest(BaseModel):
@@ -885,6 +918,8 @@ class KitRequest(BaseModel):
     mode: str = "ai"
     name: str = Field(default="", max_length=40)
     ticker: str = Field(default="", max_length=10)
+    chain: str = Field(default="robinhood", max_length=20)
+    pad: str = Field(default="", max_length=20)
 
 
 class WalletRequest(BaseModel):
@@ -1123,7 +1158,8 @@ async def make_kit(data: KitRequest, request: Request):
                 "Options 2 and 3 can be close alternatives.\n"
                 f"Chosen name: {name or '(create one)'}\nChosen ticker: {ticker or '(create one)'}"
             )
-        kit = await ask_kit(PERSONA + "\n\n" + rules, message)
+        chain, pad = pick_chain(data.chain, data.pad)
+        kit = await ask_kit(PERSONA + "\n\n" + rules + chain_note(chain, pad), message)
     except Exception as err:
         log.error("Kit text failed: %s", err)
         raise HTTPException(502, "My brain just crashed. Try again in a moment \U0001f64f (this didn't use your quota)")
@@ -1136,7 +1172,7 @@ async def make_kit(data: KitRequest, request: Request):
     await total_kit(add=True)
     tidy = tidy_kit(kit)
     mode_kit = "meme" if data.mode == "meme" else "ai"
-    return {"rejected": False, "kit": tidy, "sig": sign_kit(tidy, mode_kit)}
+    return {"rejected": False, "kit": {**tidy, "chain": chain, "pad": pad}, "sig": sign_kit(tidy, mode_kit)}
 
 
 RULES_PIXEL = """You are a top pixel artist who draws premium icons for meme coins, the polish of a hit indie game sprite.
@@ -1555,6 +1591,8 @@ class RedoRequest(BaseModel):
     description: str = Field(default="", max_length=1500)
     options: list[dict] = Field(default_factory=list, max_length=6)
     tweet: list[str] = Field(default_factory=list, max_length=5)
+    chain: str = Field(default="robinhood", max_length=20)
+    pad: str = Field(default="", max_length=20)
 
 
 SCHEMA_REDO = {
@@ -1585,7 +1623,7 @@ async def redo_part(data: RedoRequest, request: Request):
     context = json.dumps({"name": data.name, "ticker": data.ticker, "tagline": data.tagline, "description": data.description,
                           "name_options": data.options, "posts": data.tweet}, ensure_ascii=False)
     rules = RULES_TEXT_MEME if mode == "meme" else RULES_TEXT
-    system = (PERSONA + "\n\n" + rules + "\n\nRight now you are REWRITING ONE PART of an existing kit. Follow the same rules "
+    system = (PERSONA + "\n\n" + rules + chain_note(data.chain, data.pad) + "\n\nRight now you are REWRITING ONE PART of an existing kit. Follow the same rules "
               "and copy quality. Deliver it by calling the send_part tool. Do not reply with plain text.")
     result = None
     for _ in range(2):

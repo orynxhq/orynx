@@ -30,7 +30,7 @@
 <script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
 <link rel="stylesheet" href="/app.css?v=41">
 <link rel="stylesheet" href="/light.css?v=5">
-<link rel="stylesheet" href="/tidy.css?v=7">
+<link rel="stylesheet" href="/tidy.css?v=8">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -97,6 +97,17 @@
             <button class="mode" type="button" data-mode="ai" aria-pressed="true">AI project</button>
             <button class="mode" type="button" data-mode="meme" aria-pressed="false">Meme coin</button>
           </div>
+          <div class="chainpick" id="chainPick">
+            <span class="cp-lbl" id="cpLbl">Launching on</span>
+            <div class="cp-opts" role="group" aria-labelledby="cpLbl">
+              <button class="cp" type="button" data-chain="robinhood" aria-pressed="true">Robinhood Chain</button>
+              <button class="cp" type="button" data-chain="elysium" aria-pressed="false">Elysium <em>New</em></button>
+            </div>
+            <div class="cp-pads" id="cpPads" role="group" aria-label="Launchpad on Elysium" hidden>
+              <button class="cpp" type="button" data-pad="ascend" aria-pressed="true">Ascend</button>
+              <button class="cpp" type="button" data-pad="montra" aria-pressed="false">Montra</button>
+            </div>
+          </div>
           <form id="form" autocomplete="off">
             <label for="ide" id="ideLabel">What does your AI project do?</label>
             <div class="field">
@@ -138,7 +149,7 @@
     <div class="shell">
       <div class="result-head">
         <div class="avatar"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-width="54"/><circle cx="362.1" cy="149.9" r="62" style="fill:var(--cut)"/><circle cx="362.1" cy="149.9" r="34" fill="#fff"/></svg></div>
-        <div><small>{{NAME_BOT}} says</small><p id="roast"></p></div>
+        <div><small>{{NAME_BOT}} says<span class="kit-chain" id="kitChain" hidden></span></small><p id="roast"></p></div>
       </div>
       <div class="kit-actions">
         <button class="pill solid" id="dlAll" type="button">Download all (.zip)</button>
@@ -743,7 +754,7 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=52"></script>
+<script src="/app.js?v=53"></script>
 <script src="/features.js?v=10" defer></script>
 <script src="/watch.js?v=5" defer></script>
 <script src="/menu.js?v=5" defer></script>
