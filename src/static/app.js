@@ -322,6 +322,7 @@ $("form").addEventListener("submit", async (ev) => {
     clearInterval(play); hideStatus();
     $("result").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "start" });
     await makeLogo("classic");
+    rewardsKitDone();
   } catch (err) {
     showError(err.message);
   } finally {
@@ -863,11 +864,25 @@ function markOptions() {
   card.forEach((k, j) => k.classList.toggle("pick", j === i && card.length > 1));
   $("pickHint").hidden = card.length < 2;
 }
+
+/* ---------- Rewards: tell the server a kit is finished (name + logo), once per kit ---------- */
+async function rewardsKitDone() {
+  try {
+    if (!kitActive || !kitActive.sig || kitActive.rwDone) return;
+    const logo = logoOptions(); if (!logo || !logo.sig || !/^data:image\/png;base64,/.test(logo.src)) return;
+    const main = kitActive.kit.options[0] || {}; if (!main.name) return;
+    const bin = Uint8Array.from(atob(logo.src.split(",")[1]), (c) => c.charCodeAt(0));
+    const hash = Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256", bin)), (b) => b.toString(16).padStart(2, "0")).join("");
+    kitActive.rwDone = true;
+    await api("/api/rewards/kit-done", { name: main.name || "", ticker: main.ticker || "", tagline: kitActive.kit.tagline || "", roast: kitActive.kit.roast || "",
+      mode: kitActive.mode, sig: kitActive.sig, logo_hash: hash, logo_sig: logo.sig });
+  } catch (_) {}
+}
 function pickLogo(k) {
   if (!kitActive) return;
   const card = Array.from(document.querySelectorAll("#logos .logo")); const i = card.indexOf(k);
   if (i < 0 || !k.querySelector("a") || i === kitActive.pick) return;
-  kitActive.pick = i; markOptions(); resetVideo(); makeBanner(); saveKit();
+  kitActive.pick = i; markOptions(); resetVideo(); makeBanner(); saveKit(); rewardsKitDone();
 }
 function showLinkKit() {
   const present = !!(kitActive && kitActive.link); $("shareRow").hidden = !present; if (!present) return;
@@ -1270,7 +1285,9 @@ async function loadBonding() {
 }
 function readParam() {
   const q = new URLSearchParams(location.search);
-  const r = tidyRef(q.get("ref"));
+  const raw = String(q.get("ref") || "").toLowerCase();
+  if (/^rw_[a-z0-9]{6}$/.test(raw)) api("/api/rewards/ref", { code: raw }).catch(() => {});
+  const r = /^rw_/.test(raw) ? "" : tidyRef(q.get("ref"));
   if (r.length >= 3) { try { const old = JSON.parse(localStorage.getItem(KEY_REF) || "null"); if (!old || old.use || Date.now() - old.t > 30 * 864e5) localStorage.setItem(KEY_REF, JSON.stringify({ ref: r, t: Date.now() })); } catch (_) {} }
   const remix = q.get("remix");
   if (remix && /^[0-9a-f]{12}$/.test(remix)) api("/api/item/" + remix).then(remixKit).catch(() => {});

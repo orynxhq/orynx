@@ -158,6 +158,8 @@ def install(app, g):
     project_tools.install(app, g)
     import project_live
     project_live.install(app, g)
+    import rewards
+    rewards.install(app, g)
     try:
         _install_hey(app)
         _install_cdn(app)

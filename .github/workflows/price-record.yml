@@ -21,3 +21,5 @@ jobs:
         run: curl -fsS --max-time 60 https://orynxai.xyz/api/market/record-all > /dev/null || true
       - name: Run project bot alerts
         run: curl -fsS --max-time 60 https://orynxai.xyz/api/tools/tick > /dev/null || true
+      - name: Re-check reward hold claims
+        run: curl -fsS --max-time 60 https://orynxai.xyz/api/rewards/sweep > /dev/null || true

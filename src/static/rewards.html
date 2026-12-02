@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rewards · Orynx</title>
+<meta name="description" content="Build kits, invite friends and hold $ORYNX on Robinhood Chain. 50 reward slots of $2 in $ORYNX.">
+<meta property="og:title" content="Orynx Rewards">
+<meta property="og:description" content="50 reward slots of $2 in $ORYNX. Build a kit, invite a friend or hold $3 for 7 days.">
+<meta property="og:image" content="https://orynxai.xyz/og.png">
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22110%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22150%22 fill=%22none%22 stroke=%22white%22 stroke-width=%2254%22/%3E%3Ccircle cx=%22362%22 cy=%22150%22 r=%2234%22 fill=%22white%22/%3E%3C/svg%3E">
+<script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0c0c0e;--card2:#111114;--line:#232327;--ink:#fff;--muted:#9a9a9a;--dim:#6f6f6f;--acc:#f5c542;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--r:22px}
+html[data-mode="light"]{--bg:#f5f5f2;--card:#fff;--card2:#fafaf8;--line:#e2e2de;--ink:#0b0b0b;--muted:#5c5c58;--dim:#8a8a86;--acc:#b7891a;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;color-scheme:light}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{width:min(760px,100% - 32px);margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{height:62px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 15px Michroma,sans-serif;letter-spacing:.32em}
+.brand svg{width:26px;height:26px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 14px 'Instrument Sans',sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:none;color:var(--ink);white-space:nowrap}
+.pill.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.pill:disabled{opacity:.4;cursor:not-allowed}
+.pill.gold{background:var(--acc);border-color:var(--acc);color:#1a1300}
+h1{font:400 clamp(30px,6vw,44px)/1.1 Michroma,sans-serif;margin:34px 0 10px;letter-spacing:-.01em}
+.lead{color:var(--muted);margin:0 0 22px;max-width:56ch}
+h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px;margin:0 0 14px}
+.slots{background:radial-gradient(80% 140% at 0% 0%,color-mix(in srgb,var(--acc) 16%,transparent),transparent 60%),var(--card)}
+.slots .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.slots b{font:400 clamp(26px,5vw,34px) Michroma,sans-serif;font-variant-numeric:tabular-nums}
+.slots span{color:var(--muted);font-size:14px}
+.bar{height:12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:14px}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#d97706,var(--acc));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.muted{color:var(--muted)}.small{font-size:13px}
+.field{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.field input{flex:1;min-width:0;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 15px 'Instrument Sans',sans-serif;padding:0 14px}
+.field input:focus{outline:2px solid var(--ink);outline-offset:1px}
+.msg{margin:10px 0 0;font-size:14px;color:var(--bad)}.msg.ok{color:var(--ok)}
+.msg[hidden],[hidden]{display:none!important}
+.ref code{display:block;font:600 14px ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;padding:12px 14px;border-radius:12px;background:var(--card2);border:1px solid var(--line);margin:4px 0 12px}
+.nums{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.nums div{padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line)}
+.nums b{display:block;font:400 22px Michroma,sans-serif}.nums span{font-size:13px;color:var(--muted)}
+.tasks{list-style:none;margin:0;padding:0}
+.task{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:16px 0;border-top:1px solid var(--line)}
+.task:first-child{border-top:0;padding-top:4px}
+.task b{font-weight:600}
+.task p{grid-column:1/-1;margin:0;color:var(--muted);font-size:14px}
+.task .acts{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.st{align-self:start;font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.st.review{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.st.done{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.tag{font-size:11px;font-weight:700;color:var(--acc);margin-left:6px}
+.claimbox{border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.claim-state{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-top:8px}
+.lb{list-style:none;margin:0;padding:0;counter-reset:lb}
+.lb li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line);counter-increment:lb}
+.lb li:first-child{border-top:0}
+.lb li span::before{content:counter(lb) ". ";color:var(--dim)}
+.lb li b{font-variant-numeric:tabular-nums}
+.fine{color:var(--dim);font-size:13px;margin:22px 0 60px;line-height:1.6}
+.pill:focus-visible,.field input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+@media (min-width:700px){.card{padding:26px 28px}.nums{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="currentColor" stroke-width="54"/><circle cx="362.1" cy="149.9" r="34" fill="currentColor"/></svg>ORYNX</a>
+  <a class="pill" href="/#build">Build a kit</a>
+</div></header>
+
+<main class="wrap">
+  <h1>Rewards</h1>
+  <p class="lead">Build kits, invite friends and hold $ORYNX on Robinhood Chain. The first 50 people to finish a qualifying task get $2 in $ORYNX.</p>
+
+  <section class="card slots" aria-labelledby="slots-h">
+    <div class="row"><b id="slotsLabel">Slots left –/50</b><span id="slotsSub">Loading…</span></div>
+    <div class="bar" role="progressbar" aria-label="Slots taken" aria-valuemin="0" aria-valuemax="50" id="slotsBar"><i id="slotsFill"></i></div>
+    <h2 id="slots-h" hidden>Reward slots</h2>
+  </section>
+
+  <section class="card" id="connectCard" hidden aria-labelledby="c-h">
+    <h2 id="c-h">Connect your wallet</h2>
+    <p class="muted">Sign in with the wallet that will receive your reward. Signing is free and never moves funds.</p>
+    <div class="field"><button class="pill solid" id="walletBtn" type="button">Connect wallet</button></div>
+    <p class="muted small" id="walletHint" hidden>No wallet found in this browser. Open orynxai.xyz/rewards in your wallet app's browser (MetaMask, Rabby or Coinbase Wallet), or connect on the <a href="/#build">builder</a> first.</p>
+    <p class="msg" id="walletMsg" hidden></p>
+  </section>
+
+  <section class="card" id="xCard" hidden aria-labelledby="x-h">
+    <h2 id="x-h">Link your X account</h2>
+    <p class="muted">One reward per wallet and per X account. Your handle shows on the leaderboard.</p>
+    <form class="field" id="xForm"><input id="xIn" maxlength="16" placeholder="@yourhandle" aria-label="X handle" autocomplete="off"><button class="pill solid" type="submit">Save</button></form>
+    <p class="msg" id="xMsg" hidden></p>
+  </section>
+
+  <div id="dash" hidden>
+    <section class="card ref" aria-labelledby="r-h">
+      <h2 id="r-h">Your referral link</h2>
+      <code id="refLink">–</code>
+      <div class="field" style="margin-top:0"><button class="pill solid" id="refCopy" type="button">Copy link</button><a class="pill" id="refShare" target="_blank" rel="noopener">Post on X</a></div>
+      <div class="nums"><div><b id="nRefs">0</b><span>Friends who finished a kit</span></div><div><b id="nPts">0</b><span>Your points</span></div><div><b id="nHandle">–</b><span>Linked X account</span></div></div>
+    </section>
+
+    <section class="card" aria-labelledby="t-h">
+      <h2 id="t-h">Tasks</h2>
+      <ul class="tasks">
+        <li class="task"><b>Create a kit <span class="tag">+10 pts</span></b><span class="st" id="stKit">To do</span>
+          <p>Build a kit and pick a name and logo while signed in with this wallet.</p>
+          <div class="acts"><a class="pill" href="/#build">Build a kit</a></div></li>
+        <li class="task"><b>Share on X <span class="tag">+5 pts</span></b><span class="st" id="stShare">To do</span>
+          <p>Post your referral link on X, then paste the post link here. The team checks it by hand.</p>
+          <form class="field acts" id="postForm"><input id="postIn" maxlength="300" placeholder="https://x.com/you/status/…" aria-label="Link to your X post" autocomplete="off"><button class="pill" type="submit">Submit post</button></form>
+          <p class="msg" id="postMsg" hidden></p></li>
+        <li class="task"><b>Invite 1 friend <span class="tag">+20 pts each</span></b><span class="st" id="stInvite">To do</span>
+          <p>A friend counts when they open your link and finish a kit (name and logo). Clicks alone don't count.</p></li>
+        <li class="task"><b>Buy &amp; hold $3 for 7 days</b><span class="st" id="stHold">To do</span>
+          <p>Hold at least $3 of $ORYNX in this wallet. Claim when you're ready; we check again for 7 days. If the balance drops under the amount at claim time, the claim is void.</p>
+          <div class="acts"><a class="pill" id="buyLink" href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener">Buy $ORYNX on pons</a></div></li>
+      </ul>
+    </section>
+
+    <section class="card claimbox" aria-labelledby="cl-h">
+      <h2 id="cl-h">Claim your reward</h2>
+      <p class="muted">Pick one way to qualify. A slot is yours the moment your claim starts, first come, first served.</p>
+      <div class="field"><button class="pill gold" id="claimHold" type="button" disabled>Claim with Buy &amp; Hold</button><button class="pill gold" id="claimRefer" type="button" disabled>Claim with Share &amp; Refer</button></div>
+      <p class="muted small" id="claimNeed"></p>
+      <div class="claim-state" id="claimState" hidden><span id="claimText"></span><b id="claimSlot"></b></div>
+      <p class="msg" id="claimMsg" hidden></p>
+    </section>
+  </div>
+
+  <section class="card" id="waitCard" hidden aria-labelledby="w-h">
+    <h2 id="w-h">Slots full, join the waitlist</h2>
+    <p class="muted">All 50 reward slots are taken. Leave your wallet and we'll reach out if a slot opens or a new round starts.</p>
+    <form class="field" id="waitForm"><input id="waitIn" maxlength="42" placeholder="0x… your wallet address" aria-label="Wallet address" autocomplete="off"><button class="pill solid" type="submit">Join waitlist</button></form>
+    <p class="msg" id="waitMsg" hidden></p>
+  </section>
+
+  <section class="card" aria-labelledby="lb-h">
+    <h2 id="lb-h">Leaderboard</h2>
+    <ol class="lb" id="lb"><li class="muted">No points yet. Be the first.</li></ol>
+  </section>
+
+  <p class="fine">Reward is $2 in $ORYNX, paid manually after verification. One reward per wallet and X account. Total pool is limited to $100. Points are for the leaderboard only and have no cash value. Orynx never asks for your seed phrase or private key.</p>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const ST = { todo: ["To do", ""], review: ["In review", "review"], done: ["Done", "done"] };
+  const CLAIM = { verifying: "Holding check running. We re-check your balance for 7 days.", pending: "In review. The team will verify and approve it.",
+    approved: "Approved. Payout is on its way.", paid: "Paid. Thanks for building with Orynx.", void: "Void. This claim didn't qualify." };
+  let me = null, stats = null;
+  async function api(url, data) {
+    const r = await fetch(url, { method: data ? "POST" : "GET", headers: { "Content-Type": "application/json" }, credentials: "same-origin", body: data ? JSON.stringify(data) : undefined });
+    let body = {}; try { body = await r.json(); } catch (_) {}
+    if (!r.ok) { const e = new Error(typeof body.detail === "string" ? body.detail : "Something went wrong. Try again."); e.status = r.status; throw e; }
+    return body;
+  }
+  const show = (el, text, ok) => { el.textContent = text; el.classList.toggle("ok", !!ok); el.hidden = !text; };
+  function setState(id, s) { const [t, c] = ST[s] || ST.todo; const el = $(id); el.textContent = t; el.className = "st " + c; }
+
+  async function loadStats() {
+    try { stats = await api("/api/rewards/stats"); } catch (_) { $("slotsSub").textContent = "Rewards are warming up."; return; }
+    $("slotsLabel").textContent = `Slots left ${stats.slots_left}/${stats.slots_total}`;
+    $("slotsSub").textContent = `${stats.slots_taken} taken · $${stats.reward_usd} each`;
+    $("slotsFill").style.width = (stats.slots_taken / stats.slots_total * 100) + "%";
+    $("slotsBar").setAttribute("aria-valuenow", stats.slots_taken);
+    const lb = $("lb");
+    if (stats.top.length) lb.replaceChildren(...stats.top.map((x) => { const li = document.createElement("li"); const s = document.createElement("span"); s.textContent = "@" + x.handle; const b = document.createElement("b"); b.textContent = x.points + " pts"; li.append(s, b); return li; }));
+    $("waitCard").hidden = stats.slots_left > 0 || !!(me && me.claim && me.claim.status !== "void");
+  }
+
+  async function loadMe() {
+    try { me = await api("/api/rewards/me"); }
+    catch (err) { me = null; $("connectCard").hidden = err.status !== 401; $("xCard").hidden = true; $("dash").hidden = true; return; }
+    $("connectCard").hidden = true;
+    if (!me.connected) { $("xCard").hidden = false; $("dash").hidden = true; return; }
+    $("xCard").hidden = true; $("dash").hidden = false;
+    $("refLink").textContent = me.ref_link.replace(/^https?:\/\//, "");
+    $("refCopy").onclick = () => navigator.clipboard.writeText(me.ref_link).then(() => { $("refCopy").textContent = "Copied"; setTimeout(() => $("refCopy").textContent = "Copy link", 1400); }).catch(() => {});
+    $("refShare").href = "https://x.com/intent/post?text=" + encodeURIComponent(`Turning one sentence into a full token launch kit on Robinhood Chain with Orynx. Name, logo, posts and a free website.\n\nTry it: ${me.ref_link}`);
+    $("nRefs").textContent = me.referrals; $("nPts").textContent = me.points; $("nHandle").textContent = "@" + me.x_handle;
+    setState("stKit", me.tasks.kit); setState("stShare", me.tasks.share); setState("stInvite", me.tasks.invite); setState("stHold", me.tasks.hold);
+    if (me.post) $("postIn").value = me.post.url;
+    const c = me.claim, live = c && c.status !== "void";
+    $("claimState").hidden = !c;
+    if (c) { $("claimText").textContent = CLAIM[c.status] || c.status; $("claimSlot").textContent = c.status === "void" ? "" : `Slot ${c.slot_number} of 50`; }
+    const full = me.full && !live;
+    $("claimHold").disabled = !!c || me.full; $("claimRefer").disabled = !!c || me.full || !me.can_claim.refer;
+    $("claimNeed").textContent = c ? "One reward per wallet and X account." : me.full ? "Slots full, join the waitlist." :
+      (!me.can_claim.refer ? "Share & Refer unlocks after you submit your X post and 1 friend finishes a kit." : "");
+    $("waitCard").hidden = !full;
+  }
+
+  async function signIn() {
+    const btn = $("walletBtn"), msg = $("walletMsg"); show(msg, "");
+    if (!window.ethereum) { $("walletHint").hidden = false; return; }
+    btn.disabled = true; btn.textContent = "Check your wallet…";
+    try {
+      const acc = await window.ethereum.request({ method: "eth_requestAccounts" });
+      const address = acc && acc[0]; if (!address) throw new Error("No account found in your wallet.");
+      const message = `Sign in to Orynx\nAddress: ${address.toLowerCase()}\nNetwork: Robinhood Chain\nTime: ${Math.floor(Date.now() / 1000)}\n\nThis only proves you own this wallet. It is free and never moves your funds.`;
+      const hex = "0x" + Array.from(new TextEncoder().encode(message), (b) => b.toString(16).padStart(2, "0")).join("");
+      const signature = await window.ethereum.request({ method: "personal_sign", params: [hex, address] });
+      await api("/api/wallet", { address, message, signature });
+      await loadMe(); await loadStats();
+    } catch (err) { show(msg, /reject|denied|cancel/i.test(err.message || "") ? "Sign-in cancelled." : err.message); }
+    finally { btn.disabled = false; btn.textContent = "Connect wallet"; }
+  }
+  $("walletBtn").onclick = signIn;
+
+  $("xForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const msg = $("xMsg"); show(msg, "");
+    try { await api("/api/rewards/connect", { wallet: me.wallet, x_handle: $("xIn").value.trim() }); await loadMe(); await loadStats(); }
+    catch (err) { show(msg, err.message); }
+  });
+  $("postForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const msg = $("postMsg"); show(msg, "");
+    try { await api("/api/rewards/submit-post", { url: $("postIn").value.trim() }); show(msg, "Submitted. The team will check it.", true); await loadMe(); await loadStats(); }
+    catch (err) { show(msg, err.message); }
+  });
+  async function claim(type, btn) {
+    const msg = $("claimMsg"); show(msg, ""); btn.disabled = true;
+    try {
+      const r = await api("/api/rewards/claim", { type });
+      if (r.waitlist) show(msg, "Slots full, join the waitlist."); else show(msg, `Slot ${r.slot} is yours. We'll verify it next.`, true);
+    } catch (err) { show(msg, err.message); }
+    await loadMe(); await loadStats();
+  }
+  $("claimHold").onclick = () => claim("hold", $("claimHold"));
+  $("claimRefer").onclick = () => claim("refer", $("claimRefer"));
+  $("waitForm").addEventListener("submit", async (e) => {
+    e.preventDefault(); const msg = $("waitMsg"); show(msg, "");
+    try { await api("/api/rewards/waitlist", { wallet: $("waitIn").value.trim() }); show(msg, "You're on the waitlist.", true); }
+    catch (err) { show(msg, err.message); }
+  });
+
+  (async () => {
+    try { const q = await api("/api/quota"); if (q.token) $("buyLink").href = "https://ponsfamily.com/launchpad/" + q.token; } catch (_) {}
+    await loadMe(); await loadStats();
+  })();
+})();
+</script>
+</body>
+</html>

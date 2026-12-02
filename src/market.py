@@ -195,6 +195,8 @@ def install(app, g):
         memo["tm:" + ca] = (out, time.time())
         return out
 
+    g["token_market"] = token_market
+
     async def token_candles(ca: str, rng: str, m: dict) -> dict:
         span, size = {"24h": (86400, 1800), "7d": (7 * 86400, 14400)}.get(rng, (86400, 1800))
         now = int(time.time())
