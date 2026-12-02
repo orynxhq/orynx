@@ -1418,7 +1418,7 @@ async def make_logo(data: LogoRequest, request: Request):
             except Exception as err:
                 log.warning("Pixel logo failed: %s", err)
     for _ in range(0 if (mode == "meme" and style == "pixel") else 2):
-        if time.time() - t_start > (55 if smart else 30):
+        if time.time() - t_start > (40 if smart else 30):
             break
         try:
             if smart:
@@ -1428,7 +1428,8 @@ async def make_logo(data: LogoRequest, request: Request):
                                                       message + f"\n\nThis is draft {k + 1} of 2 for this option: "
                                                       + ("the most direct, iconic take on the core idea." if k == 0 else
                                                          "a bolder, more unexpected take on the same core idea."),
-                                                      12000, timeout=60 if slow else 45) for k in range(2)),
+                                                      12000, timeout=max(20, min(60 if slow else 45, 95 - (time.time() - t_start))))
+                                               for k in range(2)),
                                              return_exceptions=True)
                 drafts = []
                 for a in takes:
@@ -1442,7 +1443,7 @@ async def make_logo(data: LogoRequest, request: Request):
                 if not drafts:
                     raise ValueError("no usable draft")
                 svg = drafts[0]
-                left = 108 - (time.time() - t_start)
+                left = 100 - (time.time() - t_start)
                 if left > 20:
                     try:
                         svg = await asyncio.wait_for(judge_logo(drafts, mode, style, data.brief, idea), left)
