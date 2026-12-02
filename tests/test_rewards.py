@@ -215,13 +215,13 @@ def test_balance_under_3_dollars_voids_hold_and_frees_slot():
     assert run(rewards.slots_taken(r)) == 0
 
 
-def test_hold_kept_for_7_days_moves_to_review():
+def test_hold_kept_for_24_hours_moves_to_review():
     r = FakeRedis()
     now = time.time()
-    c = _hold(r, wallet(1), tokens=1000.0, created=int(now - 3 * 86400))
+    c = _hold(r, wallet(1), tokens=1000.0, created=int(now - 6 * 3600))
     assert run(rewards.check_hold(r, c, balance=1500.0, now=now))["status"] == "verifying"
     c = run(rewards.jget(r, rewards.k_claim(wallet(1))))
-    c["created_at"] = int(now - 7 * 86400 - 10)
+    c["created_at"] = int(now - rewards.HOLD_HOURS * 3600 - 10)
     assert run(rewards.check_hold(r, c, balance=1000.0, now=now))["status"] == "pending"
 
 

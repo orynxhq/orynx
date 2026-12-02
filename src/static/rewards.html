@@ -6,7 +6,7 @@
 <title>Rewards · Orynx</title>
 <meta name="description" content="Build kits, invite friends and hold $ORYNX on Robinhood Chain. 50 reward slots of $2 in $ORYNX.">
 <meta property="og:title" content="Orynx Rewards">
-<meta property="og:description" content="50 reward slots of $2 in $ORYNX. Build a kit, invite a friend or hold $3 for 7 days.">
+<meta property="og:description" content="50 reward slots of $2 in $ORYNX. Build a kit, invite a friend or hold $3 for 24 hours.">
 <meta property="og:image" content="https://orynxai.xyz/og.png">
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E%3Crect width=%22512%22 height=%22512%22 rx=%22110%22/%3E%3Ccircle cx=%22256%22 cy=%22256%22 r=%22150%22 fill=%22none%22 stroke=%22white%22 stroke-width=%2254%22/%3E%3Ccircle cx=%22362%22 cy=%22150%22 r=%2234%22 fill=%22white%22/%3E%3C/svg%3E">
@@ -122,8 +122,8 @@ h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
           <p class="msg" id="postMsg" hidden></p></li>
         <li class="task"><b>Invite 1 friend <span class="tag">+20 pts each</span></b><span class="st" id="stInvite">To do</span>
           <p>A friend counts when they open your link and finish a kit (name and logo). Clicks alone don't count.</p></li>
-        <li class="task"><b>Buy &amp; hold $3 for 7 days</b><span class="st" id="stHold">To do</span>
-          <p>Hold at least $3 of $ORYNX in this wallet. Claim when you're ready; we check again for 7 days. If the balance drops under the amount at claim time, the claim is void.</p>
+        <li class="task"><b>Buy &amp; hold $3 for 24 hours</b><span class="st" id="stHold">To do</span>
+          <p>Hold at least $3 of $ORYNX in this wallet. Claim when you're ready; we keep checking for 24 hours. If the balance drops under the amount at claim time, the claim is void.</p>
           <div class="acts"><a class="pill" id="buyLink" href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener">Buy $ORYNX on pons</a></div></li>
       </ul>
     </section>
@@ -157,7 +157,7 @@ h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
 (() => {
   const $ = (id) => document.getElementById(id);
   const ST = { todo: ["To do", ""], review: ["In review", "review"], done: ["Done", "done"] };
-  const CLAIM = { verifying: "Holding check running. We re-check your balance for 7 days.", pending: "In review. The team will verify and approve it.",
+  const CLAIM = { verifying: "Holding check running. We re-check your balance for 24 hours.", pending: "In review. The team will verify and approve it.",
     approved: "Approved. Payout is on its way.", paid: "Paid. Thanks for building with Orynx.", void: "Void. This claim didn't qualify." };
   let me = null, stats = null;
   async function api(url, data) {

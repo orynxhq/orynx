@@ -24,7 +24,7 @@ from pydantic import BaseModel, Field
 SLOTS = 50
 REWARD_USD = 2
 HOLD_USD = 3.0
-HOLD_DAYS = 7
+HOLD_HOURS = 24
 CHECK_EVERY = 3000          # seconds between balance checks of one hold claim
 CLAIM_PER_IP_HOUR = 5
 POINTS = {"kit": 10, "share": 5, "referral": 20}
@@ -185,7 +185,7 @@ async def add_points(redis, wallet: str, task: str) -> None:
 
 
 async def check_hold(redis, claim: dict, balance: float, now: float | None = None) -> dict:
-    """Apply one balance reading to a hold claim: void it, keep it, or move it to review after 7 days."""
+    """Apply one balance reading to a hold claim: void it, keep it, or move it to review after 24 hours."""
     now = now or time.time()
     if claim.get("type") != "hold" or claim.get("status") != "verifying":
         return claim
@@ -193,7 +193,7 @@ async def check_hold(redis, claim: dict, balance: float, now: float | None = Non
         return await void_claim(redis, claim["wallet"], "Balance dropped under the $3 hold amount.")
     claim["last_check"] = int(now)
     claim["last_balance"] = balance
-    if now - claim["created_at"] >= HOLD_DAYS * 86400:
+    if now - claim["created_at"] >= HOLD_HOURS * 3600:
         claim["status"] = "pending"
         claim["held_until"] = int(now)
     await jset(redis, k_claim(claim["wallet"]), claim)
@@ -435,7 +435,7 @@ def install(app, g):
             if balance < need:
                 raise HTTPException(400, f"Hold at least ${HOLD_USD:.0f} of $ORYNX (about {need:,.0f} tokens). You have {balance:,.0f}.")
             extra = {"hold_tokens": need, "price_at_claim": price, "balance_start": balance, "last_check": int(time.time()),
-                     "last_balance": balance, "hold_until": int(time.time()) + HOLD_DAYS * 86400}
+                     "last_balance": balance, "hold_until": int(time.time()) + HOLD_HOURS * 3600}
         try:
             out = await start_claim(redis, me, user["x_handle"], data.type, extra)
         except ValueError as err:
@@ -470,7 +470,7 @@ def install(app, g):
             claim = await jget(redis, k_claim(w))
             if not claim or claim["type"] != "hold" or claim["status"] != "verifying":
                 continue
-            due = now - claim.get("created_at", now) >= HOLD_DAYS * 86400
+            due = now - claim.get("created_at", now) >= HOLD_HOURS * 3600
             if not due and now - claim.get("last_check", 0) < CHECK_EVERY:
                 continue
             try:
