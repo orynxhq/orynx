@@ -56,7 +56,7 @@
   .mn{position:fixed;inset:0;z-index:60;display:none}
   .mn.open{display:block}
   .mn-bg{position:absolute;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:mnFade .25s ease both}
-  .mn-sheet{position:absolute;left:50%;top:76px;width:min(1040px,calc(100% - 40px));transform:translateX(-50%);max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain;
+  .mn-sheet{position:absolute;left:50%;top:76px;width:min(1180px,calc(100% - 40px));transform:translateX(-50%);max-height:calc(100dvh - 96px);overflow:auto;overscroll-behavior:contain;
     background:radial-gradient(120% 80% at 100% 0%,rgba(255,255,255,.07),rgba(255,255,255,0) 55%),#070707;border:1px solid #232323;border-radius:28px;
     box-shadow:0 40px 120px -20px rgba(0,0,0,.9),0 0 0 1px rgba(255,255,255,.03) inset;padding:26px;animation:mnIn .32s cubic-bezier(.2,.8,.2,1) both}
   .mn-top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
@@ -113,6 +113,33 @@
   html[data-mode="light"] .mn-foot{border-color:#ececea}html[data-mode="light"] .mn-ca{border-color:#e4e4e0;color:#0b0b0b}
   html[data-mode="light"] .mn-ca button{background:#0b0b0b;color:#fff}html[data-mode="light"] .mn-foot a{color:#0b0b0b}
   @media (max-width:900px){html[data-mode="light"] .mn-it{border-color:#ececea;background:#fafaf8}}
+  /* header: one tidy capsule for theme + menu */
+  .hd-acts{flex:none;display:inline-flex;align-items:center;height:42px;padding:3px;border:1px solid var(--rule-d);border-radius:999px;background:rgba(255,255,255,.03)}
+  .hd-acts .mode-btn,.hd-acts .mn-btn{height:34px;border:0;border-radius:999px;margin:0!important;background:none}
+  .hd-acts .mode-btn{width:34px}
+  .hd-acts .mode-btn:hover,.hd-acts .mn-btn:hover,.hd-acts .mn-btn[aria-expanded="true"]{background:rgba(255,255,255,.08)}
+  .hd-acts .mn-btn{padding:0 12px 0 10px}
+  .hd-acts i{width:1px;height:18px;background:var(--rule-d);margin:0 2px}
+  .nav .hd-acts + .pill{margin-left:10px}
+  @media (max-width:900px){.nav .hd-acts{margin-left:auto}.hd-acts .mn-btn{width:auto;padding:0 12px 0 9px}.hd-acts .mn-btn span{position:static;width:auto;height:auto;overflow:visible;clip:auto;font-size:13px}}
+  html[data-mode="light"] .hd-acts{background:rgba(0,0,0,.02);border-color:#dcdcd8}
+  html[data-mode="light"] .hd-acts .mode-btn:hover,html[data-mode="light"] .hd-acts .mn-btn:hover,html[data-mode="light"] .hd-acts .mn-btn[aria-expanded="true"]{background:rgba(0,0,0,.06)}
+  /* tags sit on the right of a row, titles never wrap under them */
+  .mn-new{font-size:9.5px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  @media (max-width:900px){
+    .mn-cols{grid-template-columns:1fr;gap:16px}
+    .mn-grp ul{gap:0;border:1px solid #1c1c1c;border-radius:18px;background:#0b0b0b;overflow:hidden}
+    .mn-it{grid-template-columns:38px 1fr;gap:12px;padding:12px 14px;border:0;border-radius:0;background:none}
+    .mn-grp li + li .mn-it{border-top:1px solid #1a1a1a}
+    .mn-ic{width:38px;height:38px;border-radius:12px}
+    .mn-it b{font-size:15px}.mn-it small{font-size:12.5px}
+    .mn-top{margin-bottom:14px}.mn-lead{margin-bottom:16px}
+  }
+  @media (max-width:900px){
+    html[data-mode="light"] .mn-grp ul{border-color:#ececea;background:#fafaf8}
+    html[data-mode="light"] .mn-it{background:none}
+    html[data-mode="light"] .mn-grp li + li .mn-it{border-top-color:#ececea}
+  }
   `;
   document.head.appendChild(css);
 
@@ -137,7 +164,8 @@
   btn.type = "button"; btn.className = "mn-btn"; btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "toolsMenu");
   btn.innerHTML = '<svg class="mn-bars" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h10"/></svg><svg class="mn-x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg><span>Tools</span>';
   const mode = document.getElementById("modeBtn");
-  if (mode) mode.insertAdjacentElement("afterend", btn); else document.querySelector(".nav .shell")?.append(btn);
+  const acts = document.createElement("div"); acts.className = "hd-acts";
+  if (mode) { mode.insertAdjacentElement("beforebegin", acts); acts.append(mode, document.createElement("i"), btn); } else document.querySelector(".nav .shell")?.append(btn);
   // keep the desktop header short: the menu carries the rest
   document.querySelectorAll('.nav nav a[href="#how"], .nav nav a[href="#kit"], .nav nav a[href="#faq"]').forEach((a) => a.classList.add("mn-hide"));
 
