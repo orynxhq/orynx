@@ -312,6 +312,7 @@ Check it against this checklist, then output an improved final version:
   shapes for mascots, one grey depth plane for marks).
 - For meme mascots: it must read as a crypto meme coin mascot with attitude, not a children's cartoon.
   Remove baby features (huge round eyes, blush, tears, sparkles, confetti) and toughen the expression if needed.
+- It must clearly express the core idea it was drawn from; if that meaning got lost, make it read.
 {RULES_COLOR}
 Keep the same core idea unless it is unreadable. Same format rules: viewBox="0 0 512 512",
 xmlns="http://www.w3.org/2000/svg", background <rect> first, no text, gradients, filters, masks, images or scripts.
@@ -1295,6 +1296,15 @@ async def make_logo(data: LogoRequest, request: Request):
         use_accent = secrets.randbelow(2) == 0
         direction += (f" Accent colour: {accent}. Add ONE small accent shape in it." if use_accent else
                       " No accent shape and no other colour: the mark is only off-white #f3efe6.")
+    smart = not (style == "pixel" or (mode == "ai" and style == "studio"))
+    if smart:
+        if "logo_idea" not in globals():
+            import logo_smart
+            logo_smart.install(globals())
+        idea = await logo_idea(data.brief, mode, data.variant)
+        if idea:
+            direction = (f"Core idea for this option, draw this: {idea} "
+                         f"(Composition hint, only if it fits the idea: {direction})")
     message = (
         f"Logo concept: {data.brief}\n"
         f"Style: {list_style[style]}\n"
@@ -1335,6 +1345,8 @@ async def make_logo(data: LogoRequest, request: Request):
                     svg = await fix_logo(svg, mode)
                 except Exception as err:
                     log.warning("Logo review skipped: %s", err)
+            if smart:
+                svg = await asyncio.to_thread(logo_frame, svg, mode, svg_to_png)
             if mode == "ai" and style == "studio":
                 base = studio_finish(svg, accent, data.circle, background,
                                      tint=bool(background) or secrets.randbelow(2) == 0)
