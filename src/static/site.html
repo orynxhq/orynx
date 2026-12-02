@@ -886,7 +886,7 @@ footer.ft{display:block;padding:56px 0 40px;border-top:var(--bw) solid var(--lin
       d.burns.forEach(function(x){var li=E('li');li.append(E('span','hl-k burn','Burn'));var m=E('div');m.append(E('b','',num(x.n)),document.createTextNode(' '),wa(x.w));li.append(m);
         var r=E('a','',day(x.t));r.href=EX+'tx/'+x.tx;r.target='_blank';r.rel='noopener';var sm=E('small');sm.append(r);li.append(sm);bu.append(li)});
       if(!d.burns.length)bu.append(E('li','hl-empty','No burns yet.'));
-      document.getElementById('hlNote').textContent='Updated '+ago(d.updated)+'. Wallets that are contracts (routers, pools) are left out.';
+      document.getElementById('hlNote').textContent='Updated '+ago(d.updated)+'. Liquidity pools and burned tokens are left out.';
     }
     function load(){fetch(P+'/holders').then(function(r){return r.json()}).then(function(d){last=Date.now();if(d.present)draw(d);else{document.getElementById('hlFeed').innerHTML='';document.getElementById('hlFeed').append(E('li','hl-empty',d.note||'No holder data yet.'))}}).catch(function(){})}
     window.hlLoad=function(open){on=open;clearInterval(tmr);if(!open)return;if(Date.now()-last>30000)load();tmr=setInterval(function(){if(on&&!document.hidden)load()},60000)};

@@ -135,16 +135,24 @@ def install(app, g):
             except Exception:
                 pass
 
-    async def is_contract(a: str) -> bool:
-        k = "code:" + a
+    async def is_pool(a: str, token: str) -> bool:
+        """Only pools are left out: a contract that answers token0()/token1() with this token.
+        Smart-account wallets are contracts too, and they are real holders."""
+        k = f"pool:{token}:{a}"
         if k in memo:
             return memo[k]
+        v = None
         try:
-            v = await redis("GET", "orynx:code:" + a)
+            v = await redis("GET", f"orynx:ispool:{token}:{a}")
             if v is None:
-                code = await rpc("eth_getCode", [a, "latest"])
-                v = "1" if code and code not in ("0x", "0x0") else "0"
-                await redis("SET", "orynx:code:" + a, v, "EX", "2592000")
+                code = (await rpc("eth_getCode", [a, "latest"]) or "0x").lower()
+                v = "0"
+                if len(code) > 2 and not code.startswith("0xef0100"):
+                    t0, t1 = await asyncio.gather(rpc("eth_call", [{"to": a, "data": "0x0dfe1681"}, "latest"]),
+                                                  rpc("eth_call", [{"to": a, "data": "0xd21220a7"}, "latest"]), return_exceptions=True)
+                    hit = [("0x" + x[-40:]).lower() for x in (t0, t1) if isinstance(x, str) and len(x) >= 42]
+                    v = "1" if token in hit else "0"
+                await redis("SET", f"orynx:ispool:{token}:{a}", v, "EX", "2592000")
         except Exception:
             v = "0"
         memo[k] = v == "1"
@@ -188,7 +196,7 @@ def install(app, g):
         skip = set(st.get("market", [])) | {ZERO, DEAD, chain["PONS_V2"].lower()}
         rows = sorted(((a, int(v)) for a, v in st["bal"].items() if a not in skip), key=lambda x: -x[1])
         cands = rows[:40]
-        flags = await asyncio.gather(*(is_contract(a) for a, _ in cands))
+        flags = await asyncio.gather(*(is_pool(a, token) for a, _ in cands))
         contracts = {a for (a, _), c in zip(cands, flags) if c}
         people = [(a, v) for a, v in rows if a not in contracts]
         sold = set(st["sold"])
