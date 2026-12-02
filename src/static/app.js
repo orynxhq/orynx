@@ -266,7 +266,15 @@ async function makeLogo(style) {
   await Promise.all(slot.map(async (k, i) => {
     const g = k.querySelector(".img");
     try {
-      const h = await api("/api/logo", { brief, style, variant: i + 1, mode: modeKit, background: logoBg, circle: $("circOn").checked, ticker: ticker === "logo" ? "" : ticker });
+      const body = { brief, style, variant: i + 1, mode: modeKit, background: logoBg, circle: $("circOn").checked, ticker: ticker === "logo" ? "" : ticker };
+      let h;
+      try { h = await api("/api/logo", body); }
+      catch (e1) {
+        // a dropped connection (phone switched network or app) shows as a TypeError: try once more
+        if (!(e1 instanceof TypeError)) throw e1;
+        try { h = await api("/api/logo", body); }
+        catch (e2) { throw new Error(e2 instanceof TypeError ? "The connection dropped while drawing. Keep this tab open and tap the style again." : e2.message); }
+      }
       const src = "data:image/png;base64," + h.png;
       const img = document.createElement("img"); img.src = src; img.alt = `Logo option ${i + 1}`;
       g.replaceChildren(img, usedMark()); g.onclick = () => pickLogo(k);

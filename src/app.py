@@ -45,7 +45,8 @@ load_dotenv()
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 MODEL_TEXT = os.getenv("MODEL_TEXT", "claude-sonnet-5-5")      # cheap & fast, for text
-MODEL_LOGO = os.getenv("MODEL_LOGO", "claude-opus-5-5")       # strongest drawing model: best SVG logos
+MODEL_LOGO = os.getenv("MODEL_LOGO", "claude-opus-5-5")       # strongest model: art director that judges and redraws logos
+MODEL_LOGO_DRAFT = os.getenv("MODEL_LOGO_DRAFT", "claude-sonnet-5-5")  # fast first drafts
 NAME_BOT = os.getenv("NAME_BOT", "Si Dev")
 
 # Per-visitor limits (counted per IP address) per day
@@ -274,6 +275,9 @@ DESIGN_LOGO = {
   a shadow side) so the mark feels dimensional and crafted, not flat clip art.
 - Avoid cliches: eyes (especially an eye in a triangle or pyramid), brains, robot heads, circuit-board traces,
   lightbulbs, rockets, generic chart arrows, scattered dots or many thin lines.
+- Never amateur: no stick figures or little people made of a dot and lines, no smileys, no clip-art pictograms,
+  no shapes that look like a child or a template made them. Prefer solid, custom <path> forms with deliberate
+  curves and tangents over loose strokes; it should look drawn by a senior identity designer.
 
 Quality reference (the Orynx logo, do not copy it): a thick white ring, and a small white satellite dot
 that sits on the ring with a background-coloured halo cutting a gap into the ring.
@@ -762,6 +766,41 @@ async def fix_logo(svg: str, mode: str, style: str = "") -> str:
         ]}],
         timeout=45,
     )
+    fresh = get_svg("".join(b.text for b in response.content if b.type == "text"))
+    await asyncio.to_thread(svg_to_png, fresh, 64)
+    return fresh
+
+
+RULES_JUDGE = """You are the creative director of a top branding studio (think Pentagram, Collins, Koto). Junior designers
+drew {N} draft logos for {KIND}. You see each draft rendered, and its SVG. Your job:
+1. Pick the draft with the strongest idea and silhouette.
+2. Redraw it at the level of a world-class identity: confident custom shapes, precise geometry, perfect balance,
+   intentional negative space, consistent weights and radii, generous breathing room. It must look like a real
+   professional brand people pay for, never like clip art, a children's drawing, a stick figure, a smiley or a
+   generic icon. If every draft is weak, keep the best idea and rebuild it properly.
+3. Keep the requested style and its colours. Read cleanly at 32 px and look premium at 1024 px.
+{RULES_COLOR}
+Format rules: viewBox="0 0 512 512", xmlns="http://www.w3.org/2000/svg", the background <rect width="512" height="512">
+first, no <text>, <image>, <script>, filters or masks.{GRAD}
+Answer with one line starting with "PICK:" (which draft and what you improved, max 25 words), then the final SVG and nothing after it."""
+
+
+async def judge_logo(drafts: list, mode: str, style: str, brief: str, idea: str) -> str:
+    """The art director: compares the drafts side by side, picks one and redraws it like a professional."""
+    grad = (" Gradients are allowed for this style: one <defs> block right after the background <rect>, ids starting with g3."
+            if style in STYLE_RICH else " No gradients.")
+    if style and style != "classic":
+        grad += f" Requested style: {style}; it wins over the colour rules above."
+    system = (RULES_JUDGE.replace("{N}", str(len(drafts))).replace("{KIND}", KIND_LOGO[mode])
+              .replace("{RULES_COLOR}", COLOR_LOGO[mode]).replace("{GRAD}", grad))
+    content = [{"type": "text", "text": f"Project: {brief}\nCore idea: {idea or 'see the drafts'}\nStyle: {style}"}]
+    for i, d in enumerate(drafts, 1):
+        png = await asyncio.to_thread(svg_to_png, d, 384)
+        content += [{"type": "text", "text": f"Draft {i}:"},
+                    {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(png).decode()}},
+                    {"type": "text", "text": f"Draft {i} SVG:\n{d}"}]
+    response = await client_ai.messages.create(model=MODEL_LOGO, max_tokens=12000, system=system,
+                                               messages=[{"role": "user", "content": content}], timeout=80)
     fresh = get_svg("".join(b.text for b in response.content if b.type == "text"))
     await asyncio.to_thread(svg_to_png, fresh, 64)
     return fresh
@@ -1333,6 +1372,7 @@ async def make_logo(data: LogoRequest, request: Request):
         direction += (f" Accent colour: {accent}. Add ONE small accent shape in it." if use_accent else
                       " No accent shape and no other colour: the mark is only off-white #f3efe6.")
     smart = not (style == "pixel" or (mode == "ai" and style == "studio"))
+    idea = ""
     if smart:
         if "logo_idea" not in globals():
             import logo_smart
@@ -1366,21 +1406,49 @@ async def make_logo(data: LogoRequest, request: Request):
             except Exception as err:
                 log.warning("Pixel logo failed: %s", err)
     for _ in range(0 if (mode == "meme" and style == "pixel") else 2):
-        if time.time() - t_start > 30:
+        if time.time() - t_start > (55 if smart else 30):
             break
         try:
-            answer = await ask_ai(MODEL_LOGO, rules_logo, message, 12000, timeout=95 if style in ("nft", "anime", "cyber", "comic") or style in STYLE_RICH else 75)
-            if "<svg" in answer.lower() and "</svg>" not in answer.lower():
-                log.warning("Logo answer cut off at %d chars", len(answer))
-            elif "<svg" not in answer.lower():
-                log.warning("Logo answer without SVG (%d chars): %r", len(answer), answer[:300])
-            svg = get_svg(answer)
-            await asyncio.to_thread(svg_to_png, svg, 64)
-            if time.time() - t_start < 50 and not (mode == "ai" and style == "studio"):
-                try:
-                    svg = await fix_logo(svg, mode, style)
-                except Exception as err:
-                    log.warning("Logo review skipped: %s", err)
+            if smart:
+                # two fast drafts in parallel, then the strongest model picks the better one and redraws it like a pro
+                slow = style in ("nft", "anime", "cyber", "comic") or style in STYLE_RICH
+                takes = await asyncio.gather(*(ask_ai(MODEL_LOGO_DRAFT, rules_logo,
+                                                      message + f"\n\nThis is draft {k + 1} of 2 for this option: "
+                                                      + ("the most direct, iconic take on the core idea." if k == 0 else
+                                                         "a bolder, more unexpected take on the same core idea."),
+                                                      12000, timeout=60 if slow else 45) for k in range(2)),
+                                             return_exceptions=True)
+                drafts = []
+                for a in takes:
+                    try:
+                        d = get_svg(a) if isinstance(a, str) else None
+                        if d:
+                            await asyncio.to_thread(svg_to_png, d, 64)
+                            drafts.append(d)
+                    except Exception:
+                        pass
+                if not drafts:
+                    raise ValueError("no usable draft")
+                svg = drafts[0]
+                left = 108 - (time.time() - t_start)
+                if left > 20:
+                    try:
+                        svg = await asyncio.wait_for(judge_logo(drafts, mode, style, data.brief, idea), left)
+                    except Exception as err:
+                        log.warning("Logo judge skipped: %s", err)
+            else:
+                answer = await ask_ai(MODEL_LOGO, rules_logo, message, 12000, timeout=75)
+                if "<svg" in answer.lower() and "</svg>" not in answer.lower():
+                    log.warning("Logo answer cut off at %d chars", len(answer))
+                elif "<svg" not in answer.lower():
+                    log.warning("Logo answer without SVG (%d chars): %r", len(answer), answer[:300])
+                svg = get_svg(answer)
+                await asyncio.to_thread(svg_to_png, svg, 64)
+                if time.time() - t_start < 50 and not (mode == "ai" and style == "studio"):
+                    try:
+                        svg = await fix_logo(svg, mode, style)
+                    except Exception as err:
+                        log.warning("Logo review skipped: %s", err)
             if smart:
                 svg = await asyncio.to_thread(logo_frame, svg, mode, svg_to_png)
             if mode == "ai" and style == "studio":

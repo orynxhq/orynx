@@ -43,7 +43,7 @@ GITHUB_URL = os.getenv("GITHUB_URL", "https://github.com/orynxhq/orynx").strip()
 # (and its Active CPU) only runs once per window instead of once per visitor.
 CDN_TTL = [
     (re.compile(r"^/api/(holders|burn|stats|ref/top|scan/recent|ideas)$"), 60),
-    (re.compile(r"^/api/(bonding|gallery|market|market/history|market/candles)$"), 30),
+    (re.compile(r"^/api/(bonding|gallery|market|market/history|market/candles|watch)$"), 30),
     (re.compile(r"^/api/(kotd|launch/logos)$"), 300),
     (re.compile(r"^/api/scan/(last|card/[^/]+)$"), 120),
     (re.compile(r"^/s/[a-z0-9-]{1,24}/(live|bonding|market|holders)$"), 45),
