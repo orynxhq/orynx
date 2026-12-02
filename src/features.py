@@ -20,6 +20,7 @@ Installed from app.py via install(app, globals()).
 import html
 import json
 import os
+import re
 import time
 
 from fastapi import Request
@@ -36,6 +37,35 @@ def __getattr__(name):
 
 HEY_VERIFY = os.getenv("HEY_VERIFY", "GACtc2EmGsRu3f36kU3SIiN6GX1iHeFg").strip()
 GITHUB_URL = os.getenv("GITHUB_URL", "https://github.com/orynxhq/orynx").strip()
+
+
+# Public, polled GET endpoints: let Vercel's CDN answer repeat requests so the function
+# (and its Active CPU) only runs once per window instead of once per visitor.
+CDN_TTL = [
+    (re.compile(r"^/api/(holders|burn|stats|ref/top|scan/recent|ideas)$"), 60),
+    (re.compile(r"^/api/(bonding|gallery|market|market/history|market/candles)$"), 30),
+    (re.compile(r"^/api/(kotd|launch/logos)$"), 300),
+    (re.compile(r"^/api/scan/(last|card/[^/]+)$"), 120),
+    (re.compile(r"^/s/[a-z0-9-]{1,24}/(live|bonding|market|holders)$"), 45),
+    (re.compile(r"^/s/[a-z0-9-]{1,24}/raid$"), 600),
+    (re.compile(r"^/(r/0x[0-9a-fA-F]{40}|embed/scan/[a-z0-9-]{1,24})$"), 120),
+]
+
+
+def _install_cdn(app):
+    @app.middleware("http")
+    async def cdn_cache(request: Request, call_next):
+        resp = await call_next(request)
+        if request.method != "GET" or resp.status_code != 200 or "set-cookie" in resp.headers:
+            return resp
+        path = request.url.path
+        for rx, ttl in CDN_TTL:
+            if rx.match(path):
+                cc = resp.headers.get("cache-control", "")
+                if "s-maxage" not in cc and "no-store" not in cc and "private" not in cc:
+                    resp.headers["Cache-Control"] = f"public, max-age={min(ttl, 30)}, s-maxage={ttl}, stale-while-revalidate={ttl * 5}"
+                break
+        return resp
 
 
 def _install_hey(app):
@@ -130,6 +160,7 @@ def install(app, g):
     project_live.install(app, g)
     try:
         _install_hey(app)
+        _install_cdn(app)
     except Exception:
         pass
     return result
