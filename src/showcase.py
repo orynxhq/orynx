@@ -166,8 +166,13 @@ def _install_showcase(app):
         try:
             body = body.replace(b"/launch.js?v=1", b"/launch.js?v=2")
             if b'id="launchpage"' not in body:
-                body = body.replace(b'<section class="band hq" id="hq"', SHOWCASE.encode() + b'\n  <section class="band hq" id="hq"', 1)
-                body = body.replace(b"</ul>\n    </div>\n  </section>\n\n  <section class=\"light band\" id=\"token\"",
+                marker = b"  <!-- launch page showcase is inserted above this line by showcase.py -->"
+                if marker in body:
+                    body = body.replace(marker, SHOWCASE.encode() + b"\n" + marker, 1)
+                else:
+                    body = body.replace(b'<section class="band hq" id="hq"', SHOWCASE.encode() + b'\n  <section class="band hq" id="hq"', 1)
+                if KITLIST_NEW.encode() not in body:
+                  body = body.replace(b"</ul>\n    </div>\n  </section>\n\n  <section class=\"light band\" id=\"token\"",
                                     KITLIST_NEW.encode() + b"\n      </ul>\n    </div>\n  </section>\n\n  <section class=\"light band\" id=\"token\"", 1)
         except Exception:
             pass

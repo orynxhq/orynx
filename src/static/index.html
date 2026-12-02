@@ -30,7 +30,7 @@
 <script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
 <link rel="stylesheet" href="/app.css?v=41">
 <link rel="stylesheet" href="/light.css?v=5">
-<link rel="stylesheet" href="/tidy.css?v=3">
+<link rel="stylesheet" href="/tidy.css?v=5">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -254,37 +254,7 @@
     </div>
   </section>
 
-  <section class="ca-sec" id="ca" data-page="home">
-    <div class="shell">
-      <div class="ca-card">
-        <div>
-          <span class="ca-live"><i></i>$ORYNX is live on pons</span>
-          <h2>Get $ORYNX on pons</h2>
-          <p>Buy on pons with the official address below. Hold 1,000,000 $ORYNX and connect your wallet to unlock the full kit.</p>
-          <a class="ca-more" href="#hq">See what holders unlock →</a>
-        </div>
-        <div class="ca-box">
-          <small>Contract address</small>
-          <div class="ca-row"><code id="caHome"></code><button type="button" id="caHomeCopy">Copy</button></div>
-          <div class="ca-acts"><a class="pill solid" id="caBuy" href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener">Buy on pons</a><a class="pill line" id="caScan" href="https://robin.etherscan.io" target="_blank" rel="noopener">View on explorer</a></div>
-          <p class="ca-burn" id="caBurn" hidden></p>
-          <p class="ca-warn">Only trust this address and posts from <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a>.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="scan-teaser" data-page="home">
-    <div class="shell"><a class="st-card" href="#scan">
-      <span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v5M12 16.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
-      <span class="st-txt"><small>New · AI red flag scanner</small><b>Check any Robinhood Chain token before you buy</b><span>Paste a contract. We read the code, owner, pons launch and holders on-chain, and Si Dev explains the risks.</span></span>
-      <span class="st-go">Scan a token →</span></a>
-    <a class="st-card st-watch" href="#watch">
-      <span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
-      <span class="st-txt"><small>New · Watchlist</small><b>Every new pons launch, already scanned</b><span>Fresh tokens on Robinhood Chain with their risk score, bonding progress and holders, updated live.</span></span>
-      <span class="st-go">See new launches →</span></a></div>
-  </section>
-
+  <!-- launch page showcase is inserted above this line by showcase.py -->
   <section class="band flip" id="flip" data-page="home" aria-labelledby="flip-h">
     <div class="shell flip-in">
       <div class="flip-copy">
@@ -308,6 +278,47 @@
     </div>
   </section>
 
+  <section class="scan-teaser" data-page="home">
+    <div class="shell"><a class="st-card" href="#scan">
+      <span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v6c0 4.4-3 7.9-7 9-4-1.1-7-4.6-7-9V6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8v5M12 16.2v.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="st-txt"><small>New · AI red flag scanner</small><b>Check any Robinhood Chain token before you buy</b><span>Paste a contract. We read the code, owner, pons launch and holders on-chain, and Si Dev explains the risks.</span></span>
+      <span class="st-go">Scan a token →</span></a>
+    <a class="st-card st-watch" href="#watch">
+      <span class="st-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+      <span class="st-txt"><small>New · Watchlist</small><b>Every new pons launch, already scanned</b><span>Fresh tokens on Robinhood Chain with their risk score, bonding progress and holders, updated live.</span></span>
+      <span class="st-go">See new launches →</span></a></div>
+  </section>
+
+  <section class="ca-sec" id="ca" data-page="home">
+    <div class="shell">
+      <div class="ca-card">
+        <div>
+          <span class="ca-live"><i></i>$ORYNX is live on pons</span>
+          <h2>Get $ORYNX on pons</h2>
+          <p>Buy on pons with the official address below. Hold 1,000,000 $ORYNX and connect your wallet to unlock the full kit.</p>
+          <a class="ca-more" href="#hq">See what holders unlock →</a>
+        </div>
+        <div class="ca-box">
+          <small>Contract address</small>
+          <div class="ca-row"><code id="caHome"></code><button type="button" id="caHomeCopy">Copy</button></div>
+          <div class="ca-acts"><a class="pill solid" id="caBuy" href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener">Buy on pons</a><a class="pill line" id="caScan" href="https://robin.etherscan.io" target="_blank" rel="noopener">View on explorer</a></div>
+          <p class="ca-burn" id="caBurn" hidden></p>
+          <p class="ca-warn">Only trust this address and posts from <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band usage" data-page="home" aria-labelledby="usage-h">
+    <div class="shell">
+      <div class="usage-head">
+        <h2 id="usage-h">Built on Orynx so far</h2>
+        <p>Counted live from our own records, no rounding up.</p>
+      </div>
+      <div class="usage-row" id="usage" hidden></div>
+    </div>
+  </section>
+
   <section class="band ba" data-page="home" aria-labelledby="ba-h">
     <div class="shell">
       <div class="ba-head"><h2 id="ba-h">From one sentence to launch day</h2><p>Drag the line to see what Orynx builds from a single idea.</p></div>
@@ -328,64 +339,6 @@
         <div class="ba-handle" id="baHandle" aria-hidden="true"><span></span></div>
         <input class="ba-range" id="baRange" type="range" min="0" max="100" value="50" aria-label="Show more of the finished kit">
         <span class="ba-lb l">Before</span><span class="ba-lb r">After</span>
-      </div>
-    </div>
-  </section>
-
-  <section class="band usage" data-page="home" aria-labelledby="usage-h">
-    <div class="shell">
-      <div class="usage-head">
-        <h2 id="usage-h">Built on Orynx so far</h2>
-        <p>Counted live from our own records, no rounding up.</p>
-      </div>
-      <div class="usage-row" id="usage" hidden></div>
-    </div>
-  </section>
-
-  <section class="band road" id="roadmap" data-page="home" aria-labelledby="road-h">
-    <div class="shell">
-      <h2 id="road-h">Roadmap</h2>
-      <p class="road-intro">What is live today and what we are building next. No dates until it ships.</p>
-      <div class="road-cols">
-        <div class="road-col">
-          <h3><i class="dot live"></i>Live now</h3>
-          <ul>
-            <li><b>Launch kits</b>Names, logos, X header, story, posts and a launch thread from one sentence.</li>
-            <li><b>Si Dev</b>An AI dev to talk your launch through, and check any token from the chat.</li>
-            <li><b>Red flag scanner</b>Reads a contract, its owner, the pons launch and holders on-chain.</li>
-            <li><b>Dev wallet checker</b>Traces a token's launch wallet: what the dev bought, sold, moved and burned. Picked by holders.</li>
-            <li><b>Community</b>Idea wall, kit of the day and the latest tokens the community scanned.</li>
-            <li><b>Mini sites</b>A multi-page site for every token: token card, address check, our own candle chart, story, team and roadmap, in six themes.</li>
-            <li><b>New on pons</b>The latest pons launches in one list, each one already run through the red flag scanner.</li>
-            <li><b>Holder dashboard</b>Your balance, what is left today, your perks and your kits on one page.</li>
-            <li><b>Light mode</b>Switch the whole site between dark and light from the header.</li>
-            <li><b>$ORYNX in the open</b>Graduated on pons with liquidity locked, public burn tracker, verified on HEY Research and team-tagged on fomo.</li>
-          </ul>
-        </div>
-        <div class="road-col next">
-          <h3><i class="dot"></i>Next</h3>
-          <div class="road-groups">
-            <div class="road-g"><h4>Launch kits</h4><ul>
-              <li><b>Pro kit for AI projects</b>A short pitch deck and a one-page PDF to send to partners.</li>
-              <li><b>Kits saved to your wallet</b>Open your kits from any phone or laptop, not just this browser.</li>
-              <li><b>Animated logos</b>Export your kit logo as a short animation for posts and profiles.</li>
-            </ul></div>
-            <div class="road-g"><h4>Safety</h4><ul>
-              <li><b>Token alerts</b>Follow a token and hear about it when its scan result changes.</li>
-              <li><b>Risk over time</b>Watch how a token's risk score changes from scan to scan.</li>
-            </ul></div>
-            <div class="road-g"><h4>For $ORYNX holders</h4><ul>
-              <li><b>Holder-only logo styles</b>New logo styles that only holders can use.</li>
-              <li><b>Holder badge in the gallery</b>Kits made by holders get a mark in the community gallery.</li>
-            </ul></div>
-            <div class="road-g"><h4>Mini sites</h4><ul>
-              <li><b>Visitor stats</b>See how many people visit your token's mini site.</li>
-              <li><b>Team and lore pages</b>Add your team, roadmap and story to the mini site.</li>
-              <li><b>Embeddable token card</b>A small token card you can place on any other website.</li>
-              <li><b>Your own domain</b>Point a domain you own, like kiln.xyz, at your mini site.</li>
-            </ul></div>
-          </div>
-        </div>
       </div>
     </div>
   </section>
@@ -542,7 +495,56 @@
         <li><b>Launch thread</b><span>A ready-to-post thread for the moment you go live, with your CA and how to buy.</span></li>
         <li><b>Telegram welcome</b><span>A short message to pin when your community starts arriving.</span><em>Welcome to the kiln. Bring your rawest memes.</em></li>
         <li><b>Mini site</b><span>A one-page website for your token with your logo, address check and live chart.</span><em>orynxai.xyz/s/kiln</em></li>
+        <li><b>Launch page</b><span>Once you are live on pons, your kit becomes a mini website for your token: CA, buy button, socials and story in one link.</span></li>
       </ul>
+    </div>
+  </section>
+
+  <section class="band road" id="roadmap" data-page="home" aria-labelledby="road-h">
+    <div class="shell">
+      <h2 id="road-h">Roadmap</h2>
+      <p class="road-intro">What is live today and what we are building next. No dates until it ships.</p>
+      <div class="road-cols">
+        <div class="road-col">
+          <h3><i class="dot live"></i>Live now</h3>
+          <ul>
+            <li><b>Launch kits</b>Names, logos, X header, story, posts and a launch thread from one sentence.</li>
+            <li><b>Si Dev</b>An AI dev to talk your launch through, and check any token from the chat.</li>
+            <li><b>Red flag scanner</b>Reads a contract, its owner, the pons launch and holders on-chain.</li>
+            <li><b>Dev wallet checker</b>Traces a token's launch wallet: what the dev bought, sold, moved and burned. Picked by holders.</li>
+            <li><b>Community</b>Idea wall, kit of the day and the latest tokens the community scanned.</li>
+            <li><b>Mini sites</b>A multi-page site for every token: token card, address check, our own candle chart, story, team and roadmap, in six themes.</li>
+            <li><b>New on pons</b>The latest pons launches in one list, each one already run through the red flag scanner.</li>
+            <li><b>Holder dashboard</b>Your balance, what is left today, your perks and your kits on one page.</li>
+            <li><b>Light mode</b>Switch the whole site between dark and light from the header.</li>
+            <li><b>$ORYNX in the open</b>Graduated on pons with liquidity locked, public burn tracker, verified on HEY Research and team-tagged on fomo.</li>
+          </ul>
+        </div>
+        <div class="road-col next">
+          <h3><i class="dot"></i>Next</h3>
+          <div class="road-groups">
+            <div class="road-g"><h4>Launch kits</h4><ul>
+              <li><b>Pro kit for AI projects</b>A short pitch deck and a one-page PDF to send to partners.</li>
+              <li><b>Kits saved to your wallet</b>Open your kits from any phone or laptop, not just this browser.</li>
+              <li><b>Animated logos</b>Export your kit logo as a short animation for posts and profiles.</li>
+            </ul></div>
+            <div class="road-g"><h4>Safety</h4><ul>
+              <li><b>Token alerts</b>Follow a token and hear about it when its scan result changes.</li>
+              <li><b>Risk over time</b>Watch how a token's risk score changes from scan to scan.</li>
+            </ul></div>
+            <div class="road-g"><h4>For $ORYNX holders</h4><ul>
+              <li><b>Holder-only logo styles</b>New logo styles that only holders can use.</li>
+              <li><b>Holder badge in the gallery</b>Kits made by holders get a mark in the community gallery.</li>
+            </ul></div>
+            <div class="road-g"><h4>Mini sites</h4><ul>
+              <li><b>Visitor stats</b>See how many people visit your token's mini site.</li>
+              <li><b>Team and lore pages</b>Add your team, roadmap and story to the mini site.</li>
+              <li><b>Embeddable token card</b>A small token card you can place on any other website.</li>
+              <li><b>Your own domain</b>Point a domain you own, like kiln.xyz, at your mini site.</li>
+            </ul></div>
+          </div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -745,7 +747,7 @@
 <script src="/features.js?v=9" defer></script>
 <script src="/watch.js?v=5" defer></script>
 <script src="/menu.js?v=5" defer></script>
-<script src="/tidy.js?v=1" defer></script>
+<script src="/tidy.js?v=2" defer></script>
 <script src="/play.js?v=1" defer></script>
 </body>
 </html>

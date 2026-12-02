@@ -16,3 +16,11 @@
   btn.addEventListener("click", () => { road.classList.remove("folded"); btn.setAttribute("aria-expanded", "true"); });
   road.querySelector(".road-cols").after(btn);
 })();
+
+// Ask Si Dev: a placeholder that fits on one line on phones
+(() => {
+  const t = document.getElementById("chatText"); if (!t) return;
+  const full = t.placeholder;
+  const fit = () => { t.placeholder = innerWidth <= 640 ? "Ask Si Dev anything" : full; };
+  fit(); addEventListener("resize", fit, { passive: true });
+})();
