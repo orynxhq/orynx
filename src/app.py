@@ -45,7 +45,7 @@ load_dotenv()
 
 ANTHROPIC_API_KEY = os.getenv("ANTHROPIC_API_KEY", "").strip()
 MODEL_TEXT = os.getenv("MODEL_TEXT", "claude-sonnet-5-5")      # cheap & fast, for text
-MODEL_LOGO = os.getenv("MODEL_LOGO", "claude-sonnet-5-5")     # better for SVG drawings
+MODEL_LOGO = os.getenv("MODEL_LOGO", "claude-opus-5-5")       # strongest drawing model: best SVG logos
 NAME_BOT = os.getenv("NAME_BOT", "Si Dev")
 
 # Per-visitor limits (counted per IP address) per day
@@ -1369,7 +1369,7 @@ async def make_logo(data: LogoRequest, request: Request):
         if time.time() - t_start > 30:
             break
         try:
-            answer = await ask_ai(MODEL_LOGO, rules_logo, message, 12000, timeout=90 if style in ("nft", "anime", "cyber", "comic") or style in STYLE_RICH else 60)
+            answer = await ask_ai(MODEL_LOGO, rules_logo, message, 12000, timeout=95 if style in ("nft", "anime", "cyber", "comic") or style in STYLE_RICH else 75)
             if "<svg" in answer.lower() and "</svg>" not in answer.lower():
                 log.warning("Logo answer cut off at %d chars", len(answer))
             elif "<svg" not in answer.lower():
