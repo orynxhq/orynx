@@ -811,7 +811,7 @@ function drawIntro(c, W, H, t, d) {
     const a = eo(p(11.1, 11.7));
     logo(W / 2, H * 0.34, 190 * S, a, 0.85 + 0.15 * a);
     text(d.name, W / 2, H * 0.6, load("@px Michroma, Arial Black, sans-serif", d.name, W * 0.8, 52, 26), d.color, eo(p(11.4, 12.0)));
-    text("Launching on pons · Robinhood Chain", W / 2, H * 0.7, `500 ${26 * S}px 'Instrument Sans', Arial, sans-serif`, d.dim, eo(p(11.8, 12.4)));
+    text((() => { const L = launchOf(kitActive && kitActive.kit); return `Launching on ${L.name} · ${L.label}`; })(), W / 2, H * 0.7, `500 ${26 * S}px 'Instrument Sans', Arial, sans-serif`, d.dim, eo(p(11.8, 12.4)));
   }
   if (!d.hq) drawMark(c, W, H, d.bright);
 }
@@ -1929,7 +1929,7 @@ function studioFields() {
     const i = document.createElement("input"); i.dataset.k = k; i.type = type === "number" ? "text" : "text"; i.inputMode = type === "number" ? "decimal" : "text"; i.maxLength = k === "ca" ? 42 : 80;
     let v = def;
     if (kit && studioKind === "update" && /^p[123]$/.test(k)) v = (kit.features || [])[+k[1] - 1] || "";
-    if (kit && studioKind === "launch" && k === "head" && kit.tagline) v = "Live now on pons.";
+    if (studioKind === "launch" && k === "head") v = `Live now on ${launchOf(kit).name}.`;
     i.value = v; l.append(s, i); box.append(l);
   });
 }
@@ -1981,7 +1981,7 @@ function studioScenes(kind, v, d) {
     { a: 0, b: 3.6, eb: "Introducing", ti: `${name}${tk ? " " + tk : ""}`, draw: (c, t, S) => stLogo(c, t, S, d, 1) },
     { a: 3.6, b: 8.4, eb: name, ti: "In one line.", draw: (c, t, S) => stQuote(c, t - 3.6, S, d.tagline, d) },
     { a: 8.4, b: 13.6, eb: d.meme ? "The lore" : "What it does", ti: "Why it exists.", draw: (c, t, S) => stList(c, t - 8.4, S, (d.features || []).slice(0, 3), d) },
-    { a: 13.6, b: 16.6, eb: "On Robinhood Chain", ti: v.head || "Live now on pons.", draw: (c, t, S) => stCa(c, t - 13.6, S, ca, d) },
+    { a: 13.6, b: 16.6, eb: `On ${launchOf(kitActive && kitActive.kit).label}`, ti: v.head || `Live now on ${launchOf(kitActive && kitActive.kit).name}.`, draw: (c, t, S) => stCa(c, t - 13.6, S, ca, d) },
   ];
 }
 
@@ -2107,7 +2107,7 @@ function studioFrame(c, W, H, t, d, scenes, close) {
     c.save(); c.globalAlpha = stEo(stSeg(t, 16.95, 17.7)); c.font = `600 ${76 * S}px 'Instrument Sans', system-ui, sans-serif`; let fs = 76 * S;
     while (c.measureText(close).width > 1700 * S && fs > 40 * S) { fs -= 4 * S; c.font = `600 ${fs}px 'Instrument Sans', system-ui, sans-serif`; }
     stText(c, close, 960 * S, 600 * S, `600 ${fs}px 'Instrument Sans', system-ui, sans-serif`, "#fff"); c.restore();
-    c.save(); c.globalAlpha = stEo(stSeg(t, 17.25, 18)); stText(c, `${d.ticker ? "$" + d.ticker + " · " : ""}on pons, Robinhood Chain`, 960 * S, 680 * S, `500 ${32 * S}px 'Instrument Sans', system-ui, sans-serif`, "#a8a8a8"); c.restore();
+    c.save(); c.globalAlpha = stEo(stSeg(t, 17.25, 18)); stText(c, `${d.ticker ? "$" + d.ticker + " · " : ""}on ${launchOf(kitActive && kitActive.kit).name}, ${launchOf(kitActive && kitActive.kit).label}`, 960 * S, 680 * S, `500 ${32 * S}px 'Instrument Sans', system-ui, sans-serif`, "#a8a8a8"); c.restore();
   }
   c.save(); c.globalAlpha = .55; stText(c, "made with Orynx", W - 40 * S, H - 36 * S, `500 ${20 * S}px 'Instrument Sans', system-ui, sans-serif`, "#8a8a8a", "right"); c.restore();
   if (d.grain) { c.globalAlpha = .06; c.drawImage(d.grain, (t * 97 % 64) - 64, (t * 53 % 64) - 64, W + 128, H + 128); c.globalAlpha = 1; }
