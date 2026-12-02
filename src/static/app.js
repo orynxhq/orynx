@@ -389,9 +389,9 @@ document.querySelectorAll(".ex-cta").forEach((b) => b.onclick = () => { pickMode
   const idle = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let w = 0, h = 0, pts = [], running = true;
   const measure = () => {
-    const r = window.devicePixelRatio || 1; w = cv.clientWidth; h = cv.clientHeight;
+    const r = Math.min(1.5, window.devicePixelRatio || 1); w = cv.clientWidth; h = cv.clientHeight;
     cv.width = w * r; cv.height = h * r; ctx.setTransform(r, 0, 0, r, 0, 0);
-    const n = Math.round(Math.min(90, w * h / 14000));
+    const n = Math.round(Math.min(w < 700 ? 40 : 90, w * h / 14000));
     pts = Array.from({ length: n }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 1.4 + .3, v: Math.random() * .25 + .05, f: Math.random() * Math.PI * 2 }));
   };
   const draw = (t) => {
@@ -403,7 +403,8 @@ document.querySelectorAll(".ex-cta").forEach((b) => b.onclick = () => { pickMode
       ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fillStyle = lt ? `rgba(20,20,20,${(a * .5).toFixed(3)})` : `rgba(255,255,255,${a.toFixed(3)})`; ctx.fill();
     }
   };
-  const loop = (t) => { if (running) draw(t); if (!idle) requestAnimationFrame(loop); };
+  let lastDraw = 0;
+  const loop = (t) => { if (running && !document.hidden && t - lastDraw > 32) { lastDraw = t; draw(t); } if (!idle) requestAnimationFrame(loop); };
   measure(); new ResizeObserver(measure).observe(cv);
   new IntersectionObserver(([e]) => { running = e.isIntersecting; }).observe(cv);
   requestAnimationFrame(loop);

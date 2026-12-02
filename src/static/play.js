@@ -40,6 +40,12 @@
     $("flipSide").dataset.side = side;
     $("flipIdea").textContent = pick(side);
     $("flipUse").hidden = false;
+    const x = $("flipX");
+    if (x) {
+      const label = side === "ai" ? "heads, an AI project" : "tails, a meme coin";
+      x.href = "https://x.com/intent/post?text=" + encodeURIComponent(`Flipped the Orynx coin and got ${label}:\n\n"${$("flipIdea").textContent}"\n\nSomeone build this on Robinhood Chain. Flip yours: ${location.origin}/#flip`);
+      x.hidden = false;
+    }
     $("flipBtn").textContent = "Flip again";
     $("flipRes").classList.remove("pop"); void $("flipRes").offsetWidth; $("flipRes").classList.add("pop");
   }
@@ -61,8 +67,11 @@
     let target = Math.round(ry / 360) * 360 + turns * 360 + face * 180;
     idle = false; settle(target, still ? null : toss, still ? 1 : 1500);
   }
+  let seen = true;
+  if ("IntersectionObserver" in window) new IntersectionObserver(([e]) => { seen = e.isIntersecting; }).observe(stage);
   function loop(now) {
     const dt = Math.min(40, now - last); last = now;
+    if (!seen && !anim && !drag) { requestAnimationFrame(loop); return; }
     if (anim) anim(now);
     else if (!drag && (Math.abs(vy) > .02 || Math.abs(vx) > .02)) {
       ry += vy * dt; rx += vx * dt; vy *= Math.pow(.993, dt); vx *= Math.pow(.99, dt);

@@ -24,3 +24,12 @@
   const fit = () => { t.placeholder = innerWidth <= 640 ? "Ask Si Dev anything" : full; };
   fit(); addEventListener("resize", fit, { passive: true });
 })();
+
+// Pause looping animations in sections that are off screen, so phones stay smooth
+(() => {
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((es) => es.forEach((e) => e.target.classList.toggle("zz", !e.isIntersecting)), { rootMargin: "120px 0px" });
+  const watch = () => document.querySelectorAll("main > section, footer").forEach((s) => { if (!s.dataset.zz) { s.dataset.zz = "1"; io.observe(s); } });
+  watch();
+  new MutationObserver(watch).observe(document.querySelector("main") || document.body, { childList: true });
+})();

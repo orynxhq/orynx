@@ -64,12 +64,18 @@
 
   /* ---------------- 1. Bonding milestones ---------------- */
   const MS = [25, 50, 75, 100];
+  // celebrate only once the bonding card is actually on screen, not while the page is still loading
+  function whenSeen(fn) {
+    const box = $("bond");
+    if (!box || !("IntersectionObserver" in window)) { fn(); return; }
+    new IntersectionObserver((es, ob) => { if (es[0].isIntersecting) { ob.disconnect(); setTimeout(fn, 300); } }, { threshold: 0.5 }).observe(box);
+  }
   function confetti() {
     if (reducedMotion) return;
     const cv = document.createElement("canvas"); cv.id = "confetti"; document.body.appendChild(cv);
     const c = cv.getContext("2d"), r = devicePixelRatio || 1;
     cv.width = innerWidth * r; cv.height = innerHeight * r; c.scale(r, r);
-    const ps = Array.from({ length: 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 4, s: Math.random() * 6 + 4, a: Math.random() * 6.28, w: Math.random() * .3 - .15, col: ["#fff", "#cfcfcf", "#22c55e", "#f5c542"][Math.floor(Math.random() * 4)] }));
+    const ps = Array.from({ length: innerWidth < 700 ? 70 : 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 4, s: Math.random() * 6 + 4, a: Math.random() * 6.28, w: Math.random() * .3 - .15, col: ["#fff", "#cfcfcf", "#22c55e", "#f5c542"][Math.floor(Math.random() * 4)] }));
     const t0 = performance.now();
     const f = (n) => {
       const t = (n - t0) / 1000; c.clearRect(0, 0, innerWidth, innerHeight);
@@ -83,7 +89,7 @@
     let h; try { h = await api("/api/bonding"); } catch (_) { return true; }
     if (!h.present) return true;
     if (h.graduated) {
-      if (Number(read("orynx_ms") || 0) < 100) { save("orynx_ms", "100"); confetti(); }
+      if (Number(read("orynx_ms") || 0) < 100) { save("orynx_ms", "100"); whenSeen(confetti); }
       return true;
     }
     const pct = h.percent;
@@ -104,7 +110,7 @@
       a.href = "https://x.com/intent/post?text=" + encodeURIComponent(`${text} 📈\n\nTrack it live on Robinhood Chain:\norynxai.xyz`);
       const sp = document.createElement("span"); sp.textContent = "🎉 " + text;
       hit.replaceChildren(sp, a); hit.classList.add("on");
-      if (old > 0 || reached === 100) { if (reached === 100) confetti(); }
+      if (old > 0 || reached === 100) { if (reached === 100) whenSeen(confetti); }
       save("orynx_ms", String(reached));
     }
     return true;
