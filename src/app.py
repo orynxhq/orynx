@@ -87,7 +87,7 @@ FREE_KIT = int(os.getenv("FREE_KIT", "1"))
 FREE_LOGO = int(os.getenv("FREE_LOGO", "4"))
 HOLDER_KIT = int(os.getenv("HOLDER_KIT", "10"))
 HOLDER_LOGO = int(os.getenv("HOLDER_LOGO", "40"))
-STYLE_FREE = {"classic", "nft", "studio"}
+STYLE_FREE = {"classic", "nft", "studio", "3d"}
 
 COOKIE = "orynx_wallet"
 AGE_SESSION = 7 * 24 * 3600
@@ -250,7 +250,7 @@ Canvas and format:
 
 {RULES_DESIGN}
 
-- Keep the SVG compact: under 6,000 characters in total (9,000 for the NFT style), round coordinates to whole numbers, every element must earn its place.
+- Keep the SVG compact: under 6,000 characters in total (9,000 for the NFT and 3D styles), round coordinates to whole numbers, every element must earn its place.
 - If the requested style is pixel-art, ignore the shape rules above and use only <rect> blocks
   snapped to a 32 px grid (16 x 16 cells), still centred with an empty margin.
 - Never copy an existing brand, logo or famous character.
@@ -364,6 +364,13 @@ EXAMPLE_EMBLEM = (
 )
 
 STYLE_LOGO_MEME = {
+    "3d": ("Premium 3D render, like a vinyl collectible toy or a high-end 3D app icon: the subject as a solid, rounded "
+           "3D object with real volume. Build it from layered shapes shaded with <radialGradient>/<linearGradient> "
+           "(light from the top-left): a bright specular highlight on each main form, darker core shadow on the lower-right, "
+           "soft ambient occlusion where parts meet, and a soft dark contact-shadow ellipse under it. Thin outlines or none "
+           "(no thick #111111 sticker outline). Rich, harmonious colours, one punchy accent. Allowed for this style only: "
+           "one <defs> block right after the background <rect>, with gradient ids starting with g3. Up to 45 elements, "
+           "under 9,000 characters. This style wins over the sticker, outline and no-gradient rules above."),
     "classic": ("Premium emblem icon, the finish of a top meme coin logo or a high-end sticker: ONE iconic subject drawn "
                 "large and centred with a strong, instantly readable silhouette. Flat fills with real depth: per main shape "
                 "a darker shade on the lower-right, ONE light highlight stroke on the upper-left (round caps), and a thick "
@@ -381,6 +388,13 @@ STYLE_LOGO_MEME = {
 }
 
 STYLE_LOGO = {
+    "3d": ("Premium 3D mark, like a glossy 3D app icon or a minted metal emblem: the one bold idea turned into a solid "
+           "object with real depth. Show it in a slight three-quarter or isometric view with a visible extrusion: the front "
+           "face bright (white to light grey <linearGradient>), the side faces in darker greys, a crisp highlight along the "
+           "top edges and a soft dark contact-shadow ellipse beneath. Light from the top-left. Greys and white on near-black "
+           "only. Allowed for this style only: one <defs> block right after the background <rect>, with gradient ids "
+           "starting with g3. Still ONE clear idea that reads at 32 px. This style wins over the stroke, grey and "
+           "no-gradient rules above."),
     "classic": "Geometric brand mark: white mark on near-black, one clever idea with negative space.",
     "mascot": "Friendly AI character mark built from geometric shapes (not a generic robot head): white on near-black, bold and simple.",
     "pixel": "Retro pixel-art mark made only of square <rect> blocks on a 32 px grid, white on near-black.",
@@ -713,9 +727,13 @@ async def ask_ai(model: str, system: str, message: str, max_tokens: int, timeout
     return "".join(b.text for b in response.content if b.type == "text")
 
 
-async def fix_logo(svg: str, mode: str) -> str:
+async def fix_logo(svg: str, mode: str, style: str = "") -> str:
     draft = await asyncio.to_thread(svg_to_png, svg, 512)
     system = RULES_REVIEW.replace("{KIND}", KIND_LOGO[mode]).replace("{RULES_COLOR}", COLOR_LOGO[mode])
+    if style == "3d":
+        system += ("\nThis is the 3D style: keep and improve the volume. Gradients ARE allowed here (one <defs> block right "
+                   "after the background <rect>, ids starting with g3); keep highlights, side faces and the contact shadow. "
+                   "If it looks flat, add the missing depth.")
     response = await client_ai.messages.create(
         model=MODEL_LOGO,
         max_tokens=6000,
@@ -1333,7 +1351,7 @@ async def make_logo(data: LogoRequest, request: Request):
         if time.time() - t_start > 30:
             break
         try:
-            answer = await ask_ai(MODEL_LOGO, rules_logo, message, 12000, timeout=90 if style == "nft" else 60)
+            answer = await ask_ai(MODEL_LOGO, rules_logo, message, 12000, timeout=90 if style in ("nft", "3d") else 60)
             if "<svg" in answer.lower() and "</svg>" not in answer.lower():
                 log.warning("Logo answer cut off at %d chars", len(answer))
             elif "<svg" not in answer.lower():
@@ -1342,7 +1360,7 @@ async def make_logo(data: LogoRequest, request: Request):
             await asyncio.to_thread(svg_to_png, svg, 64)
             if time.time() - t_start < 50 and not (mode == "ai" and style == "studio"):
                 try:
-                    svg = await fix_logo(svg, mode)
+                    svg = await fix_logo(svg, mode, style)
                 except Exception as err:
                     log.warning("Logo review skipped: %s", err)
             if smart:
