@@ -338,3 +338,17 @@ def test_no_private_keys_or_token_sending():
     for bad in ("private_key", "privatekey", "eth_sendrawtransaction", "eth_sendtransaction", "sign_transaction",
                 "signtransaction", "mnemonic", "0xa9059cbb"):
         assert bad not in src, bad
+
+
+def test_admin_key_lockout_after_ten_wrong_tries(client):
+    client.state.update(ip="9.9.9.9")
+    assert client.get("/api/admin/rewards", headers={"X-Admin-Key": "admin-key-123"}).status_code == 200
+    for _ in range(10):
+        assert client.get("/api/admin/rewards", headers={"X-Admin-Key": "guess-guess"}).status_code == 403
+    # even the right key is refused from this IP for the rest of the hour
+    assert client.get("/api/admin/rewards", headers={"X-Admin-Key": "admin-key-123"}).status_code == 429
+    bad = client.post("/api/admin/rewards/approve", json={"key": "admin-key-123", "wallet": wallet(1), "action": "approve"})
+    assert bad.status_code == 429
+    # another IP is not affected
+    client.state.update(ip="8.8.8.8")
+    assert client.get("/api/admin/rewards", headers={"X-Admin-Key": "admin-key-123"}).status_code == 200

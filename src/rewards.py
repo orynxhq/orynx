@@ -27,6 +27,7 @@ HOLD_USD = 3.0
 HOLD_HOURS = 24
 CHECK_EVERY = 3000          # seconds between balance checks of one hold claim
 CLAIM_PER_IP_HOUR = 5
+ADMIN_TRIES = 10  # wrong admin keys allowed per IP per hour
 POINTS = {"kit": 10, "share": 5, "referral": 20}
 
 P = "orynx:rewards:"
@@ -235,6 +236,20 @@ def install(app, g):
     def admin_ok(key: str):
         if not g["ADMIN_KEY"] or not key or not secrets.compare_digest(key, g["ADMIN_KEY"]):
             raise HTTPException(403, "Wrong key.")
+
+    async def admin_guard(request: Request, key: str):
+        """Check the admin key, and lock an IP out for the hour after 10 wrong tries."""
+        hour = int(time.time() // 3600)
+        fk = f"{P}adminfail:{ip_hash(request)}:{hour}"
+        if int(await redis("GET", fk) or 0) >= ADMIN_TRIES:
+            raise HTTPException(429, "Too many wrong keys from this connection. Try again in an hour.")
+        try:
+            admin_ok(key)
+        except HTTPException:
+            n = await redis("INCR", fk)
+            if n == 1:
+                await redis("EXPIRE", fk, "3600")
+            raise
 
     async def price_usd() -> float:
         tm = g.get("token_market")
@@ -489,7 +504,7 @@ def install(app, g):
     @app.get("/api/admin/rewards", include_in_schema=False)
     async def admin_rewards(request: Request, key: str = ""):
         ready()
-        admin_ok(request.headers.get("x-admin-key", "") or key)
+        await admin_guard(request, request.headers.get("x-admin-key", "") or key)
         wallets = await redis("SMEMBERS", K_CLAIMS) or []
         claims = []
         for w in wallets:
@@ -502,9 +517,9 @@ def install(app, g):
         return {"slots_taken": await slots_taken(redis), "claims": claims, "waitlist": wait}
 
     @app.post("/api/admin/rewards/approve", include_in_schema=False)
-    async def admin_approve(data: AdminAct):
+    async def admin_approve(data: AdminAct, request: Request):
         ready()
-        admin_ok(data.key)
+        await admin_guard(request, data.key)
         w = data.wallet.lower()
         claim = await jget(redis, k_claim(w))
         if not claim:
@@ -523,9 +538,9 @@ def install(app, g):
         return {"ok": True, "claim": claim}
 
     @app.post("/api/admin/rewards/paid", include_in_schema=False)
-    async def admin_paid(data: AdminPaid):
+    async def admin_paid(data: AdminPaid, request: Request):
         ready()
-        admin_ok(data.key)
+        await admin_guard(request, data.key)
         w = data.wallet.lower()
         claim = await jget(redis, k_claim(w))
         if not claim:
@@ -537,6 +552,14 @@ def install(app, g):
         claim["paid_at"] = int(time.time())
         await jset(redis, k_claim(w), claim)
         return {"ok": True, "claim": claim}
+
+    @app.get("/admin/rewards", include_in_schema=False)
+    async def admin_rewards_page():
+        r = g["_static"]("admin-rewards.html", "text/html; charset=utf-8")
+        r.headers["Cache-Control"] = "no-store"
+        r.headers["X-Robots-Tag"] = "noindex, nofollow"
+        r.headers["Referrer-Policy"] = "no-referrer"
+        return r
 
     @app.get("/rewards", include_in_schema=False)
     async def rewards_page():

@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Rewards admin · Orynx</title>
+<meta name="theme-color" content="#000000">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000;--card:#0c0c0e;--card2:#131316;--line:#232327;--ink:#fff;--muted:#9a9a9a;--dim:#6f6f6f;--acc:#f5c542;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--blue:#60a5fa}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.wrap{width:min(880px,100% - 28px);margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:rgba(0,0,0,.86);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+header .wrap{height:58px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:400 14px Michroma,sans-serif;letter-spacing:.3em}
+.brand small{font:600 11px 'Instrument Sans',sans-serif;letter-spacing:0;color:var(--acc);border:1px solid rgba(245,197,66,.4);border-radius:999px;padding:2px 8px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--ink);font:600 13.5px 'Instrument Sans',sans-serif;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn.solid{background:var(--ink);color:#000;border-color:var(--ink)}
+.btn.ok{background:var(--ok);color:#03200e;border-color:var(--ok)}
+.btn.bad{color:var(--bad);border-color:rgba(248,113,113,.45)}
+.btn.bad.arm{background:var(--bad);color:#2a0606;border-color:var(--bad)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.sm{min-height:32px;padding:0 11px;font-size:12.5px}
+.btn:focus-visible,input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+h1{font:400 clamp(24px,5vw,32px)/1.15 Michroma,sans-serif;margin:26px 0 6px}
+.lead{color:var(--muted);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+input{width:100%;min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 15px 'Instrument Sans',sans-serif;padding:0 13px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.msg{margin:10px 0 0;font-size:13.5px;color:var(--bad)}.msg.ok{color:var(--ok)}
+[hidden]{display:none!important}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.stats div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 14px}
+.stats b{display:block;font:400 22px Michroma,sans-serif}.stats span{font-size:12.5px;color:var(--muted)}
+.pay{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:12px 16px;border-radius:16px;border:1px solid rgba(245,197,66,.35);background:rgba(245,197,66,.06);font-size:14px}
+.pay b{color:var(--acc);font-variant-numeric:tabular-nums}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:0 0 12px;padding-bottom:2px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;min-height:34px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:none;color:var(--muted);font:600 13px 'Instrument Sans',sans-serif;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--ink);color:#000;border-color:var(--ink)}
+.chip i{font-style:normal;opacity:.65;margin-left:4px}
+.list{display:flex;flex-direction:column;gap:10px}
+.cl{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.cl-top{display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap}
+.slot{font:400 15px Michroma,sans-serif}
+.st{font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px;border:1px solid var(--line)}
+.st.verifying{color:var(--blue);border-color:rgba(96,165,250,.45)}
+.st.pending{color:var(--warn);border-color:rgba(251,191,36,.45)}
+.st.approved{color:var(--ok);border-color:rgba(74,222,128,.45)}
+.st.paid{color:#000;background:var(--ok);border-color:var(--ok)}
+.st.void{color:var(--bad);border-color:rgba(248,113,113,.45)}
+.kv{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px 12px;margin:12px 0 0;font-size:14px}
+.kv dt{color:var(--dim)}.kv dd{margin:0;min-width:0;overflow-wrap:anywhere}
+.mono{font:500 13px ui-monospace,SFMono-Regular,Menlo,monospace}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;padding-top:14px;border-top:1px solid var(--line)}
+.paid-in{display:flex;gap:8px;width:100%}
+.paid-in input{min-height:40px;font:500 13px ui-monospace,Menlo,monospace}
+.cl .msg{margin-top:8px}
+.empty{color:var(--muted);text-align:center;padding:30px 10px;border:1px dashed var(--line);border-radius:18px}
+h2{font:600 17px 'Instrument Sans',sans-serif;margin:26px 0 10px}
+.wl{list-style:none;margin:0;padding:0}.wl li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
+.note{color:var(--dim);font-size:12.5px;margin:22px 0 50px;line-height:1.6}
+@media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:84px minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/rewards">ORYNX <small>Admin</small></a>
+  <div class="row"><button class="btn sm" id="refresh" type="button" hidden>Refresh</button><button class="btn sm" id="logout" type="button" hidden>Lock</button></div>
+</div></header>
+
+<main class="wrap">
+  <h1>Rewards admin</h1>
+  <p class="lead">Review claims, approve or void them, then mark them paid after you send the $ORYNX yourself. This page never holds a private key and never sends tokens.</p>
+
+  <section class="card" id="login">
+    <form id="keyForm">
+      <label for="keyIn" style="display:block;font-weight:600;margin-bottom:8px">Admin key</label>
+      <div class="row"><input id="keyIn" type="password" autocomplete="current-password" placeholder="Paste your ADMIN_KEY" style="flex:1;min-width:200px"><button class="btn solid" type="submit">Open</button></div>
+      <p class="msg" id="keyMsg" hidden></p>
+      <p style="margin:10px 0 0;color:var(--dim);font-size:12.5px">The key stays in this tab only and is cleared when you close it or tap Lock.</p>
+    </form>
+  </section>
+
+  <div id="dash" hidden>
+    <div class="stats">
+      <div><b id="sTaken">0</b><span>slots taken of 50</span></div>
+      <div><b id="sReview">0</b><span>need a decision</span></div>
+      <div><b id="sApproved">0</b><span>approved, unpaid</span></div>
+      <div><b id="sPaid">0</b><span>paid</span></div>
+    </div>
+    <div class="pay" id="payBox" hidden><span>$2 at the current price is about <b id="payAmt">–</b> $ORYNX</span><button class="btn sm" id="payCopy" type="button">Copy amount</button></div>
+    <div class="chips" role="group" aria-label="Filter claims" id="chips"></div>
+    <div class="list" id="list"></div>
+
+    <h2>Waitlist <span style="color:var(--dim);font-weight:500" id="wCount"></span></h2>
+    <ul class="wl" id="wl"></ul>
+
+    <p class="note">Approve checks nothing on-chain; check the X post and wallet first. Hold claims move to "pending" on their own after 24 hours if the balance held. Mark paid only after your transfer is confirmed, then paste its transaction hash.</p>
+  </div>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const EXP = "https://robin.etherscan.io";
+  const STATUS = { verifying: "Holding check", pending: "Needs review", approved: "Approved", paid: "Paid", void: "Void" };
+  const FILTERS = [["all", "All"], ["review", "Needs a decision"], ["verifying", "Holding check"], ["approved", "Approved"], ["paid", "Paid"], ["void", "Void"]];
+  let key = "", data = null, filter = "review", payTokens = 0;
+  try { key = sessionStorage.getItem("orynx_admin") || ""; } catch (_) {}
+
+  const short = (w) => w ? w.slice(0, 6) + "…" + w.slice(-4) : "";
+  const when = (t) => t ? new Date(t * 1000).toLocaleString(undefined, { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "–";
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+  const link = (href, text, cls) => { const a = el("a", cls, text); a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; return a; };
+
+  async function call(url, body) {
+    const r = await fetch(url, body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ key, ...body }) }
+      : { headers: { "X-Admin-Key": key }, cache: "no-store" });
+    let d = {}; try { d = await r.json(); } catch (_) {}
+    if (!r.ok) { const e = new Error(typeof d.detail === "string" ? d.detail : "Request failed. Try again."); e.status = r.status; throw e; }
+    return d;
+  }
+
+  async function load() {
+    const msg = $("keyMsg"); msg.hidden = true;
+    try { data = await call("/api/admin/rewards"); }
+    catch (err) {
+      if (err.status === 403 || err.status === 429) { lock(); msg.textContent = err.status === 403 ? "That key is wrong." : err.message; msg.hidden = false; return; }
+      msg.textContent = err.message; msg.hidden = false; return;
+    }
+    try { sessionStorage.setItem("orynx_admin", key); } catch (_) {}
+    $("login").hidden = true; $("dash").hidden = false; $("refresh").hidden = false; $("logout").hidden = false;
+    draw();
+    price();
+  }
+
+  async function price() {
+    try {
+      const m = await (await fetch("/api/market", { cache: "no-store" })).json();
+      if (m && m.price > 0) { payTokens = Math.ceil(2 / m.price); $("payAmt").textContent = payTokens.toLocaleString("en-US"); $("payBox").hidden = false; }
+    } catch (_) {}
+  }
+  $("payCopy").addEventListener("click", () => navigator.clipboard.writeText(String(payTokens)).then(() => { $("payCopy").textContent = "Copied"; setTimeout(() => $("payCopy").textContent = "Copy amount", 1200); }).catch(() => {}));
+
+  const isReview = (c) => c.status === "pending";
+  function draw() {
+    const cs = data.claims || [];
+    $("sTaken").textContent = data.slots_taken ?? cs.filter((c) => c.status !== "void").length;
+    $("sReview").textContent = cs.filter(isReview).length;
+    $("sApproved").textContent = cs.filter((c) => c.status === "approved").length;
+    $("sPaid").textContent = cs.filter((c) => c.status === "paid").length;
+    const count = (k) => k === "all" ? cs.length : k === "review" ? cs.filter(isReview).length : cs.filter((c) => c.status === k).length;
+    $("chips").replaceChildren(...FILTERS.map(([k, label]) => {
+      const b = el("button", "chip", label); b.type = "button"; b.setAttribute("aria-pressed", String(filter === k));
+      b.append(el("i", "", String(count(k)))); b.onclick = () => { filter = k; draw(); }; return b;
+    }));
+    const shown = cs.filter((c) => filter === "all" || (filter === "review" ? isReview(c) : c.status === filter));
+    $("list").replaceChildren(...(shown.length ? shown.map(card) : [el("p", "empty", filter === "review" ? "Nothing waiting for a decision." : "No claims here yet.")]));
+    const wl = data.waitlist || [];
+    $("wCount").textContent = `(${wl.length})`;
+    $("wl").replaceChildren(...(wl.length ? wl.map((x) => { const li = el("li"); li.append(link(`${EXP}/address/${x.wallet}`, short(x.wallet), "mono"), el("span", "", when(x.created_at))); return li; }) : [el("li", "", "Nobody on the waitlist.")]));
+  }
+
+  function card(c) {
+    const box = el("article", "cl");
+    const top = el("div", "cl-top");
+    top.append(el("span", "slot", `Slot ${c.slot_number ?? "–"}`), el("span", "st " + c.status, STATUS[c.status] || c.status));
+    box.append(top);
+    const kv = el("dl", "kv");
+    const add = (k, v) => { kv.append(el("dt", "", k)); const dd = el("dd"); typeof v === "string" ? dd.textContent = v : dd.append(v); kv.append(dd); };
+    const wrow = el("span", "row"); wrow.style.gap = "6px";
+    const copy = el("button", "btn sm", "Copy"); copy.type = "button";
+    copy.onclick = () => navigator.clipboard.writeText(c.wallet).then(() => { copy.textContent = "Copied"; setTimeout(() => copy.textContent = "Copy", 1200); }).catch(() => {});
+    wrow.append(link(`${EXP}/address/${c.wallet}`, short(c.wallet), "mono"), copy);
+    add("Wallet", wrow);
+    add("X", c.x_handle ? link(`https://x.com/${encodeURIComponent(c.x_handle)}`, "@" + c.x_handle) : "–");
+    add("Path", c.type === "hold" ? "Buy & hold" : "Share & refer");
+    if (c.type === "hold" && c.hold_tokens) add("Holding", `${Math.round(c.hold_tokens).toLocaleString("en-US")} $ORYNX locked in at claim`);
+    if (c.post && c.post.url) add("X post", link(c.post.url, "Open post" + (c.post.status ? ` (${c.post.status})` : "")));
+    add("Claimed", when(c.created_at));
+    if (c.void_reason) add("Reason", c.void_reason);
+    if (c.tx_hash) add("Payout", link(`${EXP}/tx/${c.tx_hash}`, short(c.tx_hash), "mono"));
+    box.append(kv);
+
+    const msg = el("p", "msg"); msg.hidden = true;
+    const acts = el("div", "acts");
+    const act = async (fn, okText) => {
+      acts.querySelectorAll("button,input").forEach((b) => b.disabled = true); msg.hidden = true;
+      try { await fn(); await load(); }
+      catch (err) { msg.textContent = err.message; msg.className = "msg"; msg.hidden = false; acts.querySelectorAll("button,input").forEach((b) => b.disabled = false); }
+    };
+    if (c.status === "pending" || c.status === "verifying") {
+      const ap = el("button", "btn ok sm", "Approve"); ap.type = "button";
+      ap.onclick = () => act(() => call("/api/admin/rewards/approve", { wallet: c.wallet, action: "approve" }));
+      acts.append(ap);
+    }
+    if (c.status !== "void" && c.status !== "paid") {
+      const vd = el("button", "btn bad sm", "Void"); vd.type = "button";
+      vd.onclick = () => {
+        if (!vd.classList.contains("arm")) { vd.classList.add("arm"); vd.textContent = "Tap again to void"; setTimeout(() => { vd.classList.remove("arm"); vd.textContent = "Void"; }, 3000); return; }
+        act(() => call("/api/admin/rewards/approve", { wallet: c.wallet, action: "void" }));
+      };
+      acts.append(vd);
+    }
+    if (c.status === "approved") {
+      const pi = el("div", "paid-in");
+      const inp = el("input"); inp.placeholder = "Paste payout tx hash 0x…"; inp.setAttribute("aria-label", "Payout transaction hash"); inp.autocomplete = "off";
+      const pb = el("button", "btn solid sm", "Mark paid"); pb.type = "button";
+      pb.onclick = () => {
+        const h = inp.value.trim();
+        if (!/^0x[0-9a-fA-F]{64}$/.test(h)) { msg.textContent = "Paste the full transaction hash (0x plus 64 characters)."; msg.hidden = false; return; }
+        act(() => call("/api/admin/rewards/paid", { wallet: c.wallet, tx_hash: h }));
+      };
+      pi.append(inp, pb); acts.append(pi);
+    }
+    if (acts.children.length) box.append(acts);
+    box.append(msg);
+    return box;
+  }
+
+  function lock() {
+    key = ""; data = null; try { sessionStorage.removeItem("orynx_admin"); } catch (_) {}
+    $("dash").hidden = true; $("login").hidden = false; $("refresh").hidden = true; $("logout").hidden = true; $("keyIn").value = "";
+  }
+  $("keyForm").addEventListener("submit", (e) => { e.preventDefault(); key = $("keyIn").value.trim(); if (key) load(); });
+  $("refresh").addEventListener("click", load);
+  $("logout").addEventListener("click", lock);
+  if (key) load();
+})();
+</script>
+</body>
+</html>
