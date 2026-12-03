@@ -321,3 +321,6 @@ html[data-mode="light"] .kotw-card{border-color:rgba(183,137,26,.35);background:
   .cp-pads{width:100%}
   .cpp{flex:1;justify-content:center}
 }
+@media (max-width:640px){.cp{font-size:12.5px;padding:6px 4px;gap:4px}.cp em{font-size:9.5px;padding:1px 4px}}
+@media (max-width:640px){.cp{white-space:nowrap;font-size:12px;padding:6px 2px}}
+@media (max-width:420px){.cp em{display:none}}

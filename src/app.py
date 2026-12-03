@@ -886,6 +886,9 @@ CHAINS = {
     "elysium": {"label": "Elysium", "gas": "HYPE", "pads": {"ascend": "Ascend", "montra": "Montra"}, "pad": "ascend",
                 "sites": {"ascend": "app.ascendlaunch.xyz", "montra": "montramarkets.xyz"},
                 "about": "Elysium, the Hyperliquid L2 built by Kinetiq, where HYPE is the gas token"},
+    "bnb": {"label": "BNB Chain", "gas": "BNB", "pads": {"fourmeme": "Four.meme", "flap": "Flap"}, "pad": "fourmeme",
+            "sites": {"fourmeme": "four.meme", "flap": "flap.sh"},
+            "about": "BNB Chain (BSC), where BNB is the gas token and tokens graduate to PancakeSwap"},
 }
 
 

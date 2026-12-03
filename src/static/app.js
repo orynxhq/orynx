@@ -14,6 +14,7 @@ const MODES = {
 const LAUNCH = {
   robinhood: { label: "Robinhood Chain", pads: { pons: { name: "pons", url: "https://ponsfamily.com/launchpad", create: "https://www.ponsfamily.com/launchpad/create" } }, pad: "pons" },
   elysium: { label: "Elysium", pads: { ascend: { name: "Ascend", url: "https://app.ascendlaunch.xyz", create: "https://app.ascendlaunch.xyz" }, montra: { name: "Montra", url: "https://montramarkets.xyz", create: "https://montramarkets.xyz" } }, pad: "ascend" },
+  bnb: { label: "BNB Chain", pads: { fourmeme: { name: "Four.meme", url: "https://four.meme", create: "https://four.meme" }, flap: { name: "Flap", url: "https://flap.sh", create: "https://flap.sh" } }, pad: "fourmeme" },
 };
 let chainSel = { chain: "robinhood", pad: "pons" };
 try { const c = JSON.parse(localStorage.getItem("orynx_chain") || "null"); if (c && LAUNCH[c.chain]) chainSel = { chain: c.chain, pad: LAUNCH[c.chain].pads[c.pad] ? c.pad : LAUNCH[c.chain].pad }; } catch (_) {}
@@ -27,11 +28,18 @@ function pickChain(chain, pad) {
   chainSel = { chain, pad: LAUNCH[chain].pads[pad] ? pad : LAUNCH[chain].pad };
   try { localStorage.setItem("orynx_chain", JSON.stringify(chainSel)); } catch (_) {}
   document.querySelectorAll(".cp").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.chain === chainSel.chain)));
-  document.querySelectorAll(".cpp").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pad === chainSel.pad)));
-  const pads = $("cpPads"); if (pads) pads.hidden = chainSel.chain !== "elysium";
+  const pads = $("cpPads"); if (!pads) return;
+  const list = Object.entries(LAUNCH[chainSel.chain].pads);
+  pads.hidden = list.length < 2;
+  pads.setAttribute("aria-label", `Launchpad on ${LAUNCH[chainSel.chain].label}`);
+  pads.replaceChildren(...list.map(([id, p]) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "cpp"; b.dataset.pad = id; b.textContent = p.name;
+    b.setAttribute("aria-pressed", String(id === chainSel.pad));
+    b.addEventListener("click", () => pickChain(chainSel.chain, id));
+    return b;
+  }));
 }
 document.querySelectorAll(".cp").forEach((b) => b.addEventListener("click", () => pickChain(b.dataset.chain)));
-document.querySelectorAll(".cpp").forEach((b) => b.addEventListener("click", () => pickChain("elysium", b.dataset.pad)));
 pickChain(chainSel.chain, chainSel.pad);
 
 function pickMode(m) {

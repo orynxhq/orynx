@@ -54,3 +54,13 @@ def test_elysium_thread_points_to_the_launchpad():
     assert "ponsfamily.com" not in t and "pons, Robinhood Chain" not in t
     a = CORE["task_thread"]("elysium", "ascend")
     assert "app.ascendlaunch.xyz" in a
+
+
+def test_bnb_chain_with_four_meme_and_flap():
+    assert APP["pick_chain"]("bnb") == ("bnb", "fourmeme")
+    assert APP["pick_chain"]("bnb", "flap") == ("bnb", "flap")
+    assert APP["pick_chain"]("bnb", "ascend") == ("bnb", "fourmeme")
+    note = APP["chain_note"]("bnb", "flap")
+    assert "BNB Chain" in note and "Flap" in note and "people buy it with BNB" in note
+    t = CORE["task_thread"]("bnb", "fourmeme")
+    assert "four.meme" in t and "Four.meme, BNB Chain" in t and "ponsfamily.com" not in t
