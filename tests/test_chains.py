@@ -30,7 +30,7 @@ def test_default_is_robinhood_on_pons():
 
 
 def test_unknown_values_fall_back():
-    assert APP["pick_chain"]("solana", "pumpfun") == ("robinhood", "pons")
+    assert APP["pick_chain"]("tron", "sunpump") == ("robinhood", "pons")
     assert APP["pick_chain"]("elysium", "nope") == ("elysium", "ascend")
     assert APP["pick_chain"]("elysium", "montra") == ("elysium", "montra")
 
@@ -64,3 +64,12 @@ def test_bnb_chain_with_four_meme_and_flap():
     assert "BNB Chain" in note and "Flap" in note and "people buy it with BNB" in note
     t = CORE["task_thread"]("bnb", "fourmeme")
     assert "four.meme" in t and "Four.meme, BNB Chain" in t and "ponsfamily.com" not in t
+
+
+def test_solana_with_pumpfun_and_letsbonk():
+    assert APP["pick_chain"]("solana") == ("solana", "pumpfun")
+    assert APP["pick_chain"]("solana", "letsbonk") == ("solana", "letsbonk")
+    note = APP["chain_note"]("solana", "pumpfun")
+    assert "Solana" in note and "pump.fun" in note and "people buy it with SOL" in note
+    t = CORE["task_thread"]("solana", "letsbonk")
+    assert "letsbonk.fun" in t and "LetsBonk, Solana" in t and "ponsfamily.com" not in t

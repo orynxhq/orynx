@@ -324,3 +324,5 @@ html[data-mode="light"] .kotw-card{border-color:rgba(183,137,26,.35);background:
 @media (max-width:640px){.cp{font-size:12.5px;padding:6px 4px;gap:4px}.cp em{font-size:9.5px;padding:1px 4px}}
 @media (max-width:640px){.cp{white-space:nowrap;font-size:12px;padding:6px 2px}}
 @media (max-width:420px){.cp em{display:none}}
+/* four chains: a 2 x 2 grid on phones */
+@media (max-width:640px){.cp-opts{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;gap:2px;width:100%}.cp{border-radius:14px;font-size:13px;padding:8px 4px}.cp em{display:inline}}

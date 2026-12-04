@@ -889,6 +889,9 @@ CHAINS = {
     "bnb": {"label": "BNB Chain", "gas": "BNB", "pads": {"fourmeme": "Four.meme", "flap": "Flap"}, "pad": "fourmeme",
             "sites": {"fourmeme": "four.meme", "flap": "flap.sh"},
             "about": "BNB Chain (BSC), where BNB is the gas token and tokens graduate to PancakeSwap"},
+    "solana": {"label": "Solana", "gas": "SOL", "pads": {"pumpfun": "pump.fun", "letsbonk": "LetsBonk"}, "pad": "pumpfun",
+               "sites": {"pumpfun": "pump.fun", "letsbonk": "letsbonk.fun"},
+               "about": "Solana, where SOL is the gas token and launches start on a bonding curve"},
 }
 
 
