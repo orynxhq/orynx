@@ -28,7 +28,7 @@ header .wrap{height:62px;display:flex;align-items:center;justify-content:space-b
 .pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:999px;font:600 14px 'Instrument Sans',sans-serif;text-decoration:none;cursor:pointer;border:1px solid var(--line);background:none;color:var(--ink);white-space:nowrap}
 .pill.solid{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .pill:disabled{opacity:.4;cursor:not-allowed}
-.pill.gold{background:var(--acc);border-color:var(--acc);color:#1a1300}
+.pill.gold{background:var(--acc);border-color:var(--acc);color:var(--bg)}
 h1{font:400 clamp(30px,6vw,44px)/1.1 Michroma,sans-serif;margin:34px 0 10px;letter-spacing:-.01em}
 .lead{color:var(--muted);margin:0 0 22px;max-width:56ch}
 h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
@@ -38,7 +38,7 @@ h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
 .slots b{font:400 clamp(26px,5vw,34px) Michroma,sans-serif;font-variant-numeric:tabular-nums}
 .slots span{color:var(--muted);font-size:14px}
 .bar{height:12px;border-radius:999px;background:var(--card2);border:1px solid var(--line);overflow:hidden;margin-top:14px}
-.bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,#d97706,var(--acc));transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--acc);box-shadow:0 0 12px color-mix(in srgb,var(--acc) 50%,transparent);transition:width .8s cubic-bezier(.2,.8,.2,1)}
 .muted{color:var(--muted)}.small{font-size:13px}
 .field{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 .field input{flex:1;min-width:0;min-height:46px;border-radius:14px;border:1px solid var(--line);background:var(--card2);color:var(--ink);font:500 15px 'Instrument Sans',sans-serif;padding:0 14px}
