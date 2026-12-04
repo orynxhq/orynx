@@ -374,3 +374,43 @@ html[data-mode="light"] .sp-top b{color:#c2410c}
 .usage-head .sk{display:flex;justify-content:center}
 .usage-head p{text-align:center!important;margin:0 auto!important}
 @media (max-width:640px){.u-card{padding:14px 14px 13px!important}.u-ic{margin-bottom:10px}.u-card b{font-size:26px}.u-card span{margin-top:4px}}
+
+/* ---------- Liquid glass (phones): tab bar, header capsule, build orb ---------- */
+.lg-blob{display:none}
+@media (max-width:900px){
+  .tabbar{height:66px;border-radius:999px;padding:0 6px;border:1px solid rgba(255,255,255,.16);
+    background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04) 45%,rgba(255,255,255,.06));
+    -webkit-backdrop-filter:blur(14px) saturate(190%) brightness(1.08);backdrop-filter:blur(14px) saturate(190%) brightness(1.08);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.38),inset 0 -1px 0 rgba(255,255,255,.08),inset 0 0 22px rgba(255,255,255,.05),0 22px 50px -16px rgba(0,0,0,.85)}
+  .lg-refract .tabbar{backdrop-filter:url(#lgRefract) blur(10px) saturate(190%) brightness(1.08)}
+  .tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1px;
+    background:linear-gradient(115deg,rgba(255,255,255,.55),rgba(255,255,255,0) 30%,rgba(255,255,255,0) 70%,rgba(255,255,255,.3));
+    -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+  .tabbar a{position:relative;z-index:1;border-radius:999px;-webkit-tap-highlight-color:transparent}
+  .lg-blob{display:block;position:absolute;z-index:0;left:0;top:7px;height:52px;width:64px;border-radius:999px;pointer-events:none;opacity:0;
+    background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.26),rgba(255,255,255,.07) 55%,rgba(255,255,255,.12));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 -2px 6px rgba(255,255,255,.1),inset 0 0 0 1px rgba(255,255,255,.14),0 6px 18px -6px rgba(0,0,0,.6);
+    -webkit-backdrop-filter:blur(2px) saturate(220%) brightness(1.15);backdrop-filter:blur(2px) saturate(220%) brightness(1.15);
+    transition:transform .55s cubic-bezier(.34,1.56,.64,1),width .55s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+  .lg-blob.press{scale:1.08}
+  .lg-blob.drag{scale:1.12;box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 0 0 1px rgba(255,255,255,.22),0 12px 28px -8px rgba(0,0,0,.7)}
+  .tabbar a[aria-current="true"] svg{filter:none}
+  .tabbar a.go{position:relative;z-index:1;background:radial-gradient(circle at 35% 28%,#fff,#e9e9e9 55%,#cfcfcf);
+    box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -3px 6px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.35),0 8px 24px -6px rgba(255,255,255,.35),0 10px 20px -8px rgba(0,0,0,.6);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+  .tabbar a.go:active{transform:scale(.92)}
+  /* header capsule */
+  .hd-acts{border-color:rgba(255,255,255,.16)!important;background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.04))!important;
+    -webkit-backdrop-filter:blur(14px) saturate(190%);backdrop-filter:blur(14px) saturate(190%);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.06),0 10px 30px -12px rgba(0,0,0,.7)}
+  /* light mode glass */
+  html[data-mode="light"] .tabbar{border-color:rgba(0,0,0,.08);background:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.55));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(0,0,0,.04),0 22px 50px -18px rgba(0,0,0,.28)}
+  html[data-mode="light"] .lg-blob{background:radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.95),rgba(235,235,235,.6) 60%,rgba(255,255,255,.8));
+    box-shadow:inset 0 1px 0 #fff,inset 0 0 0 1px rgba(0,0,0,.06),0 6px 16px -6px rgba(0,0,0,.25)}
+  html[data-mode="light"] .tabbar a.go{background:radial-gradient(circle at 35% 28%,#3a3a3a,#111 60%,#000);box-shadow:inset 0 1px 1px rgba(255,255,255,.35),0 8px 20px -6px rgba(0,0,0,.45)}
+  html[data-mode="light"] .hd-acts{border-color:rgba(0,0,0,.08)!important;background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.55))!important;box-shadow:inset 0 1px 0 #fff,0 10px 24px -14px rgba(0,0,0,.25)}
+}
+@media (prefers-reduced-motion:reduce){.lg-blob{transition:opacity .2s}}
+@media (max-width:900px){.tabbar{touch-action:pan-y;-webkit-user-select:none;user-select:none}.tabbar a{-webkit-user-drag:none;-webkit-touch-callout:none}}
+@media (max-width:900px){.tabbar a.lg-hover{color:var(--paper)}.tabbar.lg-dragging a[aria-current="true"]:not(.lg-hover){color:var(--graphite)}}

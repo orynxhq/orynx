@@ -2091,6 +2091,11 @@ async def file_live_js():
     return _static("live.js", "application/javascript; charset=utf-8")
 
 
+@app.get("/glass.js")
+async def file_glass_js():
+    return _static("glass.js", "application/javascript; charset=utf-8")
+
+
 @app.get("/tidy.js")
 async def file_tidy_js():
     return _static("tidy.js", "application/javascript; charset=utf-8")
