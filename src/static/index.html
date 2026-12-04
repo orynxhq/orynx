@@ -30,7 +30,7 @@
 <script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
 <link rel="stylesheet" href="/app.css?v=41">
 <link rel="stylesheet" href="/light.css?v=5">
-<link rel="stylesheet" href="/tidy.css?v=12">
+<link rel="stylesheet" href="/tidy.css?v=14">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -264,12 +264,29 @@
     </div>
   </section>
 
+  <section class="band usage" data-page="home" aria-labelledby="usage-h">
+    <div class="shell">
+      <div class="usage-head">
+        <span class="sk">Since launch</span>
+        <h2 id="usage-h">Orynx so far</h2>
+        <p>Live counts from our own records and from Robinhood Chain.</p>
+      </div>
+      <div class="usage-row" id="usage" hidden></div>
+      <div class="supply" id="supply" hidden>
+        <div class="sp-top"><span>$ORYNX supply</span><b id="spPct">0%</b><span>burned for good</span></div>
+        <div class="sp-bar" role="img" id="spBar" aria-label="Share of $ORYNX supply burned"><i id="spFill"></i></div>
+        <div class="sp-key"><span><i class="k1"></i>Burned <b id="spBurn">0</b></span><span><i class="k2"></i>Everything else <b id="spRest">0</b></span><span class="sp-note">Bar to scale</span></div>
+      </div>
+    </div>
+  </section>
+
   <!-- launch page showcase is inserted above this line by showcase.py -->
   <section class="band flip" id="flip" data-page="home" aria-labelledby="flip-h">
     <div class="shell flip-in">
       <div class="flip-copy">
+        <span class="sk">Play</span>
         <h2 id="flip-h">Flip for your next launch</h2>
-        <p>Spin the coin with your finger or tap flip. Heads deals you an AI project, tails a meme coin. Like the idea? Build it in one tap.</p>
+        <p>Heads deals an AI project, tails a meme coin. Build it in one tap.</p>
         <div class="flip-res" id="flipRes" aria-live="polite">
           <span class="flip-side" id="flipSide">Ready when you are</span>
           <p class="flip-idea" id="flipIdea">Give the coin a spin to get your first idea.</p>
@@ -305,7 +322,7 @@
         <div>
           <span class="ca-live"><i></i>$ORYNX is live on pons</span>
           <h2>Get $ORYNX on pons</h2>
-          <p>Buy on pons with the official address below. Hold 1,000,000 $ORYNX and connect your wallet to unlock the full kit.</p>
+          <p>Hold 1,000,000 $ORYNX on Robinhood Chain to unlock the full kit on every chain.</p>
           <a class="ca-more" href="#hq">See what holders unlock →</a>
         </div>
         <div class="ca-box">
@@ -319,19 +336,9 @@
     </div>
   </section>
 
-  <section class="band usage" data-page="home" aria-labelledby="usage-h">
-    <div class="shell">
-      <div class="usage-head">
-        <h2 id="usage-h">Built on Orynx so far</h2>
-        <p>Counted live from our own records, no rounding up.</p>
-      </div>
-      <div class="usage-row" id="usage" hidden></div>
-    </div>
-  </section>
-
   <section class="band ba" data-page="home" aria-labelledby="ba-h">
     <div class="shell">
-      <div class="ba-head"><h2 id="ba-h">From one sentence to launch day</h2><p>Drag the line to see what Orynx builds from a single idea.</p></div>
+      <div class="ba-head"><span class="sk">Before and after</span><h2 id="ba-h">From one sentence to launch day</h2><p>Drag the line to compare.</p></div>
       <div class="ba-box" id="baBox">
         <div class="ba-before">
           <div class="ba-note"><span class="ba-tag">Meme coin</span><p>“A furnace that fires raw memes into finished ones.”</p><small>That's all you type.</small></div>
@@ -356,7 +363,7 @@
   <section class="fresh" id="fresh" data-page="home">
     <div class="shell">
       <div class="ex-head">
-        <div><span class="ca-live"><i></i>Live from the community</span><h2>Fresh kits from builders</h2><p>Real kits made on Orynx and shared by the people who built them. Yours could be next.</p></div>
+        <div><span class="ca-live"><i></i>Live from the community</span><h2>Fresh kits from builders</h2><p>Shared by the people who built them.</p></div>
         <a class="pill line" href="#community">See all</a>
       </div>
       <div class="gallery" id="freshGrid"></div>
@@ -448,8 +455,9 @@
     <div class="shell">
       <div class="hq-card">
         <div>
+          <span class="sk">For holders</span>
           <h2>Unlock HQ logos with $ORYNX</h2>
-          <p>Hold 1,000,000 $ORYNX to get logos in 2048 px, every logo style, and ten launch kits a day.</p>
+          <p>Hold 1,000,000 $ORYNX for the full set.</p>
           <div class="hq-perks"><span>2048 px HQ export</span><span>4 logo options at once</span><span>Mascot, Pixel and Minimal styles</span><span>10 kits a day</span></div>
           <a class="pill solid" href="#token">See what holders get</a>
         </div>
@@ -463,8 +471,9 @@
 
   <section class="light band" id="how" data-page="home">
     <div class="shell">
+      <span class="sk">Three steps</span>
       <h2>How it works</h2>
-      <p class="intro muted">Three steps from a rough idea to everything you need on launch day.</p>
+      <p class="intro muted">From a rough idea to launch day.</p>
       <div class="story">
       <ol class="steps" id="storySteps">
         <li><span class="n">1</span><h4>Describe your idea</h4><p>Pick AI project or meme coin, then describe it in one sentence.</p>
@@ -491,8 +500,9 @@
   <section class="band" id="kit" data-page="home">
     <div class="shell kit">
       <div>
+        <span class="sk">What you get</span>
         <h2>Everything for launch day, in one kit</h2>
-        <p style="color:var(--graphite);margin:0">AI projects get a clear product story. Meme coins get a mascot, lore and posts made to spread. Either way you launch with everything ready.</p>
+        <p style="color:var(--graphite);margin:0">A product story for AI projects, a mascot and lore for meme coins.</p>
         <p class="kit-eg">Grey lines show a real example kit for <b>Kiln $KILN</b>.</p>
       </div>
       <ul class="kitlist">
@@ -512,8 +522,9 @@
 
   <section class="band road" id="roadmap" data-page="home" aria-labelledby="road-h">
     <div class="shell">
+      <span class="sk">What is next</span>
       <h2 id="road-h">Roadmap</h2>
-      <p class="road-intro">What is live today and what we are building next. No dates until it ships.</p>
+      <p class="road-intro">Live today, and next up. No dates until it ships.</p>
       <div class="road-cols">
         <div class="road-col">
           <h3><i class="dot live"></i>Live now</h3>
@@ -753,7 +764,7 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=57"></script>
+<script src="/app.js?v=58"></script>
 <script src="/features.js?v=10" defer></script>
 <script src="/watch.js?v=5" defer></script>
 <script src="/menu.js?v=5" defer></script>

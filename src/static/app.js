@@ -1840,23 +1840,39 @@ loadQuota();
 // usage numbers: only real counters, a cell shows once it has something to say
 (() => {
   const row = $("usage"); if (!row) return;
-  fetch("/api/stats").then((r) => r.json()).then((s) => {
+  Promise.all([fetch("/api/stats").then((r) => r.json()), fetch("/api/burn").then((r) => r.json()).catch(() => null)]).then(([s, b]) => {
     const cells = [];
+    if (b && b.active && b.burned > 0) {
+      const sup = $("supply"), pct = b.percent || (b.burned / b.supply * 100);
+      if (sup) {
+        $("spPct").textContent = pct.toFixed(2) + "%";
+        $("spBurn").textContent = num(Math.round(b.burned));
+        $("spRest").textContent = num(Math.round(b.supply - b.burned));
+        $("spFill").style.width = Math.max(0.6, pct) + "%";
+        $("spBar").setAttribute("aria-label", `${pct.toFixed(2)}% of $ORYNX supply burned`);
+        sup.hidden = false;
+      }
+    }
     if (s.kits >= 10) cells.push([s.kits, "launch kits built", "kit"]);
     if (s.shared >= 3) cells.push([s.shared, "kits shared with the community", "share"]);
     if (s.sites >= 3) cells.push([s.sites, "mini sites published", "site"]);
     if (s.scans >= 10) cells.push([s.scans, "tokens scanned for red flags", "scan"]);
-    if (cells.length < 2) { row.closest("section").hidden = true; return; }
+    if (b && b.active && b.burned > 0) cells.splice(1, 0, [Math.round(b.burned), "$ORYNX burned for good", "burn"]);
+    cells.push([Object.keys(LAUNCH).length, "chains you can launch on", "chain"]);
+    if (cells.length < 3) { row.closest("section").hidden = true; return; }
+    const big = (v) => v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : num(v);
     const ICON = {
       kit: '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/>',
       share: '<circle cx="7" cy="12" r="2.5"/><circle cx="17" cy="6.5" r="2.5"/><circle cx="17" cy="17.5" r="2.5"/><path d="m9.2 10.8 5.6-3M9.2 13.2l5.6 3"/>',
       site: '<rect x="3.5" y="5" width="17" height="14" rx="2.5"/><path d="M3.5 9h17M7 7h.01M9.5 7h.01"/>',
       scan: '<path d="M12 3 5 6v5.5c0 4.3 3 7.7 7 9.5 4-1.8 7-5.2 7-9.5V6z"/><path d="M12 8v4.5M12 15.5h.01"/>',
+      chain: '<circle cx="6" cy="12" r="3"/><circle cx="18" cy="6" r="3"/><circle cx="18" cy="18" r="3"/><path d="M9 12h3l3-4.5M12 12l3 4.5"/>',
+      burn: '<path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2.6 1.4-4 2.5-5.2.4 1.6 1.2 2.6 2.3 3.2C11.4 8.6 11.2 5.7 12 3z"/>',
     };
     row.replaceChildren(...cells.map(([v, l, k]) => {
       const d = document.createElement("div"); d.className = "u-card u-" + k;
       const ic = document.createElement("i"); ic.className = "u-ic"; ic.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICON[k]}</svg>`;
-      const b = document.createElement("b"); b.textContent = num(v); b.dataset.to = v;
+      const b = document.createElement("b"); b.textContent = big(v); b.dataset.to = v;
       const sp = document.createElement("span"); sp.textContent = l; d.append(ic, b, sp); return d;
     }));
     row.classList.add("u-cards");
@@ -1867,7 +1883,7 @@ loadQuota();
         const t0 = performance.now();
         const step = (now) => {
           const k = Math.min(1, (now - t0) / 1200), e = 1 - Math.pow(1 - k, 3);
-          row.querySelectorAll("b").forEach((b) => { b.textContent = num(Math.round(+b.dataset.to * e)); });
+          row.querySelectorAll("b").forEach((b) => { b.textContent = big(Math.round(+b.dataset.to * e)); });
           if (k < 1) requestAnimationFrame(step);
         };
         requestAnimationFrame(step);
