@@ -457,3 +457,19 @@ html[data-mode="light"] .foot-big::before{border-top-color:rgba(0,0,0,.55);backg
 @media (min-width:901px){.hero-coin.has-mark{--hm:190px;margin-bottom:-10px}}
 .foot-bottom{position:relative;z-index:2}
 .hm-cv,.sp-hole canvas{will-change:transform}
+/* ---- page openings: one particle object, a big title, one line ---- */
+.pg-hero{position:relative;padding:clamp(18px,4vw,44px) 0 clamp(8px,2vw,20px);text-align:center;overflow:hidden}
+.pg-hero::before{content:"";position:absolute;left:50%;top:clamp(20px,5vw,40px);width:min(520px,120vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--paper) 7%,transparent),transparent);pointer-events:none}
+.pg-hero .shell{position:relative;display:flex;flex-direction:column;align-items:center}
+.pgh-scene{position:relative;width:clamp(150px,44vw,230px);aspect-ratio:1;margin:4px 0 clamp(10px,2vw,18px)}
+.pgh-cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:pan-y;cursor:grab;will-change:transform}
+.pg-hero .sk{margin-bottom:10px}
+.pg-hero h1{margin:0 0 12px;max-width:17ch;font-size:clamp(30px,7.6vw,58px);line-height:1.06;letter-spacing:-.02em;font-weight:500;text-wrap:balance}
+.pg-hero p{margin:0;max-width:46ch;color:var(--graphite);font-size:clamp(15px,3.9vw,17px);line-height:1.55;text-wrap:pretty}
+.pg-hero + .band{padding-top:clamp(20px,4vw,40px)}
+/* the old page headings are now said by the opening */
+#consult .cs-head,#scan .sc-head,#watch .wl-head>div:first-child,#dash .db-head,#faq .faq>h2:first-child,#token .shell.token>div:first-child{display:none}
+#token .shell.token{grid-template-columns:1fr}
+#watch .wl-head{justify-content:flex-end;min-height:0}
+/* scanner shield and other page icons in black and white */
+.st-ic,.st-ic.big{color:var(--paper)!important;background:color-mix(in srgb,var(--paper) 7%,transparent)!important;border-color:color-mix(in srgb,var(--paper) 20%,transparent)!important}

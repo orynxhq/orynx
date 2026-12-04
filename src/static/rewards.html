@@ -14,8 +14,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Michroma&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--card:#0c0c0e;--card2:#111114;--line:#232327;--ink:#fff;--muted:#9a9a9a;--dim:#6f6f6f;--acc:#f5c542;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--r:22px}
-html[data-mode="light"]{--bg:#f5f5f2;--card:#fff;--card2:#fafaf8;--line:#e2e2de;--ink:#0b0b0b;--muted:#5c5c58;--dim:#8a8a86;--acc:#b7891a;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;color-scheme:light}
+:root{--bg:#000;--card:#0c0c0e;--card2:#111114;--line:#232327;--ink:#fff;--muted:#9a9a9a;--dim:#6f6f6f;--acc:#fff;--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--r:22px}
+html[data-mode="light"]{--bg:#f5f5f2;--card:#fff;--card2:#fafaf8;--line:#e2e2de;--ink:#0b0b0b;--muted:#5c5c58;--dim:#8a8a86;--acc:#0b0b0b;--ok:#15803d;--warn:#b45309;--bad:#b91c1c;color-scheme:light}
 *{box-sizing:border-box}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.55 'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
@@ -69,6 +69,11 @@ h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
 .fine{color:var(--dim);font-size:13px;margin:22px 0 60px;line-height:1.6}
 .pill:focus-visible,.field input:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 @media (min-width:700px){.card{padding:26px 28px}.nums{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.pg-top{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center;padding-top:8px}
+.pg-top::before{content:"";position:absolute;left:50%;top:0;width:min(480px,110vw);aspect-ratio:1;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,color-mix(in srgb,var(--ink) 7%,transparent),transparent);pointer-events:none;z-index:-1}
+.pg-top h1{margin-top:6px}.pg-top .lead{margin-left:auto;margin-right:auto}
+.pgh-scene{position:relative;width:clamp(150px,42vw,210px);aspect-ratio:1;margin:10px 0 4px}
+.pgh-cv{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);touch-action:pan-y;cursor:grab}
 </style>
 </head>
 <body>
@@ -78,8 +83,9 @@ h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
 </div></header>
 
 <main class="wrap">
+  <div class="pg-top"><div class="pgh-scene" data-shape="gift" aria-hidden="true"></div>
   <h1>Rewards</h1>
-  <p class="lead">Build kits, invite friends and hold $ORYNX on Robinhood Chain. The first 50 people to finish a qualifying task get $2 in $ORYNX.</p>
+  <p class="lead">Build kits, invite friends and hold $ORYNX on Robinhood Chain. The first 50 people to finish a qualifying task get $2 in $ORYNX.</p></div>
 
   <section class="card slots" aria-labelledby="slots-h">
     <div class="row"><b id="slotsLabel">Slots left –/50</b><span id="slotsSub">Loading…</span></div>
@@ -251,5 +257,6 @@ h2{font:600 18px 'Instrument Sans',sans-serif;margin:0 0 12px}
   })();
 })();
 </script>
+<script src="/depth.js?v=4" defer></script>
 </body>
 </html>

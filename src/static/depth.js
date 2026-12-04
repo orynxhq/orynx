@@ -1,7 +1,9 @@
-// Depth: two particle scenes drawn on canvas, black and white only.
-//  1) Hero mark: the Orynx ring as a 3D cloud of particles. It sways, can be turned with a finger,
-//     and comes apart as the hero scrolls away.
-//  2) Burn hole: $ORYNX falls into a black hole in the supply card, with the burned total in the middle.
+// Depth: particle scenes drawn on canvas, black and white only.
+//  - Hero mark: the Orynx ring as a 3D cloud of particles (home).
+//  - Page scenes: one particle object at the top of every page (.pgh-scene[data-shape]).
+//  - Burn hole: $ORYNX falls into a black hole in the supply card.
+// Every scene sways, turns with a finger, comes apart as its section scrolls away,
+// and only draws while it is on screen.
 (() => {
   const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const light = () => document.documentElement.dataset.mode === "light";
@@ -9,11 +11,10 @@
   const LITE = (navigator.hardwareConcurrency || 4) <= 4 || (navigator.connection && navigator.connection.saveData);
   const n = (k) => Math.round(LITE ? k * 0.75 : k);
   let rnd = 7; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
+  const TAU = Math.PI * 2;
 
-  // run a draw loop only while the canvas is on screen and the tab is visible
   function loop(cv, draw) {
-    let on = false, raf = 0, t0 = performance.now();
-    let lastDraw = -1e9;
+    let on = false, raf = 0, lastDraw = -1e9; const t0 = performance.now();
     const tick = (now) => {
       raf = 0;
       if (now - lastDraw > 30 || still) { lastDraw = now; draw((now - t0) / 1000); } // about 30 fps is plenty for slow particles
@@ -25,84 +26,158 @@
     new MutationObserver(kick).observe(document.documentElement, { attributes: true, attributeFilter: ["data-mode"] });
     return kick;
   }
-  function fit(cv, w, h) {
-    cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR);
-    cv.style.width = w + "px"; cv.style.height = h + "px";
+  function fit(cv, w, h) { cv.width = Math.round(w * DPR); cv.height = Math.round(h * DPR); cv.style.width = w + "px"; cv.style.height = h + "px"; }
+
+  // ---------- point builders ----------
+  const pt = (x, y, z, nx, ny, nz, k) => ({ x, y, z, nx, ny, nz, k: k || 0, ph: rand() * TAU, dx: 0, dy: 0, dz: 0 });
+  function torus(out, cx, cy, cz, R, T, count, k, skip) {
+    for (let i = 0; i < count; i++) {
+      const u = rand() * TAU, v = rand() * TAU;
+      const x = cx + (R + T * Math.cos(v)) * Math.cos(u), y = cy + (R + T * Math.cos(v)) * Math.sin(u), z = cz + T * 1.4 * Math.sin(v);
+      if (skip && skip(x, y)) continue;
+      out.push(pt(x, y, z, Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v), k));
+    }
   }
-
-  // ---------- 1) hero mark ----------
-  (() => {
-    const box = document.querySelector(".hero-coin"); if (!box) return;
-    const cv = document.createElement("canvas"); cv.className = "hm-cv"; cv.setAttribute("aria-hidden", "true");
-    box.append(cv); box.classList.add("has-mark");
-    const ctx = cv.getContext("2d"); if (!ctx) return;
-    const P = []; // x,y,z, nx,ny,nz, scatter dx,dy,dz, kind (0 ring, 1 moon, 2 dust), phase
-    const R = 0.586, T = 0.105, MX = 0.414, MY = -0.414;
-    for (let i = 0; i < n(950); i++) { // ring: a torus with the moon's notch cut out
-      const u = rand() * Math.PI * 2, v = rand() * Math.PI * 2;
-      const x = (R + T * Math.cos(v)) * Math.cos(u), y = (R + T * Math.cos(v)) * Math.sin(u), z = T * 1.4 * Math.sin(v);
-      if (Math.hypot(x - MX, y - MY) < 0.3) continue;
-      P.push([x, y, z, Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v), 0, 0, 0, 0, rand() * 6]);
+  function orynxMark(out, s, cz, k) { // the logo: ring with a notch and a small moon in front
+    const R = 0.586 * s, T = 0.105 * s, MX = 0.414 * s, MY = -0.414 * s;
+    torus(out, 0, 0, cz, R, T, n(950 * Math.max(s, 0.35)), k, (x, y) => Math.hypot(x - MX, y - MY) < 0.3 * s);
+    torus(out, MX, MY, cz + 0.1 * s, 0.19 * s, 0.055 * s, n(250 * Math.max(s, 0.35)), k === 0 ? 1 : k);
+  }
+  // a flat icon drawn on a small canvas, extruded into a slab of particles
+  function extrude(out, paint, count, depth, k) {
+    const G = 96, c = document.createElement("canvas"); c.width = c.height = G;
+    const g = c.getContext("2d"); if (!g) return;
+    g.fillStyle = g.strokeStyle = "#fff"; g.lineCap = g.lineJoin = "round"; g.scale(G / 24, G / 24); paint(g);
+    const a = g.getImageData(0, 0, G, G).data, on = (x, y) => x >= 0 && y >= 0 && x < G && y < G && a[(y * G + x) * 4 + 3] > 128;
+    const fill = [], edge = [];
+    for (let y = 0; y < G; y++) for (let x = 0; x < G; x++) if (on(x, y)) (on(x - 1, y) && on(x + 1, y) && on(x, y - 1) && on(x, y + 1) ? fill : edge).push([x, y]);
+    if (!fill.length || !edge.length) return;
+    const X = (v) => v / (G / 2) - 1;
+    for (let i = 0; i < count; i++) {
+      if (rand() < 0.5) {
+        const [x, y] = fill[(rand() * fill.length) | 0], f = rand() < 0.5 ? 1 : -1;
+        out.push(pt(X(x + rand()), X(y + rand()), f * depth, 0, 0, f, k));
+      } else {
+        const [x, y] = edge[(rand() * edge.length) | 0];
+        const gx = (on(x + 1, y) ? 1 : 0) - (on(x - 1, y) ? 1 : 0), gy = (on(x, y + 1) ? 1 : 0) - (on(x, y - 1) ? 1 : 0);
+        const l = Math.hypot(gx, gy) || 1;
+        out.push(pt(X(x + rand()), X(y + rand()), (rand() * 2 - 1) * depth, -gx / l, -gy / l, 0, k));
+      }
     }
-    for (let i = 0; i < n(250); i++) { // moon: a small torus sitting a little in front
-      const u = rand() * Math.PI * 2, v = rand() * Math.PI * 2, r = 0.19, t = 0.055;
-      const x = MX + (r + t * Math.cos(v)) * Math.cos(u), y = MY + (r + t * Math.cos(v)) * Math.sin(u), z = 0.1 + t * 1.4 * Math.sin(v);
-      P.push([x, y, z, Math.cos(v) * Math.cos(u), Math.cos(v) * Math.sin(u), Math.sin(v), 0, 0, 0, 1, rand() * 6]);
-    }
-    for (let i = 0; i < n(160); i++) { // dust on a tilted orbit
-      const a = rand() * Math.PI * 2, r = 0.82 + rand() * 0.34;
-      P.push([Math.cos(a) * r, (rand() - 0.5) * 0.12, Math.sin(a) * r, 0, 0, 1, 0, 0, 0, 2, a]);
-    }
-    for (const p of P) { const a = rand() * Math.PI * 2, b = Math.acos(2 * rand() - 1), s = 0.6 + rand() * 1.4; p[6] = Math.sin(b) * Math.cos(a) * s; p[7] = Math.sin(b) * Math.sin(a) * s; p[8] = Math.cos(b) * s; }
+  }
+  function dust(out, count, r0, r1) {
+    for (let i = 0; i < count; i++) { const a = rand() * TAU, r = r0 + rand() * (r1 - r0); const p = pt(0, (rand() - 0.5) * 0.12, 0, 0, 0, 1, 2); p.a = a; p.r = r; out.push(p); }
+  }
+  const scatterDirs = (P) => { for (const p of P) { const a = rand() * TAU, b = Math.acos(2 * rand() - 1), s = 0.6 + rand() * 1.4; p.dx = Math.sin(b) * Math.cos(a) * s; p.dy = Math.sin(b) * Math.sin(a) * s; p.dz = Math.cos(b) * s; } };
+  const icon = (paint, depth) => () => { const P = []; extrude(P, paint, n(1300), depth); dust(P, n(120), 1.0, 1.25); return { P }; };
 
-    let W = 0, H = 0, S = 0;
-    const size = () => { const b = box.getBoundingClientRect().width || 120; S = b; W = H = Math.round(b * 1.7); fit(cv, W, H); };
-    size(); addEventListener("resize", () => { size(); kick(); }, { passive: true });
+  // kinds: 0 surface, 1 bright surface, 2 twinkling dust on an orbit, 3 dim surface, 4 radar, 5 galaxy
+  const SHAPES = {
+    mark() { const P = []; orynxMark(P, 1, 0, 0); dust(P, n(160), 0.82, 1.16); return { P }; },
+    galaxy() {
+      const P = [];
+      for (let i = 0; i < n(1100); i++) { // two spiral arms
+        const arm = i % 2, t = Math.pow(rand(), 0.7), r = 0.2 + t * 0.95, a = arm * Math.PI + t * 4.2 + (rand() - 0.5) * (0.55 - t * 0.25);
+        const p = pt(0, 0, (rand() - 0.5) * 0.08 * (1.2 - t), 0, 0, 1, 5); p.a = a; p.r = r; P.push(p);
+      }
+      orynxMark(P, 0.32, 0.02, 1);
+      return { P, pitch: -1.0, sway: 0.35 };
+    },
+    coin() {
+      const P = [], R = 0.86, D = 0.12;
+      for (let i = 0; i < n(650); i++) { const a = rand() * TAU, r = R * Math.sqrt(rand()), f = rand() < 0.5 ? 1 : -1; P.push(pt(Math.cos(a) * r, Math.sin(a) * r, f * D, 0, 0, f, 3)); }
+      for (let i = 0; i < n(420); i++) { const a = rand() * TAU; P.push(pt(Math.cos(a) * R, Math.sin(a) * R, (rand() * 2 - 1) * D, Math.cos(a), Math.sin(a), 0, 0)); }
+      orynxMark(P, 0.62, D + 0.03, 1);
+      const back = []; orynxMark(back, 0.62, 0, 1); for (const p of back) { p.z = -p.z - D - 0.03; p.nz = -p.nz; P.push(p); }
+      dust(P, n(110), 1.05, 1.3);
+      return { P, spinRate: 0.7 };
+    },
+    chat: icon((g) => {
+      g.beginPath(); g.moveTo(6.5, 3.5); g.lineTo(17.5, 3.5); g.quadraticCurveTo(20.5, 3.5, 20.5, 6.5); g.lineTo(20.5, 13); g.quadraticCurveTo(20.5, 16, 17.5, 16);
+      g.lineTo(10.5, 16); g.lineTo(6, 20.3); g.lineTo(6, 16); g.quadraticCurveTo(3.5, 15.8, 3.5, 13); g.lineTo(3.5, 6.5); g.quadraticCurveTo(3.5, 3.5, 6.5, 3.5); g.fill();
+      g.globalCompositeOperation = "destination-out"; for (const x of [8.5, 12, 15.5]) { g.beginPath(); g.arc(x, 9.8, 1.25, 0, TAU); g.fill(); }
+    }, 0.16),
+    shield: icon((g) => {
+      g.fill(new Path2D("M12 2.3l8.2 3.3v6.2c0 5-3.5 8.8-8.2 10.1C7.3 20.6 3.8 16.8 3.8 11.8V5.6z"));
+      g.globalCompositeOperation = "destination-out"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(12, 7.6); g.lineTo(12, 12.6); g.stroke();
+      g.beginPath(); g.arc(12, 16.2, 1.35, 0, TAU); g.fill();
+    }, 0.17),
+    bars: icon((g) => { for (const [x, y, h] of [[3.5, 13, 7.5], [9.9, 8.5, 12], [16.3, 3.5, 17]]) g.fillRect(x, y, 4.2, h); }, 0.2),
+    question: icon((g) => {
+      g.lineWidth = 3.2; g.beginPath(); g.moveTo(8, 8.2); g.bezierCurveTo(8, 3.4, 16.4, 3.2, 16.2, 8.2); g.bezierCurveTo(16.1, 11, 12.2, 11.3, 12.2, 14.6); g.stroke();
+      g.beginPath(); g.arc(12.2, 19.4, 1.9, 0, TAU); g.fill();
+    }, 0.17),
+    gift: icon((g) => {
+      g.fillRect(4, 10, 16, 10.5); g.fillRect(3, 7, 18, 3.6);
+      g.globalCompositeOperation = "destination-out"; g.fillRect(11, 6.5, 2, 15); g.fillRect(2, 10.2, 20, 0.9);
+      g.globalCompositeOperation = "source-over"; g.lineWidth = 1.8; g.beginPath(); g.moveTo(12, 6.6); g.bezierCurveTo(9, 1.5, 5.2, 4.6, 8.5, 6.6); g.moveTo(12, 6.6); g.bezierCurveTo(15, 1.5, 18.8, 4.6, 15.5, 6.6); g.stroke();
+    }, 0.18),
+    radar() {
+      const P = [];
+      for (const r of [0.32, 0.6, 0.9]) for (let i = 0; i < n(r * 420); i++) { const a = rand() * TAU, p = pt(Math.cos(a) * r, Math.sin(a) * r, (rand() - 0.5) * 0.03, 0, 0, 1, 4); p.a = a; P.push(p); }
+      for (let i = 0; i < n(500); i++) { const a = rand() * TAU, r = Math.sqrt(rand()) * 0.9, p = pt(Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, 1, 4); p.a = a; p.faint = 1; P.push(p); }
+      for (let b = 0; b < 6; b++) { const a = rand() * TAU, r = 0.25 + rand() * 0.6; for (let i = 0; i < 26; i++) { const q = rand() * TAU, s = rand() * 0.045, p = pt(Math.cos(a) * r + Math.cos(q) * s, Math.sin(a) * r + Math.sin(q) * s, 0.02, 0, 0, 1, 4); p.a = a; p.blip = 1; P.push(p); } }
+      return { P, pitch: -0.95, sway: 0.3 };
+    },
+  };
 
-    // turn with a finger or the mouse (horizontal), vertical swipes still scroll the page
-    let spin = 0, vel = 0, drag = null;
+  // ---------- one scene ----------
+  const LGT = [-0.45, -0.6, 0.66];
+  function scene(box, shape, o) {
+    const def = SHAPES[shape] && SHAPES[shape](); if (!def || !def.P.length) return;
+    const P = def.P; scatterDirs(P);
+    const cv = document.createElement("canvas"); cv.className = o.cls; cv.setAttribute("aria-hidden", "true");
+    box.append(cv); const ctx = cv.getContext("2d"); if (!ctx) return;
+    let W = 0, S = 0;
+    const size = () => { const w = box.getBoundingClientRect().width; if (!w) return; S = w; W = Math.round(S * o.mul); fit(cv, W, W); };
+    size();
+    let spin = 0, vel = 0, drag = null, scatter = 0;
     cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, s: spin }; vel = 0; });
     addEventListener("pointermove", (e) => { if (!drag) return; const ns = drag.s + (e.clientX - drag.x) / 60; vel = ns - spin; spin = ns; kick(); }, { passive: true });
     const stop = () => { drag = null; }; addEventListener("pointerup", stop); addEventListener("pointercancel", stop);
+    const sec = o.section || box;
+    addEventListener("scroll", () => { const r = sec.getBoundingClientRect(); const s = Math.max(0, Math.min(1, -r.top / 420)); if (Math.abs(s - scatter) > 0.001) { scatter = s; kick(); } }, { passive: true });
+    addEventListener("resize", () => { size(); kick(); }, { passive: true });
+    const pitch0 = def.pitch != null ? def.pitch : -0.32, sway = def.sway != null ? def.sway : 0.75;
 
-    const hero = document.querySelector(".hero");
-    let scatter = 0;
-    addEventListener("scroll", () => { const r = hero.getBoundingClientRect(); const s = Math.max(0, Math.min(1, -r.top / 420)); if (Math.abs(s - scatter) > 0.001) { scatter = s; kick(); } }, { passive: true });
-
-    const L = [-0.45, -0.6, 0.66]; // light from the top left, toward the viewer
     const kick = loop(cv, (t) => {
+      if (!S) { size(); if (!S) return; } // pages start hidden, size once they show
       if (!drag) { spin += vel; vel *= 0.94; }
-      const yaw = Math.sin(t * 0.45) * 0.75 + spin, pitch = -0.32 + Math.sin(t * 0.3) * 0.08;
+      const yaw = (def.spinRate ? t * def.spinRate : Math.sin(t * 0.45) * sway) + spin, pitch = pitch0 + Math.sin(t * 0.3) * 0.08;
       const cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
-      const dark = !light(), sc = S * 0.62 * DPR, cx = W * DPR / 2, cyy = H * DPR / 2, f = 3.2;
-      const k = scatter * scatter * (3 - 2 * scatter);
+      const dark = !light(), sc = S * 0.62 * DPR, cx = W * DPR / 2, f = 3.2, kk = scatter * scatter * (3 - 2 * scatter);
+      const sweep = (t * 1.6) % TAU, gal = t * 0.12;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       ctx.fillStyle = dark ? "#fff" : "#0b0b0b";
       for (const p of P) {
-        let x = p[0], y = p[1], z = p[2];
-        if (p[9] === 2) { const a = p[10] + t * 0.25, r = Math.hypot(x, z); x = Math.cos(a) * r; z = Math.sin(a) * r; }
-        x += p[6] * k; y += p[7] * k; z += p[8] * k;
-        // rotate: yaw around y, then pitch around x
-        let X = x * cy + z * sy, Z = -x * sy + z * cy;
-        let Y = y * cp - Z * sp; Z = y * sp + Z * cp;
-        const s = f / (f - Z), px = cx + X * s * sc, py = cyy + Y * s * sc;
-        let lum;
-        if (p[9] === 2) lum = 0.35 + 0.45 * Math.abs(Math.sin(t * 2 + p[10] * 7));
-        else {
-          let nx = p[3] * cy + p[5] * sy, nz = -p[3] * sy + p[5] * cy, ny = p[4] * cp - nz * sp; nz = p[4] * sp + nz * cp;
-          lum = 0.28 + 0.72 * Math.max(0, nx * L[0] + ny * L[1] + nz * L[2]);
-          if (p[9] === 1) lum = Math.min(1, lum * 0.85 + 0.1);
+        let x = p.x, y = p.y, z = p.z, lum;
+        if (p.k === 2) { const a = p.a + t * 0.25; x = Math.cos(a) * p.r; z = Math.sin(a) * p.r; lum = 0.35 + 0.45 * Math.abs(Math.sin(t * 2 + p.ph)); }
+        else if (p.k === 5) { const a = p.a + gal / Math.max(0.35, p.r); x = Math.cos(a) * p.r; y = Math.sin(a) * p.r; lum = (0.3 + 0.6 * (1 - p.r * 0.55)) * (0.75 + 0.25 * Math.sin(t * 1.5 + p.ph)); }
+        else if (p.k === 4) { const d = (sweep - p.a + TAU * 4) % TAU, glow = Math.exp(-d * 2.2); lum = p.blip ? 0.15 + 0.85 * Math.exp(-d * 1.1) : p.faint ? glow * 0.55 : 0.22 + 0.7 * glow; }
+        x += p.dx * kk; y += p.dy * kk; z += p.dz * kk;
+        const X = x * cy + z * sy; let Z = -x * sy + z * cy; const Y = y * cp - Z * sp; Z = y * sp + Z * cp;
+        const s = f / (f - Z);
+        if (lum === undefined) {
+          const nx = p.nx * cy + p.nz * sy; let nz = -p.nx * sy + p.nz * cy; const ny = p.ny * cp - nz * sp; nz = p.ny * sp + nz * cp;
+          lum = 0.26 + 0.74 * Math.max(0, nx * LGT[0] + ny * LGT[1] + nz * LGT[2]);
+          if (p.k === 1) lum = Math.min(1, lum * 0.8 + 0.25); else if (p.k === 3) lum *= 0.42;
         }
-        const a = lum * (0.55 + 0.45 * Math.min(1, s)) * (1 - k * 0.85) * (dark ? 0.9 : 1);
-        if (a < 0.02) continue;
-        const d = (p[9] === 2 ? 1 : 1.2) * s * DPR;
-        ctx.globalAlpha = a; ctx.fillRect(px - d / 2, py - d / 2, d, d);
+        const a = lum * (0.55 + 0.45 * Math.min(1, s)) * (1 - kk * 0.85) * (dark ? 0.92 : 1);
+        if (a < 0.025) continue;
+        const d = (p.k === 2 ? 1 : 1.2) * s * DPR;
+        ctx.globalAlpha = a; ctx.fillRect(cx + X * s * sc - d / 2, cx + Y * s * sc - d / 2, d, d);
       }
       ctx.globalAlpha = 1;
     });
-  })();
+    // a page that was hidden at load gets sized when it opens
+    new IntersectionObserver(([e]) => { if (e.isIntersecting && !S) { size(); kick(); } }).observe(box);
+  }
 
-  // ---------- 2) burn hole ----------
+  const hb = document.querySelector(".hero-coin");
+  if (hb) { hb.classList.add("has-mark"); scene(hb, "mark", { cls: "hm-cv", mul: 1.7, section: document.querySelector(".hero") }); }
+  document.querySelectorAll(".pgh-scene[data-shape]").forEach((el) => scene(el, el.dataset.shape, { cls: "pgh-cv", mul: 1.5, section: el.closest("section") || el }));
+
+  // ---------- burn hole ----------
   (() => {
     const sup = document.getElementById("supply"); if (!sup) return;
     const wrap = document.createElement("div"); wrap.className = "sp-hole";
@@ -110,12 +185,12 @@
     sup.prepend(wrap);
     const cv = wrap.querySelector("canvas"), ctx = cv.getContext("2d"); if (!ctx) return;
     const src = document.getElementById("spBurn");
-    const big = (n) => n >= 1e6 ? (n / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : n.toLocaleString("en-US");
-    const show = () => { const n = +String(src.textContent).replace(/[^0-9]/g, ""); if (n) document.getElementById("spHoleNum").textContent = big(n); };
+    const big = (v) => v >= 1e6 ? (v / 1e6).toFixed(1).replace(/\.0$/, "") + "M" : v.toLocaleString("en-US");
+    const show = () => { const v = +String(src.textContent).replace(/[^0-9]/g, ""); if (v) document.getElementById("spHoleNum").textContent = big(v); };
     new MutationObserver(show).observe(src, { childList: true, characterData: true, subtree: true }); show();
 
     const N = n(640), P = [];
-    const spawn = (p, fresh) => { p.r = fresh ? 0.32 + rand() * 0.7 : 0.95 + rand() * 0.1; p.a = rand() * Math.PI * 2; p.h = (rand() - 0.5) * 0.05; p.w = 0.6 + rand() * 0.8; return p; };
+    const spawn = (p, fresh) => { p.r = fresh ? 0.32 + rand() * 0.7 : 0.95 + rand() * 0.1; p.a = rand() * TAU; p.h = (rand() - 0.5) * 0.05; p.w = 0.6 + rand() * 0.8; return p; };
     for (let i = 0; i < N; i++) P.push(spawn({}, true));
     let W = 0, H = 0;
     const size = () => { W = Math.round(wrap.getBoundingClientRect().width || 320); H = Math.round(Math.min(260, Math.max(190, W * 0.5))); fit(cv, W, H); };
@@ -143,7 +218,6 @@
         ctx.globalAlpha = 1;
       };
       draw(true);
-      // the hole, with a thin bright ring around it
       ctx.globalCompositeOperation = "source-over";
       const g = ctx.createRadialGradient(cx, cy, hole * 0.9, cx, cy, hole * 1.9);
       g.addColorStop(0, `rgba(${c},${dark ? 0.22 : 0.16})`); g.addColorStop(1, `rgba(${c},0)`);
