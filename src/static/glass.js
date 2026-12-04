@@ -96,3 +96,57 @@
   bar.addEventListener("pointerup", end);
   bar.addEventListener("pointercancel", end);
 })();
+
+// 3D tilt: the example launch card leans with the pointer, with scroll on phones,
+// and small cards lean toward a finger press.
+(() => {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const BIG = "[data-tilt]", SMALL = ".lps-pts li, .u-card";
+  const set = (el, x, y, max) => {
+    el.style.setProperty("--rx", (-y * max).toFixed(2) + "deg");
+    el.style.setProperty("--ry", (x * max).toFixed(2) + "deg");
+    el.style.setProperty("--gx", (50 + x * 60).toFixed(1) + "%");
+    el.style.setProperty("--gy", (50 + y * 60).toFixed(1) + "%");
+  };
+  const at = (el, e) => { const r = el.getBoundingClientRect(); return [Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1))]; };
+  let cur = null, held = null;
+  const rest = (el) => { if (!el) return; el.classList.remove("tilting"); set(el, 0, 0, 0); if (el.matches(BIG)) scrollTilt(); };
+  document.addEventListener("pointermove", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const el = e.target.closest(BIG + "," + SMALL);
+    if (cur && cur !== el) { rest(cur); cur = null; }
+    if (!el) return;
+    cur = el; el.classList.add("tilting");
+    const [x, y] = at(el, e); set(el, x, y, el.matches(BIG) ? 14 : 6);
+  }, { passive: true });
+  document.addEventListener("pointerdown", (e) => {
+    if (e.pointerType === "mouse") return;
+    const el = e.target.closest(BIG + "," + SMALL); if (!el) return;
+    held = el; const [x, y] = at(el, e); set(el, x, y, el.matches(BIG) ? 12 : 7);
+  }, { passive: true });
+  const up = () => { if (held) { const el = held; held = null; setTimeout(() => rest(el), 90); } };
+  addEventListener("pointerup", up, { passive: true });
+  addEventListener("pointercancel", up, { passive: true });
+
+  // phones: the card rocks gently as it scrolls through the screen
+  const touch = matchMedia("(hover: none)").matches;
+  let ticking = false;
+  function scrollTilt() {
+    if (!touch) return;
+    const vh = innerHeight;
+    document.querySelectorAll(BIG).forEach((el) => {
+      if (el === held || !el.offsetParent) return;
+      const r = el.getBoundingClientRect(); if (r.bottom < 0 || r.top > vh) return;
+      const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / (vh / 2)));
+      el.style.setProperty("--rx", (p * 10).toFixed(2) + "deg");
+      el.style.setProperty("--ry", (p * -4).toFixed(2) + "deg");
+      el.style.setProperty("--gx", (40 - p * 30).toFixed(1) + "%");
+      el.style.setProperty("--gy", (20 + p * 40).toFixed(1) + "%");
+    });
+  }
+  if (touch) {
+    addEventListener("scroll", () => { if (!ticking) { ticking = true; requestAnimationFrame(() => { ticking = false; scrollTilt(); }); } }, { passive: true });
+    document.addEventListener("change", (e) => { if (e.target.name === "lpsTab") requestAnimationFrame(scrollTilt); });
+    requestAnimationFrame(scrollTilt);
+  }
+})();

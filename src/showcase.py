@@ -76,6 +76,34 @@ SHOWCASE = """
 .lps-top img{width:84px;height:84px;border-radius:24%;flex:none;border:1px solid #2c2c2c;object-fit:cover;background:#151515}
 .lps-soon{border:1px dashed #333;border-radius:12px;padding:12px 14px;font-size:13px;color:#bdbdbd}
 @media (max-width:560px){.lps-top img{width:68px;height:68px}.lps-tabs{display:flex}.lps-tabs label{flex:1;text-align:center;padding:8px 6px;font-size:12px}}
+.tk-wrap{perspective:1000px;padding:6px 0}
+.tk{--rx:0deg;--ry:0deg;--gx:30%;--gy:0%;position:relative;display:grid;gap:14px;padding:22px;border-radius:28px;color:#fff;transform-style:preserve-3d;transform:rotateX(var(--rx)) rotateY(var(--ry));transition:transform .6s cubic-bezier(.2,.8,.2,1);background:radial-gradient(110% 80% at 0% 0%,rgba(74,222,128,.16),transparent 55%),linear-gradient(165deg,#161616,#050505 70%);border:1px solid rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 50px 90px -50px #000,0 30px 100px -50px rgba(74,222,128,.5);will-change:transform}
+.tk.tilting{transition:transform .12s linear}
+.tk-glare{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--gx) var(--gy),rgba(255,255,255,.2),transparent 50%);mix-blend-mode:screen;transform:translateZ(2px)}
+.tk-top{display:flex;gap:14px;align-items:center;transform:translateZ(46px)}
+.tk-top svg,.tk-top img{width:72px;height:72px;border-radius:22px;flex:none;border:1px solid rgba(255,255,255,.14);object-fit:cover;background:#151515;box-shadow:0 18px 30px -12px rgba(0,0,0,.9)}
+.tk-id{flex:1;min-width:0}
+.tk-id b{display:block;font-family:var(--display);font-weight:400;font-size:24px;line-height:1.15}
+.tk-id code{font:600 13px var(--body);color:#9a9a9a;letter-spacing:.06em}
+.tk-st{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;font:600 12px var(--body);padding:5px 10px;border-radius:999px;border:1px solid #333;color:#ccc}
+.tk-st i{width:7px;height:7px;border-radius:50%;background:#777}
+.tk-st.on{border-color:rgba(74,222,128,.4);color:#d8ffd8;background:rgba(74,222,128,.08)}
+.tk-st.on i{background:#4ade80;box-shadow:0 0 8px #4ade80}
+.tk-tag{margin:0;font-size:16px;color:#eee;transform:translateZ(24px)}
+.tk-ca{display:flex;align-items:center;gap:8px;padding:7px 7px 7px 14px;border-radius:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);transform:translateZ(18px)}
+.tk-ca code{flex:1;font:13px ui-monospace,Menlo,monospace;color:#ddd}
+.tk-ca span{font:600 12px var(--body);padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.1)}
+.tk-ca.soon{border-style:dashed}.tk-ca.soon code{color:#999;font-family:var(--body);padding:5px 0}
+.tk-buy{display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:999px;background:#fff;color:#000;font:600 15px var(--body);transform:translateZ(34px);box-shadow:0 16px 30px -14px rgba(255,255,255,.5)}
+.tk-buy.off{background:rgba(255,255,255,.08);color:#bbb;box-shadow:none;border:1px solid rgba(255,255,255,.12)}
+.tk-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:12px;color:#8a8a8a;transform:translateZ(10px)}
+.tk-foot>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tk-soc{display:flex;gap:6px}
+.tk-soc svg{width:30px;height:30px;padding:7px;border-radius:50%;border:1px solid rgba(255,255,255,.14);color:#ddd}
+.tk-note{margin:12px 0 0;text-align:center;font-size:12.5px;color:var(--graphite)}
+#lpsT1:checked~.lps-p2,#lpsT2:checked~.lps-p1{display:none}
+@media (max-width:560px){.tk{padding:18px;gap:12px;border-radius:24px}.tk-top svg,.tk-top img{width:60px;height:60px;border-radius:18px}.tk-id b{font-size:21px}}
+@media (prefers-reduced-motion:reduce){.tk{transform:none!important}}
 </style>
 <section class="band lps" id="launchpage" data-page="home">
   <div class="shell">
@@ -94,27 +122,28 @@ SHOWCASE = """
       </div>
       <div class="lps-demo">
         <input type="radio" name="lpsTab" id="lpsT1" checked><input type="radio" name="lpsTab" id="lpsT2">
-        <div class="lps-tabs" role="tablist"><label for="lpsT1">Meme coin · Live</label><label for="lpsT2">AI project · Launching soon</label></div>
-        <div class="lps-phone lps-p1" aria-label="Example launch page, meme coin">
-          <div class="lps-bar"><i></i><i></i><i></i><span class="lps-url">orynxai.xyz/k/night-frog</span><span class="lps-ex">Example</span></div>
-          <div class="lps-body">
-            <div class="lps-top">""" + LOGO_FROG + """<div><div class="lps-chips"><span class="on">● Live on pons</span><span>Meme coin</span></div><b>Night Frog</b><code>$NFROG</code></div></div>
-            <p class="lps-tag">Only trades at 3am. Never misses.</p>
-            <div class="lps-ca"><code>0x3a7f…example…e91c</code><span>Copy</span></div>
-            <div class="lps-btns"><span class="s">Buy on pons</span><span>View on explorer</span></div>
-            <div class="lps-soc"><span>𝕏 X</span><span>Telegram</span><span>Website</span></div>
-            <div class="lps-about"><b>Lore</b>The frog wakes at 3am, checks one chart, makes one trade, then goes back to sleep.</div>
+        <div class="lps-tabs" role="tablist"><label for="lpsT1">Meme coin, live</label><label for="lpsT2">AI project, soon</label></div>
+        <div class="tk-wrap lps-p1">
+          <div class="tk" data-tilt aria-label="Example launch page for a meme coin">
+            <i class="tk-glare" aria-hidden="true"></i>
+            <div class="tk-top">""" + LOGO_FROG + """<div class="tk-id"><b>Night Frog</b><code>$NFROG</code></div><span class="tk-st on"><i></i>Live</span></div>
+            <p class="tk-tag">Only trades at 3am. Never misses.</p>
+            <div class="tk-ca"><code>0x3a7f…e91c</code><span>Copy</span></div>
+            <div class="tk-buy">Buy on pons</div>
+            <div class="tk-foot"><span>orynxai.xyz/k/night-frog</span><span class="tk-soc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></span></div>
           </div>
+          <p class="tk-note">Example launch page. Tilt it.</p>
         </div>
-        <div class="lps-phone lps-p2" aria-label="Example launch page, AI project">
-          <div class="lps-bar"><i></i><i></i><i></i><span class="lps-url">orynxai.xyz/k/27aa7e70067c</span><span class="lps-ex">Example</span></div>
-          <div class="lps-body">
-            <div class="lps-top"><img src="/api/gallery/logo/27aa7e70067c" alt="Clause logo" loading="lazy"><div><div class="lps-chips"><span>Launching soon</span><span>AI project</span></div><b>Clause</b><code>$CLAUSE</code></div></div>
-            <p class="lps-tag">Read the contract before it reads your wallet.</p>
-            <div class="lps-soon">The contract address appears here the moment the token goes live on pons.</div>
-            <div class="lps-soc"><span>𝕏 X</span><span>Telegram</span></div>
-            <div class="lps-about"><b>Key features</b>Paste any token contract and the agent explains what it can really do: mint, pause, blacklist, tax, in plain words.</div>
+        <div class="tk-wrap lps-p2">
+          <div class="tk" data-tilt aria-label="Example launch page for an AI project">
+            <i class="tk-glare" aria-hidden="true"></i>
+            <div class="tk-top"><img src="/api/gallery/logo/27aa7e70067c" alt="Clause logo" loading="lazy"><div class="tk-id"><b>Clause</b><code>$CLAUSE</code></div><span class="tk-st"><i></i>Soon</span></div>
+            <p class="tk-tag">Read the contract before it reads your wallet.</p>
+            <div class="tk-ca soon"><code>CA appears at launch</code></div>
+            <div class="tk-buy off">Opens on pons at launch</div>
+            <div class="tk-foot"><span>orynxai.xyz/k/27aa7e70067c</span><span class="tk-soc"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4l16 16M20 4L4 20" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 4L3 11l6 2 2 6 3-4 5 4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></span></div>
           </div>
+          <p class="tk-note">Example launch page. Tilt it.</p>
         </div>
       </div>
     </div>

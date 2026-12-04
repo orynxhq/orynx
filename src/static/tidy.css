@@ -414,3 +414,6 @@ html[data-mode="light"] .sp-top b{color:#c2410c}
 @media (prefers-reduced-motion:reduce){.lg-blob{transition:opacity .2s}}
 @media (max-width:900px){.tabbar{touch-action:pan-y;-webkit-user-select:none;user-select:none}.tabbar a{-webkit-user-drag:none;-webkit-touch-callout:none}}
 @media (max-width:900px){.tabbar a.lg-hover{color:var(--paper)}.tabbar.lg-dragging a[aria-current="true"]:not(.lg-hover){color:var(--graphite)}}
+.lps-pts li,.u-card{transform:perspective(700px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .45s cubic-bezier(.2,.8,.2,1),border-color .2s}
+.lps-pts li.tilting,.u-card.tilting{transition:transform .12s linear,border-color .2s}
+@media (prefers-reduced-motion:reduce){.lps-pts li,.u-card{transform:none}}
