@@ -326,3 +326,17 @@ html[data-mode="light"] .kotw-card{border-color:rgba(183,137,26,.35);background:
 @media (max-width:420px){.cp em{display:none}}
 /* four chains: a 2 x 2 grid on phones */
 @media (max-width:640px){.cp-opts{display:grid;grid-template-columns:1fr 1fr;border-radius:18px;gap:2px;width:100%}.cp{border-radius:14px;font-size:13px;padding:8px 4px}.cp em{display:inline}}
+
+/* ---------- Hero: chains Orynx builds for ---------- */
+.chain-row{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:-4px 0 22px}
+.cr-lbl{font-size:13px;color:var(--smoke);margin-right:2px}
+.cr{display:inline-flex;align-items:center;gap:7px;padding:5px 12px 5px 9px;border:1px solid var(--rule-d);border-radius:999px;font-size:13px;font-weight:600;color:var(--paper);background:color-mix(in srgb,var(--paper) 3%,transparent)}
+.cr i{width:8px;height:8px;border-radius:50%}
+.cr.rh i{background:#ccff00;box-shadow:0 0 8px rgba(204,255,0,.6)}
+.cr.ely i{background:#4ade80;box-shadow:0 0 8px rgba(74,222,128,.6)}
+.cr.bnb i{background:#f0b90b;box-shadow:0 0 8px rgba(240,185,11,.6)}
+.cr.sol i{background:linear-gradient(135deg,#9945ff,#14f195);box-shadow:0 0 8px rgba(153,69,255,.6)}
+html[data-mode="light"] .cr.rh i{background:#65a30d}
+.hold-usd{display:inline-block;margin-top:4px;color:var(--paper);font-weight:600}
+.hold-usd a{color:var(--paper);text-decoration:underline;text-underline-offset:3px}
+@media (max-width:640px){.chain-row{gap:6px;margin-bottom:18px}.cr-lbl{width:100%}.cr{font-size:12.5px;padding:4px 10px 4px 8px}}

@@ -126,12 +126,29 @@ function showWallet(s) {
   } else if (s.wallet) {
     btn.textContent = "Disconnect";
     info.textContent = `${short(s.wallet)} holds ${num(s.balance)} $ORYNX. Hold ${num(s.min_hold)} to unlock 10 kits a day.`;
+    holdCost(info, s.min_hold, Math.max(0, s.min_hold - (s.balance || 0)));
   } else {
     btn.textContent = "Connect wallet";
     info.textContent = `Hold ${num(s.min_hold)} $ORYNX for 10 kits a day and every logo style.`;
+    holdCost(info, s.min_hold, s.min_hold);
   }
   btn.dataset.state = s.wallet ? "on" : "off";
   setButtonStyle(!busy);
+}
+
+// Show what the holder unlock costs today in dollars, from the live price. Never a promise, just today's math.
+let holdPrice = null;
+async function holdCost(info, minHold, missing) {
+  if (!minHold || !missing) return;
+  if (holdPrice === null) {
+    try { const m = await (await fetch("/api/market")).json(); holdPrice = m && m.price > 0 ? m.price : 0; } catch (_) { holdPrice = 0; }
+  }
+  if (!holdPrice || !info.isConnected) return;
+  const usd = missing * holdPrice, txt = usd < 1 ? "under $1" : usd < 100 ? "about $" + usd.toFixed(usd < 10 ? 2 : 0) : "about $" + Math.round(usd).toLocaleString("en-US");
+  const tag = document.createElement("span"); tag.className = "hold-usd";
+  tag.textContent = missing === minHold ? `That is ${txt} at today's price. ` : `You need ${num(missing)} more, ${txt} today. `;
+  const a = document.createElement("a"); a.href = "#ca"; a.textContent = "Get $ORYNX";
+  tag.append(a); info.append(document.createElement("br"), tag);
 }
 
 const ROBINHOOD = { chainId: "0x1237", chainName: "Robinhood Chain", nativeCurrency: { name: "Ether", symbol: "ETH", decimals: 18 }, rpcUrls: ["https://rpc.mainnet.chain.robinhood.com"], blockExplorerUrls: ["https://robin.etherscan.io"] };
