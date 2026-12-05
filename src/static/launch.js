@@ -177,6 +177,19 @@ function mount() {
   const dl = $("dlAll"); if (dl) dl.className = "pill line"; // one solid button per row
 }
 mount();
+// under the launchpad picker: say up front that Flap can go live from here
+function padHint() {
+  const pads = $("cpPads"); if (!pads) return;
+  let h = $("padHint");
+  const on = pads.querySelector('[aria-pressed="true"]');
+  const flap = !pads.hidden && on && /flap/i.test(on.textContent || "");
+  if (!flap) { if (h) h.hidden = true; return; }
+  if (!h) { h = el("p", { id: "padHint", className: "lp-hint" }); pads.insertAdjacentElement("afterend", h); }
+  h.textContent = beta() ? "Flap: once your kit is ready, tap Launch token and go live from your wallet, right here." : "Flap: once your kit is ready, tap Launch token for copy-ready details and a link to Flap.";
+  h.hidden = false;
+}
+document.addEventListener("click", (e) => { if (e.target.closest(".cp, .cpp, #cpPads button")) setTimeout(padHint, 30); });
+setTimeout(padHint, 300);
 window.orynxLaunchOpen = open;
 // from the Tools menu: open the panel for the current kit, or point to the builder first
 window.orynxLaunchGo = () => {
