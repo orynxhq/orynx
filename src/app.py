@@ -33,7 +33,7 @@ from dotenv import load_dotenv
 from eth_account import Account
 from eth_account.messages import encode_defunct
 from fastapi import FastAPI, HTTPException, Request, Response
-from fastapi.responses import HTMLResponse, Response as RawResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response as RawResponse
 from typing import Literal
 
 from pydantic import BaseModel, Field
@@ -881,8 +881,8 @@ def tidy_kit(kit: dict) -> dict:
 # CHAINS: where the token will launch. Robinhood Chain on pons is the default.
 # ---------------------------------------------------------------------------
 CHAINS = {
-    "robinhood": {"label": "Robinhood Chain", "gas": "ETH", "pads": {"pons": "pons"}, "pad": "pons",
-                  "sites": {"pons": "ponsfamily.com"}},
+    "robinhood": {"label": "Robinhood Chain", "gas": "ETH", "pads": {"pons": "pons", "flap": "Flap"}, "pad": "pons",
+                  "sites": {"pons": "ponsfamily.com", "flap": "flap.sh"}},
     "elysium": {"label": "Elysium", "gas": "HYPE", "pads": {"ascend": "Ascend", "montra": "Montra"}, "pad": "ascend",
                 "sites": {"ascend": "app.ascendlaunch.xyz", "montra": "montramarkets.xyz"},
                 "about": "Elysium, the Hyperliquid L2 built by Kinetiq, where HYPE is the gas token"},
@@ -905,9 +905,15 @@ def pick_chain(chain: str = "", pad: str = "") -> tuple[str, str]:
 def chain_note(chain: str = "", pad: str = "") -> str:
     """Extra instructions so the copy names the right chain and launchpad. Empty for the default."""
     c, p = pick_chain(chain, pad)
-    if c == "robinhood":
+    if c == "robinhood" and p == "pons":
         return ""
     info = CHAINS[c]
+    if c == "robinhood":
+        pad_name = info["pads"][p]
+        return (f"\n\nIMPORTANT, launch venue: this token launches on Robinhood Chain through the {pad_name} launchpad, not pons. "
+                f"Everywhere the rules say \"pons\" use \"{pad_name}\" instead. Keep Robinhood Chain as the chain. "
+                f"Mention {pad_name} or Robinhood Chain in at least one post. Never mention pons in this kit, the roast included. "
+                f"Do not state {pad_name} fees, curve numbers or rules as facts.")
     pad_name = info["pads"][p]
     return (f"\n\nIMPORTANT, launch venue: this token launches on {info['about']}, through the {pad_name} launchpad, "
             f"and people buy it with {info['gas']}. Everywhere the rules say \"Robinhood Chain\" use \"{info['label']}\" instead, "
@@ -2099,6 +2105,26 @@ async def file_glass_js():
 @app.get("/depth.js")
 async def file_depth_js():
     return _static("depth.js", "application/javascript; charset=utf-8")
+
+
+@app.get("/launch.js")
+async def file_launch_js():
+    return _static("launch.js", "application/javascript; charset=utf-8")
+
+
+@app.get("/launch-core.js")
+async def file_launch_core_js():
+    return _static("launch-core.js", "application/javascript; charset=utf-8")
+
+
+@app.get("/api/launch/config")
+async def launch_config():
+    """Public settings for the in-app launch. The commission address is public on-chain anyway."""
+    addr = os.environ.get("ORYNX_COMMISSION_EVM", "").strip()
+    if not re.fullmatch(r"0x[0-9a-fA-F]{40}", addr):
+        addr = ""
+    return JSONResponse({"commission_evm": addr, "privy_app_id": os.environ.get("PRIVY_APP_ID", "").strip()[:64]},
+                        headers={"Cache-Control": "public, max-age=300"})
 
 
 @app.get("/tidy.js")

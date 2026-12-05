@@ -44,7 +44,7 @@ Deliver it by calling the send_thread tool."""
 def task_thread(chain: str = "", pad: str = "") -> str:
     """The thread task, pointed at the chain and launchpad the kit is for."""
     c, p = g_ref["pick_chain"](chain, pad)
-    if c == "robinhood":
+    if c == "robinhood" and p == "pons":
         return TASK_THREAD
     info = g_ref["CHAINS"][c]
     name, site = info["pads"][p], info["sites"][p]

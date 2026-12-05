@@ -12,7 +12,7 @@ const MODES = {
 };
 // ---------- where the token launches: Robinhood Chain on pons (default) or Elysium ----------
 const LAUNCH = {
-  robinhood: { label: "Robinhood Chain", pads: { pons: { name: "pons", url: "https://ponsfamily.com/launchpad", create: "https://www.ponsfamily.com/launchpad/create" } }, pad: "pons" },
+  robinhood: { label: "Robinhood Chain", pads: { pons: { name: "pons", url: "https://ponsfamily.com/launchpad", create: "https://www.ponsfamily.com/launchpad/create" }, flap: { name: "Flap", url: "https://flap.sh", create: "https://flap.sh" } }, pad: "pons" },
   elysium: { label: "Elysium", pads: { ascend: { name: "Ascend", url: "https://app.ascendlaunch.xyz", create: "https://app.ascendlaunch.xyz" }, montra: { name: "Montra", url: "https://montramarkets.xyz", create: "https://montramarkets.xyz" } }, pad: "ascend" },
   bnb: { label: "BNB Chain", pads: { fourmeme: { name: "Four.meme", url: "https://four.meme", create: "https://four.meme" }, flap: { name: "Flap", url: "https://flap.sh", create: "https://flap.sh" } }, pad: "fourmeme" },
   solana: { label: "Solana", pads: { pumpfun: { name: "pump.fun", url: "https://pump.fun", create: "https://pump.fun/create" }, letsbonk: { name: "LetsBonk", url: "https://letsbonk.fun", create: "https://letsbonk.fun" } }, pad: "pumpfun" },
@@ -170,8 +170,8 @@ async function providerWc() {
     const EP = mod && (mod.EthereumProvider || (mod.default && (mod.default.EthereumProvider || mod.default)));
     if (!EP || !EP.init) throw new Error("Couldn't load WalletConnect. Check your connection and try again.");
     wcProv = await EP.init({
-      projectId: WC_ID, showQrModal: true, optionalChains: [4663, 1],
-      rpcMap: { 4663: ROBINHOOD.rpcUrls[0] },
+      projectId: WC_ID, showQrModal: true, optionalChains: [4663, 56, 1],
+      rpcMap: { 4663: ROBINHOOD.rpcUrls[0], 56: "https://bsc-dataseed.bnbchain.org" },
       metadata: { name: "Orynx", description: "AI launch kits for Robinhood Chain", url: location.origin, icons: [location.origin + "/og.png"] },
     });
     wcProv.on && wcProv.on("disconnect", () => { wcProv = null; });
@@ -2377,4 +2377,10 @@ window.orynxStudio = (kind) => { const b = document.querySelector(`.st-kind[data
   };
 }
 
+// for the launch panel (launch.js)
+window.orynxLaunch = {
+  kit: () => kitActive && { kit: kitActive.kit, logos: logoCurrent(), link: kitActive.link || "", pick: kitActive.pick || 0 },
+  where: () => launchOf(kitActive && kitActive.kit),
+  provider: async () => (window.ethereum ? window.ethereum : providerWc()),
+};
 }

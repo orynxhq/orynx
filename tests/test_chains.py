@@ -73,3 +73,11 @@ def test_solana_with_pumpfun_and_letsbonk():
     assert "Solana" in note and "pump.fun" in note and "people buy it with SOL" in note
     t = CORE["task_thread"]("solana", "letsbonk")
     assert "letsbonk.fun" in t and "LetsBonk, Solana" in t and "ponsfamily.com" not in t
+
+
+def test_robinhood_chain_with_flap():
+    assert APP["pick_chain"]("robinhood", "flap") == ("robinhood", "flap")
+    note = APP["chain_note"]("robinhood", "flap")
+    assert "Robinhood Chain" in note and "Flap" in note
+    t = CORE["task_thread"]("robinhood", "flap")
+    assert "flap.sh" in t
