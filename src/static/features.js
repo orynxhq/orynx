@@ -75,7 +75,7 @@
     const cv = document.createElement("canvas"); cv.id = "confetti"; document.body.appendChild(cv);
     const c = cv.getContext("2d"), r = devicePixelRatio || 1;
     cv.width = innerWidth * r; cv.height = innerHeight * r; c.scale(r, r);
-    const ps = Array.from({ length: innerWidth < 700 ? 70 : 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 4, s: Math.random() * 6 + 4, a: Math.random() * 6.28, w: Math.random() * .3 - .15, col: ["#fff", "#cfcfcf", "#22c55e", "#f5c542"][Math.floor(Math.random() * 4)] }));
+    const ps = Array.from({ length: innerWidth < 700 ? 70 : 140 }, () => ({ x: innerWidth / 2, y: innerHeight / 3, vx: (Math.random() - .5) * 14, vy: Math.random() * -12 - 4, s: Math.random() * 6 + 4, a: Math.random() * 6.28, w: Math.random() * .3 - .15, col: (document.documentElement.dataset.mode === "light" ? ["#0b0b0b", "#3a3a3a", "#777", "#b5b5b5"] : ["#fff", "#cfcfcf", "#8a8a8a", "#e8e8e8"])[Math.floor(Math.random() * 4)] }));
     const t0 = performance.now();
     const f = (n) => {
       const t = (n - t0) / 1000; c.clearRect(0, 0, innerWidth, innerHeight);

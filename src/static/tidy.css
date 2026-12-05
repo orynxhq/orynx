@@ -473,3 +473,10 @@ html[data-mode="light"] .foot-big::before{border-top-color:rgba(0,0,0,.55);backg
 #watch .wl-head{justify-content:flex-end;min-height:0}
 /* scanner shield and other page icons in black and white */
 .st-ic,.st-ic.big{color:var(--paper)!important;background:color-mix(in srgb,var(--paper) 7%,transparent)!important;border-color:color-mix(in srgb,var(--paper) 20%,transparent)!important}
+/* footer horizon: the planet stays inside the wordmark band, under the letters */
+.foot-big{overflow:hidden;isolation:isolate;line-height:1;padding:.08em 0 .3em;margin-top:36px}
+.foot-big::before{top:auto;bottom:0;width:200%;transform:translate(-50%,calc(100% - .34em))}
+@media (max-width:900px){.foot-big{margin-top:28px;font-size:clamp(54px,19vw,120px)}footer{padding-bottom:110px}}
+.foot-big{-webkit-mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(90deg,transparent,#000 18%,#000 82%,transparent)}
+.foot-big::before{box-shadow:0 -6px 22px -4px rgba(255,255,255,.45),0 -16px 48px -14px rgba(255,255,255,.22)}
+html[data-mode="light"] .foot-big::before{box-shadow:0 -6px 22px -4px rgba(0,0,0,.16),0 -16px 48px -14px rgba(0,0,0,.08)}
