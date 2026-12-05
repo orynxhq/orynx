@@ -12,6 +12,13 @@
   const n = (k) => Math.round(LITE ? k * 0.75 : k);
   let rnd = 7; const rand = () => (rnd = (rnd * 16807) % 2147483647) / 2147483647;
   const TAU = Math.PI * 2;
+  // aurora palette: one set of colours shared by every scene (bright on dark, deep on light)
+  const STOPS = { dark: ["#a78bfa", "#7dd3fc", "#5eead4", "#f9a8d4", "#fcd34d"], light: ["#6d28d9", "#0369a1", "#0f766e", "#be185d", "#b45309"] };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const PAL = {}; // 10 steps around the loop of stops
+  for (const m in STOPS) { const c = STOPS[m].map(hex); PAL[m] = Array.from({ length: 10 }, (_, i) => { const f = i / 2, a = c[Math.floor(f) % 5], b = c[(Math.floor(f) + 1) % 5], k = f % 1; return `rgb(${a.map((v, j) => Math.round(v + (b[j] - v) * k)).join(",")})`; }); }
+  const frac = (v) => v - Math.floor(v);
+  const tint = (P, how) => { for (const p of P) p.c = p.k === 2 ? -1 : Math.floor(frac(how(p)) * 10) % 10; P.sort((a, b) => a.c - b.c); };
 
   function loop(cv, draw) {
     let on = false, raf = 0, lastDraw = -1e9; const t0 = performance.now();
@@ -69,7 +76,7 @@
     for (let i = 0; i < count; i++) { const a = rand() * TAU, r = r0 + rand() * (r1 - r0); const p = pt(0, (rand() - 0.5) * 0.12, 0, 0, 0, 1, 2); p.a = a; p.r = r; out.push(p); }
   }
   const scatterDirs = (P) => { for (const p of P) { const a = rand() * TAU, b = Math.acos(2 * rand() - 1), s = 0.6 + rand() * 1.4; p.dx = Math.sin(b) * Math.cos(a) * s; p.dy = Math.sin(b) * Math.sin(a) * s; p.dz = Math.cos(b) * s; } };
-  const icon = (paint, depth) => () => { const P = []; extrude(P, paint, n(1300), depth); dust(P, n(120), 1.0, 1.25); return { P }; };
+  const icon = (paint, depth) => () => { const P = []; extrude(P, paint, n(1300), depth); dust(P, n(120), 1.0, 1.25); return { P, tint: (p) => (p.x - p.y) * 0.32 + 0.5 }; };
 
   // kinds: 0 surface, 1 bright surface, 2 twinkling dust on an orbit, 3 dim surface, 4 radar, 5 galaxy
   const SHAPES = {
@@ -81,7 +88,7 @@
         const p = pt(0, 0, (rand() - 0.5) * 0.08 * (1.2 - t), 0, 0, 1, 5); p.a = a; p.r = r; P.push(p);
       }
       orynxMark(P, 0.32, 0.02, 1);
-      return { P, pitch: -1.0, sway: 0.35 };
+      return { P, pitch: -1.0, sway: 0.35, tint: (p) => (p.r || 0.1) * 0.9 + 0.05 };
     },
     coin() {
       const P = [], R = 0.86, D = 0.12;
@@ -117,7 +124,7 @@
       for (const r of [0.32, 0.6, 0.9]) for (let i = 0; i < n(r * 420); i++) { const a = rand() * TAU, p = pt(Math.cos(a) * r, Math.sin(a) * r, (rand() - 0.5) * 0.03, 0, 0, 1, 4); p.a = a; P.push(p); }
       for (let i = 0; i < n(500); i++) { const a = rand() * TAU, r = Math.sqrt(rand()) * 0.9, p = pt(Math.cos(a) * r, Math.sin(a) * r, 0, 0, 0, 1, 4); p.a = a; p.faint = 1; P.push(p); }
       for (let b = 0; b < 6; b++) { const a = rand() * TAU, r = 0.25 + rand() * 0.6; for (let i = 0; i < 26; i++) { const q = rand() * TAU, s = rand() * 0.045, p = pt(Math.cos(a) * r + Math.cos(q) * s, Math.sin(a) * r + Math.sin(q) * s, 0.02, 0, 0, 1, 4); p.a = a; p.blip = 1; P.push(p); } }
-      return { P, pitch: -0.95, sway: 0.3 };
+      return { P, pitch: -0.95, sway: 0.3, tint: (p) => Math.hypot(p.x, p.y) * 0.8 + 0.1 };
     },
   };
 
@@ -126,6 +133,7 @@
   function scene(box, shape, o) {
     const def = SHAPES[shape] && SHAPES[shape](); if (!def || !def.P.length) return;
     const P = def.P; scatterDirs(P);
+    tint(P, def.tint || ((p) => Math.atan2(p.y, p.x) / TAU + 0.5 + p.z * 0.4));
     const cv = document.createElement("canvas"); cv.className = o.cls; cv.setAttribute("aria-hidden", "true");
     box.append(cv); const ctx = cv.getContext("2d"); if (!ctx) return;
     let W = 0, S = 0;
@@ -148,8 +156,9 @@
       const dark = !light(), sc = S * 0.62 * DPR, cx = W * DPR / 2, f = 3.2, kk = scatter * scatter * (3 - 2 * scatter);
       const sweep = (t * 1.6) % TAU, gal = t * 0.12;
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
-      ctx.fillStyle = dark ? "#fff" : "#0b0b0b";
+      const pal = PAL[dark ? "dark" : "light"]; let cur = -2;
       for (const p of P) {
+        if (p.c !== cur) { cur = p.c; ctx.fillStyle = cur < 0 ? (dark ? "#fff" : "#0b0b0b") : pal[cur]; }
         let x = p.x, y = p.y, z = p.z, lum;
         if (p.k === 2) { const a = p.a + t * 0.25; x = Math.cos(a) * p.r; z = Math.sin(a) * p.r; lum = 0.35 + 0.45 * Math.abs(Math.sin(t * 2 + p.ph)); }
         else if (p.k === 5) { const a = p.a + gal / Math.max(0.35, p.r); x = Math.cos(a) * p.r; y = Math.sin(a) * p.r; lum = (0.3 + 0.6 * (1 - p.r * 0.55)) * (0.75 + 0.25 * Math.sin(t * 1.5 + p.ph)); }
@@ -162,7 +171,7 @@
           lum = 0.26 + 0.74 * Math.max(0, nx * LGT[0] + ny * LGT[1] + nz * LGT[2]);
           if (p.k === 1) lum = Math.min(1, lum * 0.8 + 0.25); else if (p.k === 3) lum *= 0.42;
         }
-        const a = lum * (0.55 + 0.45 * Math.min(1, s)) * (1 - kk * 0.85) * (dark ? 0.92 : 1);
+        const a = Math.min(1, lum * (0.6 + 0.45 * Math.min(1, s)) * (1 - kk * 0.85) * (dark ? 1.05 : 1));
         if (a < 0.025) continue;
         const d = (p.k === 2 ? 1 : 1.2) * s * DPR;
         ctx.globalAlpha = a; ctx.fillRect(cx + X * s * sc - d / 2, cx + Y * s * sc - d / 2, d, d);
@@ -205,7 +214,7 @@
       ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height);
       for (const p of P) { p.a += dt * 0.55 * p.w / Math.pow(p.r, 1.5); p.r -= dt * 0.045 * (1.2 - p.r); if (p.r < 0.36) spawn(p, false); }
       const draw = (back) => {
-        ctx.fillStyle = dark ? "#fff" : "#0b0b0b";
+        const pal = PAL[dark ? "dark" : "light"]; let cur = -1;
         for (const p of P) {
           const s = Math.sin(p.a); if (back !== s < 0) continue;
           const x = cx + Math.cos(p.a) * p.r * rx, y = cy + s * p.r * rx * tilt + p.h * rx;
@@ -213,6 +222,8 @@
           const a = (0.12 + heat * 0.8) * (back ? 0.6 : 1) * Math.min(1, (1.08 - p.r) * 6);
           if (a < 0.02) continue;
           const d = (0.7 + heat * 0.7) * DPR;
+          const ci = heat > 0.82 ? -1 : [9, 8, 6, 0, 1, 2][Math.min(5, Math.floor((1 - heat) * 6))];
+          if (ci !== cur) { cur = ci; ctx.fillStyle = ci < 0 ? (dark ? "#fff" : "#0b0b0b") : pal[ci]; }
           ctx.globalAlpha = a; ctx.fillRect(x - d / 2, y - d / 2, d, d);
         }
         ctx.globalAlpha = 1;
@@ -220,14 +231,14 @@
       draw(true);
       ctx.globalCompositeOperation = "source-over";
       const g = ctx.createRadialGradient(cx, cy, hole * 0.9, cx, cy, hole * 1.9);
-      g.addColorStop(0, `rgba(${c},${dark ? 0.22 : 0.16})`); g.addColorStop(1, `rgba(${c},0)`);
+      g.addColorStop(0, dark ? "rgba(249,168,212,.22)" : "rgba(190,24,93,.14)"); g.addColorStop(1, `rgba(${c},0)`);
       ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, hole * 1.9, 0, 7); ctx.fill();
       ctx.fillStyle = "#000"; ctx.beginPath(); ctx.arc(cx, cy, hole, 0, 7); ctx.fill();
       ctx.strokeStyle = `rgba(255,255,255,${dark ? 0.85 : 0.5})`; ctx.lineWidth = 1.2 * DPR;
       ctx.beginPath(); ctx.arc(cx, cy, hole + 0.8 * DPR, 0, 7); ctx.stroke();
       ctx.save(); ctx.globalCompositeOperation = dark ? "lighter" : "source-over";
       for (let i = 0; i < 3; i++) {
-        ctx.strokeStyle = `rgba(${c},${[0.5, 0.18, 0.07][i] * (dark ? 1 : 0.7)})`; ctx.lineWidth = [1.4, 5, 12][i] * DPR;
+        ctx.strokeStyle = (dark ? ["rgba(255,255,255,.55)", "rgba(252,211,77,.22)", "rgba(249,168,212,.1)"] : ["rgba(11,11,11,.45)", "rgba(180,83,9,.2)", "rgba(190,24,93,.08)"])[i]; ctx.lineWidth = [1.4, 5, 12][i] * DPR;
         ctx.beginPath(); ctx.ellipse(cx, cy, hole * 1.22, hole * 1.12, 0, Math.PI * 1.06, Math.PI * 1.94); ctx.stroke();
       }
       ctx.restore();

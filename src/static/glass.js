@@ -101,7 +101,7 @@
 // and small cards lean toward a finger press.
 (() => {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const BIG = "[data-tilt]", SMALL = ".lps-pts li, .u-card";
+  const BIG = "[data-tilt]", SMALL = ".lps-pts li, .u-card, article.ex, .bdg, .ref, .hq-card, .kc, .kotw-card, .road-col, .supply, .burn-card, .feed-card, .db-card, .story-card, .st-card, .early-card, .flip-res, .ba-box, .ca-card, .notice";
   const set = (el, x, y, max) => {
     el.style.setProperty("--rx", (-y * max).toFixed(2) + "deg");
     el.style.setProperty("--ry", (x * max).toFixed(2) + "deg");
@@ -110,7 +110,7 @@
   };
   const at = (el, e) => { const r = el.getBoundingClientRect(); return [Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)), Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1))]; };
   let cur = null, held = null;
-  const rest = (el) => { if (!el) return; el.classList.remove("tilting"); set(el, 0, 0, 0); if (el.matches(BIG)) scrollTilt(); };
+  const rest = (el) => { if (!el) return; el.classList.remove("tilting"); set(el, 0, 0, 0); if (el.matches(BIG)) scrollTilt(); else requestAnimationFrame(lean); };
   document.addEventListener("pointermove", (e) => {
     if (e.pointerType !== "mouse") return;
     const el = e.target.closest(BIG + "," + SMALL);
@@ -149,4 +149,29 @@
     document.addEventListener("change", (e) => { if (e.target.name === "lpsTab") requestAnimationFrame(scrollTilt); });
     requestAnimationFrame(scrollTilt);
   }
+
+  // every card gets depth: tag them (new ones too) and let them lean as they scroll through the screen
+  const tag = () => document.querySelectorAll(SMALL).forEach((el) => { if (!el.classList.contains("c3d")) { el.classList.add("c3d"); seen.observe(el); } });
+  const vis = new Set();
+  const seen = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? vis.add(e.target) : vis.delete(e.target))), { rootMargin: "60px" });
+  let tq = 0; const retag = () => { if (!tq) tq = setTimeout(() => { tq = 0; tag(); }, 250); };
+  new MutationObserver(retag).observe(document.body, { childList: true, subtree: true });
+  tag();
+  let ticking2 = false, idle = 0;
+  const lean = () => {
+    ticking2 = false; const vh = innerHeight;
+    vis.forEach((el) => {
+      if (el === held || el === cur) return;
+      const r = el.getBoundingClientRect(); if (!r.height) return;
+      const p = Math.max(-1, Math.min(1, ((r.top + r.height / 2) - vh / 2) / (vh * 0.62)));
+      const big = Math.min(1, 260 / r.height); // tall cards lean less
+      el.classList.add("scrolling");
+      el.style.setProperty("--rx", (p * 9 * big).toFixed(2) + "deg");
+      el.style.setProperty("--lift", (1 - Math.abs(p)).toFixed(2));
+    });
+    clearTimeout(idle); idle = setTimeout(() => vis.forEach((el) => el.classList.remove("scrolling")), 140);
+  };
+  addEventListener("scroll", () => { if (!ticking2) { ticking2 = true; requestAnimationFrame(lean); } }, { passive: true });
+  addEventListener("hashchange", () => setTimeout(lean, 300));
+  requestAnimationFrame(lean);
 })();
