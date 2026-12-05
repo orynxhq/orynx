@@ -514,3 +514,4 @@ code.lp-v{font-size:12.5px;-webkit-line-clamp:2}
 @media (max-width:520px){.lp-row{grid-template-columns:1fr auto}.lp-k{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.lp-steps li.now::before{animation:none}}
 .lp-or{margin:14px 0 0;font-size:15px}
+.lp-hint{margin:8px 0 0;font-size:13.5px;color:var(--au2)}

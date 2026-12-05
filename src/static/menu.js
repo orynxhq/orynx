@@ -16,11 +16,13 @@
     steps: '<path d="M5 6h14M5 12h10M5 18h6"/>',
     map: '<path d="M4 6.5 9 4l6 2.5L20 4v13.5L15 20l-6-2.5L4 20z"/><path d="M9 4v13.5M15 6.5V20"/>',
     gift: '<path d="M20 12v8.5H4V12M2.5 7.5h19V12h-19zM12 20.5v-13M12 7.5H8a2.3 2.3 0 1 1 0-4.6c2.9 0 4 4.6 4 4.6zM12 7.5h4a2.3 2.3 0 1 0 0-4.6c-2.9 0-4 4.6-4 4.6z"/>',
+    rocket: '<path d="M14.5 4.5c2.8-1.4 5.2-1.6 6-1 .6.8.4 3.2-1 6l-6.3 6.3-4-4zM9.2 11.8l-3.7-.6-2 2 4.2 1.4M12.2 14.8l.6 3.7-2 2-1.4-4.2M6.5 17.5c-1 1-1.3 3-1.3 3s2-.3 3-1.3"/><circle cx="15.5" cy="8.5" r="1.4"/>',
     help: '<circle cx="12" cy="12" r="8.5"/><path d="M9.6 9.4a2.5 2.5 0 1 1 3.4 2.3c-.6.3-1 .8-1 1.5v.6M12 16.6h.01"/>',
   };
   const GROUPS = [
     ["Make", [
       ["#community", "grid", "Community kits", "Browse kits others made and remix one."],
+      ["#build", "rocket", "Launch a token", "Put your kit live on Flap, pons, pump.fun and more.", "New", "launch"],
       ["#build", "site", "Mini website", "Turn your kit into a one-page site, free.", "", "site"],
       ["#ideas", "bulb", "Ideas board", "Suggest a tool and vote on what we build."],
     ]],
@@ -194,6 +196,9 @@
       e.preventDefault();
       const go = () => { const b = document.querySelector('.sc-mode button[data-m="dev"]'); if (b) b.click(); };
       if (location.hash === "#scan") go(); else { location.hash = "scan"; setTimeout(go, 120); }
+    } else if (act === "launch") {
+      e.preventDefault();
+      if (window.orynxLaunchGo) window.orynxLaunchGo(); else location.hash = "build";
     } else if (act === "build" || act === "site") {
       if (location.hash === "#build") { e.preventDefault(); dispatchEvent(new HashChangeEvent("hashchange")); }
     } else if (a.getAttribute("href") === location.hash) {

@@ -178,3 +178,18 @@ function mount() {
 }
 mount();
 window.orynxLaunchOpen = open;
+// from the Tools menu: open the panel for the current kit, or point to the builder first
+window.orynxLaunchGo = () => {
+  if (window.orynxLaunch && window.orynxLaunch.kit()) {
+    if (location.hash !== "#build") location.hash = "build";
+    setTimeout(open, 150); return;
+  }
+  location.hash = "build";
+  setTimeout(() => {
+    const box = document.getElementById("ide"), form = box && box.closest("form, .tool, section");
+    let note = $("launchHint");
+    if (!note && form) { note = el("p", { id: "launchHint", className: "lp-hint", role: "status" }); box.insertAdjacentElement("afterend", note); }
+    if (note) note.textContent = "Build a kit first. A Launch token button shows up on your kit, ready for Flap, pons, pump.fun and more.";
+    if (box) { box.scrollIntoView({ block: "center", behavior: "smooth" }); box.focus({ preventScroll: true }); }
+  }, 200);
+};
