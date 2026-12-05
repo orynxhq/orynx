@@ -298,7 +298,7 @@ function showKit(kit) {
 
 function setButtonStyle(active) {
   document.querySelectorAll(".style").forEach((b) => {
-    const key = gating && !holder && !["classic", "nft", "studio", "3d", "gradient", "comic"].includes(b.dataset.style) && !(modeKit === "meme" && b.dataset.style === "pixel");
+    const key = gating && !holder && !["classic", "nft", "studio", "3d", "gradient", "comic", "letter"].includes(b.dataset.style) && !(modeKit === "meme" && b.dataset.style === "pixel");
     if (b.dataset.only) b.hidden = modeKit !== b.dataset.only;
     b.classList.toggle("locked", key);
     b.disabled = !active || key;

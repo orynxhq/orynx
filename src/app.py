@@ -88,8 +88,8 @@ FREE_KIT = int(os.getenv("FREE_KIT", "1"))
 FREE_LOGO = int(os.getenv("FREE_LOGO", "4"))
 HOLDER_KIT = int(os.getenv("HOLDER_KIT", "10"))
 HOLDER_LOGO = int(os.getenv("HOLDER_LOGO", "40"))
-STYLE_FREE = {"classic", "nft", "studio", "3d", "gradient", "comic"}
-STYLE_RICH = {"3d", "gradient", "neon", "chrome", "glass", "clay", "cyber"}   # gradients allowed
+STYLE_FREE = {"classic", "nft", "studio", "3d", "gradient", "comic", "letter"}
+STYLE_RICH = {"3d", "gradient", "neon", "chrome", "glass", "clay", "cyber", "letter"}   # gradients allowed
 
 COOKIE = "orynx_wallet"
 AGE_SESSION = 7 * 24 * 3600
@@ -378,6 +378,13 @@ EXAMPLE_EMBLEM = (
 )
 
 STYLE_LOGO_MEME = {
+    "letter": ("Monogram brand mark at the level of a top crypto or AI startup logo: ONE bold glyph or symbol, centred, "
+              "filling about 56 to 64% of the canvas, built from smooth custom solid shapes drawn as <path> (never <text>). "
+              "Heavy weights (main strokes at least 70 px wide), perfectly smooth curves, one consistent corner radius, crisp "
+              "tangents and optical balance. Flat solid fills in the exact colours given below, no outlines, no tiny details, "
+              "no shadows, no glow, no grain. Where two parts overlap or cross, show it with a clean background-coloured gap "
+              "of 12 to 18 px. It must read at 32 px and look like a real company logo at 1024 px. This style wins over the "
+              "colour, stroke, outline and gradient rules above."),
     "anime": ("Anime-style mascot portrait, like a polished anime key visual icon: the character's head and shoulders, expressive anime eyes with large glossy highlights (but a grown-up, cool or smug expression), clean cel shading with ONE hard shadow tone per colour, crisp dark outlines (6 to 8 px, colour #1a1220), dynamic hair or ears shapes, one accessory. Solid or two-tone background. Up to 45 elements, under 9,000 characters. This style wins over the mascot outline rules above."),
     "comic": ("Pop-art comic mascot, like a comic book cover: bold #111111 ink outlines (12 to 16 px), flat punchy primary colours, ONE shade tone per colour, a halftone dot pattern made of a few rows of circles in one shadow area, and a jagged comic burst shape behind the character. Loud, funny, confident. Up to 45 elements. This style wins over the background rules above."),
     "clay": ("Claymation mascot, like a stop-motion clay figure: chunky soft rounded shapes, gently lumpy edges, matte colours, soft volume from <radialGradient> fills (lighter top-left, darker bottom-right), tiny highlight dots on eyes and nose, no outlines, a soft contact shadow underneath. Up to 40 elements. This style wins over the outline and no-gradient rules above."),
@@ -407,6 +414,13 @@ STYLE_LOGO_MEME = {
 }
 
 STYLE_LOGO = {
+    "letter": ("Monogram brand mark at the level of a top crypto or AI startup logo: ONE bold glyph or symbol, centred, "
+              "filling about 56 to 64% of the canvas, built from smooth custom solid shapes drawn as <path> (never <text>). "
+              "Heavy weights (main strokes at least 70 px wide), perfectly smooth curves, one consistent corner radius, crisp "
+              "tangents and optical balance. Flat solid fills in the exact colours given below, no outlines, no tiny details, "
+              "no shadows, no glow, no grain. Where two parts overlap or cross, show it with a clean background-coloured gap "
+              "of 12 to 18 px. It must read at 32 px and look like a real company logo at 1024 px. This style wins over the "
+              "colour, stroke, outline and gradient rules above."),
     "gradient": ("Vivid modern gradient mark, like a top Web3 or AI startup: one bold, simple symbol filled with a rich two- or three-stop <linearGradient> (e.g. electric violet to hot pink, cyan to deep blue, lime to teal, amber to coral), on a near-black or deep-navy background. Optional ONE overlapping shape in a second gradient where the overlap creates a third tone. Smooth curves, no outlines. This style wins over the colour, stroke and no-gradient rules above."),
     "neon": ("Neon sign mark: the symbol drawn as ONE continuous bold tube line (stroke 22 to 30 px, round caps and joins) in one vivid neon colour (hot pink, electric cyan, acid lime or violet) on a very dark background. Fake the glow without filters: under the tube, the same path twice more with wider strokes (+24 px and +56 px) at opacity .25 and .10, and a thin white core line (6 px, opacity .85) on top. Optional second colour for one small part. This style wins over the colour, stroke and no-gradient rules above."),
     "chrome": ("Liquid chrome mark, like a Y2K metal emblem: the symbol as a thick, rounded, polished metal object. Fill with a multi-stop <linearGradient> of hard metallic bands (white, light grey, dark grey, white, mid grey) running top to bottom, a thin bright rim stroke, and one sharp white specular streak. Dark background. This style wins over the colour, stroke and no-gradient rules above."),
@@ -755,7 +769,12 @@ async def ask_ai(model: str, system: str, message: str, max_tokens: int, timeout
 async def fix_logo(svg: str, mode: str, style: str = "") -> str:
     draft = await asyncio.to_thread(svg_to_png, svg, 512)
     system = RULES_REVIEW.replace("{KIND}", KIND_LOGO[mode]).replace("{RULES_COLOR}", COLOR_LOGO[mode])
-    if style == "3d":
+    if style == "letter":
+        system += ("\nThis is the monogram style: a flat, premium brand mark. Keep the exact colours and flat solid fills on the "
+                   "mark (gradients only for a pastel background if the draft has one). Fix the geometry: smooth curves, even "
+                   "heavy weights, one corner radius, clean background-coloured gaps where parts cross, true optical centre, "
+                   "the mark filling 56 to 64% of the canvas. If it is a letter, it must read clearly as that letter.")
+    elif style == "3d":
         system += ("\nThis is the 3D style: keep and improve the volume. Gradients ARE allowed here (one <defs> block right "
                    "after the background <rect>, ids starting with g3); keep highlights, side faces and the contact shadow. "
                    "If it looks flat, add the missing depth.")
@@ -1322,6 +1341,36 @@ async def make_pixel_logo(data, background: str) -> str:
     return pixel_svg(read_pixel(answer), background, data.circle)
 
 
+LETTER_TWISTS = [
+    "an orbit ring: a thick elliptical ring tilted about -20 degrees sweeps around the letter like a planet's ring, behind it on "
+    "one side and in front of it on the other; where the ring passes in front, cut a background-coloured gap into the letter on both sides of the ring",
+    "a ribbon: the letter drawn as one continuous thick ribbon with rounded ends that folds over itself once, the overlap shown by a clean gap",
+    "a stencil split: one straight diagonal background-coloured slit through the letter that creates a hidden second shape",
+    "a blade: the letter perfectly round and heavy, with its tail, leg or stem extended as one long sharp angular blade",
+    "stepped blocks: the letter built from 2 offset heavy rounded blocks that interlock like a stair step, the second one in the accent colour if there is one",
+    "negative space: a solid circle or rounded-square tile in the mark colour with the letter cut out of it in the background colour",
+]
+SYMBOL_AI = [
+    "two interlocking stepped blocks: an L-shaped heavy block and its mirrored twin, offset diagonally and separated by one even gap, "
+    "with concave inner fillets where they meet; one block in the accent colour if there is one",
+    "one thick ribbon stroke with rounded ends that folds back on itself into an abstract S, N or Z rhythm, like a calligraphic knot",
+    "one solid geometric form (circle, rounded square or hexagon) with a single bold cut or slice that suggests motion",
+]
+SYMBOL_MEME = [
+    "a soft blob mascot: one smooth wavy star-like silhouette with 8 soft rounded points in the mark colour, and only two tall oval eyes "
+    "cut out as negative space, slightly off-centre, no mouth and nothing else",
+    "the main character reduced to ONE bold flat silhouette with 1 or 2 negative-space cutouts for the eyes, like a premium app-icon mascot",
+    "a chunky rounded mascot shape (a bean, drop or rounded square) with two simple oval eyes cut out and one tiny accent detail that tells the joke",
+]
+LETTER_PALETTES = [
+    ("background #000000, mark #ffffff", ""),
+    ("background #050505, mark #f1f8ea (soft mint white)", ""),
+    ("background #f5f3ef (warm paper), mark #26251f (warm near-black), accent #f26b1d (orange)", "#f26b1d"),
+    ("background #0b0b0c, mark #ffffff, accent {ACCENT}", "{ACCENT}"),
+    ("a soft pastel aurora background: the background <rect> fill #f4eee8, then inside the <defs> 4 radialGradients fading to "
+     "transparent (sky blue #8ec5ff, peach #ffb38a, pink #ff9ec4, lilac #c7a8ff) used by 4 huge circles (r 260 to 340) placed "
+     "near the corners; the mark is solid #0d0d0d on top", ""),
+]
 STUDIO_ACCENTS = ["#f5a524", "#ff6b2c", "#e9b72a", "#ff8a3d", "#f7c948", "#4d7cff", "#3ddc97"]
 STUDIO_BG = "#0c0b0a"
 
@@ -1427,7 +1476,18 @@ async def make_logo(data: LogoRequest, request: Request):
         use_accent = secrets.randbelow(2) == 0
         direction += (f" Accent colour: {accent}. Add ONE small accent shape in it." if use_accent else
                       " No accent shape and no other colour: the mark is only off-white #f3efe6.")
-    smart = not (style == "pixel" or (mode == "ai" and style == "studio"))
+    if style == "letter":
+        tick = re.sub(r"[^A-Za-z]", "", data.ticker or "").upper()
+        letter = tick[:1]
+        if data.variant % 2 == 1 and letter:
+            direction = (f"Draw a monogram of the capital letter {letter} as a bold custom glyph with ONE twist: "
+                         f"{secrets.choice(LETTER_TWISTS)}.")
+        else:
+            direction = f"Draw a symbol (no letter): {secrets.choice(SYMBOL_MEME if mode == 'meme' else SYMBOL_AI)}."
+        pal, acc = secrets.choice(LETTER_PALETTES)
+        pal = pal.replace("{ACCENT}", accent)
+        direction += f" Colours, exactly: {pal}." + ("" if acc else " No accent colour.")
+    smart = not (style == "pixel" or style == "letter" or (mode == "ai" and style == "studio"))
     idea = ""
     if smart:
         if "logo_idea" not in globals():
@@ -1512,6 +1572,13 @@ async def make_logo(data: LogoRequest, request: Request):
                         log.warning("Logo review skipped: %s", err)
             if smart:
                 svg = await asyncio.to_thread(logo_frame, svg, mode, svg_to_png)
+            if style == "letter":
+                # flat brand mark: no lighting layer, it should look like a real company logo
+                if background:
+                    svg = recolor_svg(svg, background, mode)
+                base = re.sub(r"<svg\b", '<svg data-mono="1"', svg, count=1)
+                png = await asyncio.to_thread(svg_to_png, base, 2048 if (GATING_ACTIVE and holder) else 1024)
+                break
             if mode == "ai" and style == "studio":
                 base = studio_finish(svg, accent, data.circle, background,
                                      tint=bool(background) or secrets.randbelow(2) == 0)
@@ -1578,7 +1645,7 @@ async def recolor_logo(data: RecolorRequest, request: Request):
     else:
         svg = recolor_svg(svg, data.background.lower(), mode)
     try:
-        polished = svg if ('data-px="1"' in svg[:300] or 'data-studio="1"' in svg[:300]) else polish_logo(svg, mode, data.style)
+        polished = svg if ('data-px="1"' in svg[:300] or 'data-studio="1"' in svg[:300] or 'data-mono="1"' in svg[:300]) else polish_logo(svg, mode, data.style)
         png = await asyncio.to_thread(svg_to_png, polished, 2048 if (GATING_ACTIVE and holder) else 1024)
     except Exception:
         raise HTTPException(400, "That logo can't be recoloured.")
