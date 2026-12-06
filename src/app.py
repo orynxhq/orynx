@@ -90,7 +90,7 @@ TOKEN_CHAIN = os.getenv("TOKEN_CHAIN", "robinhood").strip().lower()
 TOKEN_CHAINS = {
     "robinhood": {"chain": "robinhood", "label": "Robinhood Chain", "rpc": RPC_URL, "dex": "robinhood", "pad": "pons",
                   "explorer": "https://robin.etherscan.io", "buy": "https://ponsfamily.com/launchpad/{ca}"},
-    "bnb": {"chain": "bnb", "label": "BNB Chain", "rpc": os.getenv("BNB_RPC_URL", "https://bsc-rpc.publicnode.com").strip(), "dex": "bsc",
+    "bnb": {"chain": "bnb", "label": "BSC", "rpc": os.getenv("BNB_RPC_URL", "https://bsc-rpc.publicnode.com").strip(), "dex": "bsc",
             "pad": "Flap", "explorer": "https://bscscan.com", "buy": "https://flap.sh/bnb/{ca}"},
 }
 TOKEN_NET = TOKEN_CHAINS.get(TOKEN_CHAIN, TOKEN_CHAINS["robinhood"])
