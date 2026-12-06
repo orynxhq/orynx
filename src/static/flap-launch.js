@@ -187,10 +187,11 @@ function padHint() {
   if (!flap) { if (h) h.hidden = true; return; }
   if (!h) { h = el("p", { id: "padHint", className: "lp-hint" }); pads.insertAdjacentElement("afterend", h); }
   const ready = !!(window.orynxLaunch && window.orynxLaunch.kit());
-  const txt = ready ? (beta() ? "Your kit is ready. Launch it on Flap from your wallet." : "Your kit is ready. Get copy-ready details and a link to Flap.")
-    : (beta() ? "Flap: build your kit first, then launch it from your wallet right here." : "Flap: build your kit first, then get copy-ready details and a link to Flap.");
-  h.replaceChildren(el("span", { textContent: txt + " " }),
-    el("button", { type: "button", className: "pill " + (ready ? "solid" : "line") + " lp-hint-go", textContent: ready ? "Launch token" : "How to launch",
+  const head = ready ? "Your kit is ready for Flap" : (beta() ? "Launch on Flap, right from here" : "Ready to paste into Flap");
+  const sub = ready ? (beta() ? "Create the token from your own wallet in one step." : "Every field ready to copy, plus a link to Flap.")
+    : (beta() ? "Build your kit first, then launch it from your wallet." : "Build your kit first, then copy each field into Flap.");
+  h.replaceChildren(el("span", { className: "lp-hint-txt" }, el("b", { textContent: head }), el("small", { textContent: sub })),
+    el("button", { type: "button", className: "pill " + (ready ? "solid" : "line") + " lp-hint-go", textContent: ready ? "Launch token" : "How it works",
       onclick: () => ready ? open() : window.orynxLaunchGo() }));
   h.hidden = false;
 }

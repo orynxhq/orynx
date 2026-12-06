@@ -514,9 +514,9 @@ code.lp-v{font-size:12.5px;-webkit-line-clamp:2}
 @media (max-width:520px){.lp-row{grid-template-columns:1fr auto}.lp-k{grid-column:1/-1}}
 @media (prefers-reduced-motion:reduce){.lp-steps li.now::before{animation:none}}
 .lp-or{margin:14px 0 0;font-size:15px}
-.lp-hint{margin:8px 0 0;font-size:13.5px;color:var(--au2)}
+.lp-hint{margin:10px 0 0;font-size:13.5px;color:var(--graphite);line-height:1.45}
 
-.lp-hint .lp-hint-go{min-height:36px;padding:0 16px;font-size:13px;margin-left:4px;vertical-align:middle}
+
 
 /* migration to BNB Chain */
 .ca-sec.mg-sec{display:block}
@@ -548,3 +548,23 @@ code.lp-v{font-size:12.5px;-webkit-line-clamp:2}
 .air-res.no,.air-res.bad{border-color:color-mix(in srgb,var(--au4,#f9a8d4) 55%,transparent)}
 .mg-list .mg-go{padding:0;border:0;background:none}
 .mg-list .mg-go .pill{width:100%;justify-content:center;min-height:44px}
+
+/* builder: launchpad note and kit actions */
+#padHint{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:12px 12px 12px 16px;border:1px solid var(--rule-d);border-radius:18px;background:color-mix(in srgb,var(--paper) 4%,transparent)}
+#padHint[hidden]{display:none}
+#padHint::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:var(--au3,#5eead4);box-shadow:0 0 10px var(--au3,#5eead4)}
+.lp-hint-txt{flex:1;min-width:0;display:grid;gap:2px}
+.lp-hint-txt b{font-size:14px;font-weight:600;color:var(--paper)}
+.lp-hint-txt small{font-size:12.5px;color:var(--graphite);line-height:1.4}
+#padHint .lp-hint-go{flex:none;min-height:38px;padding:0 16px;font-size:13px;white-space:nowrap}
+#launchHint{margin:10px 2px 0;font-size:13px}
+.kit-actions #launchOpen{order:-1}
+.kit-actions .pill{white-space:nowrap}
+@media (max-width:640px){
+  .kit-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .kit-actions .pill{width:100%;justify-content:center;padding-left:10px;padding-right:10px}
+  .kit-actions #launchOpen{grid-column:1/-1;min-height:48px;font-size:15px}
+  .kit-actions .share-msg,.kit-actions .restored{grid-column:1/-1}
+  #padHint{padding:12px;gap:10px}
+  #padHint::before{display:none}
+}
