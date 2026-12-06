@@ -531,3 +531,20 @@ code.lp-v{font-size:12.5px;-webkit-line-clamp:2}
 .mg-list b{display:block;margin:4px 0 2px;font-size:19px;font-weight:600}
 .mg-list span{display:block;font-size:13.5px;color:var(--graphite)}
 
+
+/* airdrop checker */
+.air-sec{padding-top:0}
+.ca-card.air-card{align-items:start}
+.air-card h2{margin:14px 0 10px}
+.air-form{display:flex;gap:8px;flex-wrap:wrap}
+.air-form input{flex:1 1 220px;min-width:0;min-height:46px;padding:0 16px;border-radius:999px;border:1px solid var(--rule-d);background:transparent;color:inherit;font:500 14px ui-monospace,Menlo,monospace}
+.air-form input:focus-visible{outline:2px solid var(--au2,#7dd3fc);outline-offset:2px}
+.air-form .pill{min-height:46px}
+.air-out:empty{display:none}
+.air-res{margin-top:14px;padding:14px 18px;border-radius:18px;border:1px solid var(--rule-d)}
+.air-res b{display:block;font-size:18px;font-weight:600}
+.air-res p{margin:6px 0 0;font-size:14px;color:var(--graphite);line-height:1.5}
+.air-res.ok{border-color:color-mix(in srgb,var(--au3,#5eead4) 55%,transparent)}
+.air-res.no,.air-res.bad{border-color:color-mix(in srgb,var(--au4,#f9a8d4) 55%,transparent)}
+.mg-list .mg-go{padding:0;border:0;background:none}
+.mg-list .mg-go .pill{width:100%;justify-content:center;min-height:44px}

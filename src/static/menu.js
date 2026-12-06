@@ -31,7 +31,7 @@
       ["#watch", "radar", "New on pons", "Fresh launches, each one already scanned.", "New"],
     ]],
     ["$ORYNX", [
-      ["#token", "coin", "Moving to BNB Chain", "How holders carry over to the new $ORYNX.", "New"],
+      ["#token", "coin", "$ORYNX on BNB Chain", "The move, the new token and your airdrop.", "New"],
       ["#hq", "gift", "HQ logos", "Back for holders of the new token."],
     ]],
     ["Learn", [

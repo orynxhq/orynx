@@ -272,7 +272,7 @@ def install(app, g):
         if not tm or not g.get("ORYNX_TOKEN"):
             return 0.0
         try:
-            m = await tm(g["ORYNX_TOKEN"])
+            m = await tm(g["ORYNX_TOKEN"], (g.get("TOKEN_NET") or {}).get("dex", "robinhood"))
             return float(m.get("price") or 0) if m.get("present") else 0.0
         except Exception as err:
             log.warning("Rewards price read failed: %s", err)
@@ -546,7 +546,7 @@ def install(app, g):
             raise HTTPException(400, "Each excluded wallet must be a 0x address.")
         if data.at > time.time():
             raise HTTPException(400, "Pick a moment in the past.")
-        token = (g.get("ORYNX_TOKEN") or "").lower()
+        token = (g.get("ORYNX_OLD_TOKEN") or g.get("ORYNX_TOKEN") or "").lower()   # the Robinhood Chain token
         if not token or "fc_launch_info" not in g:
             raise HTTPException(503, "The token is not set up on this server.")
         info = await g["fc_launch_info"](token)
@@ -620,6 +620,73 @@ def install(app, g):
         claim["paid_at"] = int(time.time())
         await jset(redis, k_claim(w), claim)
         return {"ok": True, "claim": claim}
+
+    # ---- airdrop list: the team publishes the final address,amount list, holders look themselves up ----
+    K_AIRDROP = P + "airdrop:list"
+    air_memo: dict = {}
+
+    class AirdropPublish(BaseModel):
+        key: str = Field(default="", max_length=200)
+        rows: str = Field(default="", max_length=200_000)
+        sent: bool = False
+        note: str = Field(default="", max_length=300)
+
+    def parse_airdrop(text: str) -> dict:
+        """address,amount lines (a header line is fine) -> {address: amount}. Rejects anything else."""
+        out: dict = {}
+        for n, line in enumerate(text.splitlines(), 1):
+            line = line.strip()
+            if not line or line.lower().startswith("address"):
+                continue
+            parts = [x.strip() for x in line.split(",")]
+            if len(parts) < 2 or not re.fullmatch(r"0x[0-9a-fA-F]{40}", parts[0]):
+                raise HTTPException(400, f"Line {n} is not address,amount.")
+            try:
+                amount = float(parts[1])
+            except ValueError:
+                raise HTTPException(400, f"Line {n} has no valid amount.")
+            if amount < 0 or amount > 1e12:
+                raise HTTPException(400, f"Line {n} has an amount out of range.")
+            a = parts[0].lower()
+            out[a] = out.get(a, 0) + amount
+        return out
+
+    @app.post("/api/admin/airdrop", include_in_schema=False)
+    async def admin_airdrop(data: AirdropPublish, request: Request):
+        ready()
+        await admin_guard(request, data.key)
+        rows = parse_airdrop(data.rows)
+        if not rows and data.rows.strip():
+            raise HTTPException(400, "No address,amount lines found.")
+        doc = {"rows": rows, "sent": bool(data.sent), "note": data.note.strip(), "t": int(time.time())}
+        await jset(redis, K_AIRDROP, doc)
+        air_memo.clear()
+        return {"ok": True, "wallets": len(rows), "total": round(sum(rows.values()), 6), "sent": doc["sent"]}
+
+    @app.get("/api/airdrop")
+    async def airdrop_lookup(address: str = ""):
+        """Public: is this wallet in the published airdrop list, and for how much."""
+        hit = air_memo.get("doc")
+        if not hit or time.time() - hit[1] > 60:
+            try:
+                doc = await jget(redis, K_AIRDROP) if g.get("REDIS_URL") else None
+            except Exception as err:
+                log.warning("Airdrop list read failed: %s", err)
+                doc = hit[0] if hit else None
+            hit = (doc, time.time())
+            air_memo["doc"] = hit
+        doc = hit[0]
+        if not doc or not doc.get("rows"):
+            return JSONResponse({"ready": False}, headers={"Cache-Control": "public, max-age=30"})
+        out = {"ready": True, "sent": bool(doc.get("sent")), "note": doc.get("note", ""), "wallets": len(doc["rows"]),
+               "total": round(sum(doc["rows"].values()), 2), "updated": doc.get("t", 0)}
+        a = address.strip().lower()
+        if a:
+            if not re.fullmatch(r"0x[0-9a-f]{40}", a):
+                raise HTTPException(400, "Paste a 0x wallet address.")
+            amount = doc["rows"].get(a, 0)
+            out.update({"address": a, "eligible": amount > 0, "amount": round(amount, 6)})
+        return JSONResponse(out, headers={"Cache-Control": "public, max-age=30"})
 
     @app.get("/admin/rewards", include_in_schema=False)
     async def admin_rewards_page():

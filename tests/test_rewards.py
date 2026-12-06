@@ -246,7 +246,7 @@ def client():
         "read_cookie": lambda req: state["wallet"], "id_visitor": lambda req: state["ip"],
         "sign_content": _sign, "ORYNX_TOKEN": "0x" + "1" * 40,
         "balance_orynx": lambda w: _async(state["balance"]),
-        "token_market": lambda ca: _async({"present": True, "price": 0.001}),
+        "token_market": lambda ca, dex="robinhood": _async({"present": True, "price": 0.001}),
         "_static": lambda name, kind: None,
     }
     app = FastAPI()
@@ -372,3 +372,19 @@ def test_snapshot_rows_split_by_weight_and_skip_contracts():
     assert out["sent"] <= 100.0 and out["eligible"] == 4.0
     odd = rows({"0x1": 1, "0x2": 1, "0x3": 1}, set(), 100.0, 0)
     assert odd["sent"] <= 100.0
+
+
+def test_airdrop_list_publish_and_lookup(client):
+    client.state.update(ip="7.7.7.7")
+    a, b = "0x" + "a" * 40, "0x" + "B" * 40
+    assert client.get("/api/airdrop").json() == {"ready": False}
+    bad = client.post("/api/admin/airdrop", json={"key": "wrong", "rows": f"{a},1"})
+    assert bad.status_code == 403
+    assert client.post("/api/admin/airdrop", json={"key": "admin-key-123", "rows": "nope,1"}).status_code == 400
+    ok = client.post("/api/admin/airdrop", json={"key": "admin-key-123", "rows": f"address,amount\n{a},1500.5\n{b},250", "note": "soon"})
+    assert ok.status_code == 200 and ok.json()["wallets"] == 2
+    me = client.get("/api/airdrop", params={"address": b.lower()}).json()
+    assert me["ready"] and me["eligible"] and me["amount"] == 250 and not me["sent"] and me["note"] == "soon"
+    other = client.get("/api/airdrop", params={"address": "0x" + "c" * 40}).json()
+    assert other["ready"] and not other["eligible"]
+    assert client.get("/api/airdrop", params={"address": "hello"}).status_code == 400

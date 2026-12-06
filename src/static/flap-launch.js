@@ -13,7 +13,8 @@ const $ = (id) => document.getElementById(id);
 const el = (tag, props, ...kids) => { const e = Object.assign(document.createElement(tag), props || {}); e.append(...kids.filter((k) => k != null)); return e; };
 
 try { if (new URLSearchParams(location.search).get("launch") === "beta") localStorage.setItem("orynx_launch", "1"); } catch (_) {}
-const beta = () => { try { return localStorage.getItem("orynx_launch") === "1"; } catch (_) { return false; } };
+let openAll = false;
+const beta = () => { if (openAll) return true; try { return localStorage.getItem("orynx_launch") === "1"; } catch (_) { return false; } };
 
 let viem = null;
 async function loadViem() {
@@ -195,6 +196,7 @@ function padHint() {
 }
 document.addEventListener("click", (e) => { if (e.target.closest(".cp, .cpp, #cpPads button")) setTimeout(padHint, 30); });
 setTimeout(padHint, 300);
+loadConfig().then((c) => { if (c && c.open) { openAll = true; padHint(); } });
 new MutationObserver(() => padHint()).observe(document.getElementById("roast") || document.body, { childList: true, characterData: true, subtree: true });
 window.orynxLaunchOpen = open;
 // from the Tools menu: open the panel for the current kit, or point to the builder first

@@ -128,6 +128,15 @@ h2{font:600 17px 'Instrument Sans',sans-serif;margin:26px 0 10px}
       <div class="sum" id="snSum" hidden></div>
       <div style="overflow-x:auto"><table id="snTab" hidden><thead><tr><th>Wallet</th><th>$ORYNX</th><th>Share</th><th>Airdrop</th></tr></thead><tbody></tbody></table></div>
     </section>
+    <section class="card snap" aria-labelledby="airH">
+      <h2 id="airH" style="margin-top:0">Publish airdrop list</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">Paste the final list as address,amount, one wallet per line. Holders can then look up their wallet on the $ORYNX page. Publishing an empty box hides the lookup again. Nothing is sent on-chain.</p>
+      <label>Final list<textarea id="airRows" spellcheck="false" placeholder="0x...,12345.67" style="min-height:140px"></textarea></label>
+      <label style="margin-top:10px">Note shown to holders (optional)<input id="airNote" maxlength="300" placeholder="Sent on Dec 8. Add the new CA to your wallet to see it."></label>
+      <label style="margin-top:10px;display:flex;gap:8px;align-items:center"><input type="checkbox" id="airSent" style="width:auto"> The airdrop has been sent</label>
+      <div class="row" style="margin-top:10px"><button class="btn solid" id="airGo" type="button">Publish list</button></div>
+      <p class="msg" id="airMsg" hidden></p>
+    </section>
     <p class="note">Approve checks nothing on-chain; check the X post and wallet first. Hold claims move to "pending" on their own after 24 hours if the balance held. Mark paid only after your transfer is confirmed, then paste its transaction hash.</p>
   </div>
 </main>
@@ -182,6 +191,15 @@ h2{font:600 17px 'Instrument Sans',sans-serif;margin:26px 0 10px}
     a.download = `orynx-snapshot-${snap.block}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
   };
   $("snCopy").onclick = () => { if (snap) navigator.clipboard.writeText(lines()).then(() => { $("snCopy").textContent = "Copied"; setTimeout(() => ($("snCopy").textContent = "Copy for multisend"), 1400); }).catch(() => {}); };
+
+  $("airGo").onclick = async () => {
+    const msg = $("airMsg"), b = $("airGo"); msg.hidden = true; b.disabled = true; b.textContent = "Publishing...";
+    try {
+      const d = await call("/api/admin/airdrop", { rows: $("airRows").value, sent: $("airSent").checked, note: $("airNote").value });
+      msg.className = "msg ok"; msg.textContent = d.wallets ? `Published: ${fmt(d.wallets, 0)} wallets, ${fmt(d.total, 2)} $ORYNX${d.sent ? ", marked as sent" : ""}.` : "Lookup hidden: the list is empty.";
+    } catch (err) { msg.className = "msg"; msg.textContent = err.message; }
+    msg.hidden = false; b.disabled = false; b.textContent = "Publish list";
+  };
 
   async function load() {
     const msg = $("keyMsg"); msg.hidden = true;

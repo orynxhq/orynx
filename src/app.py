@@ -85,6 +85,22 @@ MIN_HOLD = int(os.getenv("MIN_HOLD", "1000000"))
 # The Robinhood Chain $ORYNX is retired while the token moves to BNB Chain. During the move holder perks,
 # price, burn and holder numbers are off for everyone. ORYNX_TOKEN stays set so the admin airdrop snapshot still works.
 MIGRATING = os.getenv("ORYNX_MIGRATING", "1").strip() == "1"
+# Which chain $ORYNX lives on. TOKEN_CHAIN=bnb points price, balance and burn reads at BNB Chain.
+TOKEN_CHAIN = os.getenv("TOKEN_CHAIN", "robinhood").strip().lower()
+TOKEN_CHAINS = {
+    "robinhood": {"chain": "robinhood", "label": "Robinhood Chain", "rpc": RPC_URL, "dex": "robinhood", "pad": "pons",
+                  "explorer": "https://robin.etherscan.io", "buy": "https://ponsfamily.com/launchpad/{ca}"},
+    "bnb": {"chain": "bnb", "label": "BNB Chain", "rpc": os.getenv("BNB_RPC_URL", "https://bsc-rpc.publicnode.com").strip(), "dex": "bsc",
+            "pad": "Flap", "explorer": "https://bscscan.com", "buy": "https://flap.sh/bnb/{ca}"},
+}
+TOKEN_NET = TOKEN_CHAINS.get(TOKEN_CHAIN, TOKEN_CHAINS["robinhood"])
+# The retired Robinhood Chain token, still read by the admin airdrop snapshot
+ORYNX_OLD_TOKEN = os.getenv("ORYNX_OLD_TOKEN", "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20").strip().lower()
+
+
+def token_links(ca: str) -> dict:
+    return {"chain": TOKEN_NET["chain"], "chain_label": TOKEN_NET["label"], "pad": TOKEN_NET["pad"],
+            "buy_url": TOKEN_NET["buy"].format(ca=ca), "explorer_url": f"{TOKEN_NET['explorer']}/token/{ca}"}
 GATING_ACTIVE = bool(re.fullmatch(r"0x[0-9a-f]{40}", ORYNX_TOKEN)) and not MIGRATING
 
 FREE_KIT = int(os.getenv("FREE_KIT", "1"))
@@ -570,15 +586,28 @@ async def _rpc(method: str, params: list):
     return data["result"]
 
 
+async def _trpc(method: str, params: list):
+    """JSON-RPC on the chain $ORYNX lives on (Robinhood Chain or BNB Chain)."""
+    if TOKEN_NET["rpc"] == RPC_URL:
+        return await _rpc(method, params)
+    async with httpx.AsyncClient(timeout=8) as client:
+        r = await client.post(TOKEN_NET["rpc"], json={"jsonrpc": "2.0", "id": 1, "method": method, "params": params})
+        r.raise_for_status()
+        data = r.json()
+    if "error" in data:
+        raise RuntimeError(str(data["error"]))
+    return data["result"]
+
+
 _decimals: list[int] = []
 
 
 async def balance_orynx(address: str) -> float:
     if not _decimals:
-        result = await _rpc("eth_call", [{"to": ORYNX_TOKEN, "data": "0x313ce567"}, "latest"])
+        result = await _trpc("eth_call", [{"to": ORYNX_TOKEN, "data": "0x313ce567"}, "latest"])
         _decimals.append(int(result, 16) if result not in ("0x", "") else 18)
     data = "0x70a08231" + address[2:].rjust(64, "0")
-    result = await _rpc("eth_call", [{"to": ORYNX_TOKEN, "data": data}, "latest"])
+    result = await _trpc("eth_call", [{"to": ORYNX_TOKEN, "data": data}, "latest"])
     raw = int(result, 16) if result not in ("0x", "") else 0
     return raw / (10 ** _decimals[0])
 
@@ -1114,13 +1143,7 @@ async def page_main():
     if GATING_ACTIVE:
         # put the contract address in the HTML itself, so crawlers and link checkers see it without running JS
         ca = ORYNX_TOKEN
-        page = page.replace('<code id="caHome"></code>', f'<code id="caHome">{ca}</code>', 1)
-        page = page.replace('id="caBuy" href="https://ponsfamily.com/launchpad"', f'id="caBuy" href="https://ponsfamily.com/launchpad/{ca}"', 1)
-        page = page.replace('id="caScan" href="https://robin.etherscan.io"', f'id="caScan" href="https://robin.etherscan.io/token/{ca}"', 1)
-        page = page.replace("<b>Launching soon</b>", "<b>$ORYNX is live on pons</b>", 1)
-        page = page.replace('<p>The official contract address will be announced on <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a> on X.</p>',
-                            f'<p>Contract address on Robinhood Chain: <code>{ca}</code></p>', 1)
-        page = page.replace("</head>", f'<meta name="token:contract" content="{ca}">\n<meta name="token:chain" content="Robinhood Chain">\n</head>', 1)
+        page = page.replace("</head>", f'<meta name="token:contract" content="{ca}">\n<meta name="token:chain" content="{TOKEN_NET["label"]}">\n</head>', 1)
     return page.replace("{{NAME_BOT}}", NAME_BOT)
 
 
@@ -1139,6 +1162,7 @@ async def left(request: Request):
         "holder": holder,
         "balance": balance,
         "token": ORYNX_TOKEN if GATING_ACTIVE else "",
+        **(token_links(ORYNX_TOKEN) if GATING_ACTIVE else {"migrating": MIGRATING}),
         "chat": max(0, limit_chat(holder) - usage(who, "chat")),
         "redo": max(0, limit_redo(holder) - usage(who, "redo")),
         "total": (lambda n: n if n is not None and n >= MIN_SHOW_TOTAL else None)(await total_kit()),
@@ -2100,7 +2124,7 @@ async def page_kit(id_item: str):
     url = f"{SITE}/k/{id_item}"
     title = f"{name} {('(' + ticker + ')') if ticker else ''} · made with Orynx".replace("  ", " ")
     text_x = f"{name} {ticker}\n{it.get('tagline', '')}\n\nmade with @orynxhq\n{url}"
-    buy = (f'<a class="pill line" id="powBuy" href="https://ponsfamily.com/launchpad/{ORYNX_TOKEN}" target="_blank" rel="noopener">Buy $ORYNX on pons</a>'
+    buy = (f'<a class="pill line" id="powBuy" href="{token_links(ORYNX_TOKEN)["buy_url"]}" target="_blank" rel="noopener">Buy $ORYNX on {TOKEN_NET["pad"]}</a>'
            if GATING_ACTIVE else "")
     roast = f'<p class="roast"><b>Si Dev:</b> {_xml(it.get("roast", ""))}</p>' if it.get("roast") else ""
     return PAGE_KIT.format(title=_xml(title), desk=_xml(it.get("tagline", "") or "A launch kit made with Orynx."), url=url, id=id_item,
@@ -2193,7 +2217,9 @@ async def launch_config():
     addr = os.environ.get("ORYNX_COMMISSION_EVM", "").strip()
     if not re.fullmatch(r"0x[0-9a-fA-F]{40}", addr):
         addr = ""
-    return JSONResponse({"commission_evm": addr, "privy_app_id": os.environ.get("PRIVY_APP_ID", "").strip()[:64]},
+    # direct launching opens to everyone once the new $ORYNX is live on BNB Chain (or by hand with ORYNX_LAUNCH_OPEN=1)
+    open_all = os.environ.get("ORYNX_LAUNCH_OPEN", "").strip() == "1" or (GATING_ACTIVE and TOKEN_CHAIN == "bnb")
+    return JSONResponse({"commission_evm": addr, "privy_app_id": os.environ.get("PRIVY_APP_ID", "").strip()[:64], "open": open_all},
                         headers={"Cache-Control": "public, max-age=300"})
 
 

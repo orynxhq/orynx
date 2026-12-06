@@ -158,13 +158,27 @@ def install(app, g):
         return None
 
     # ------------------------------------------------------------------ burn
+    def _on_robinhood() -> bool:
+        return g.get("TOKEN_CHAIN", "robinhood") == "robinhood"
+
+    def _burn_key() -> str:
+        return "orynx:burns" if _on_robinhood() else "orynx:burns:" + g["TOKEN_CHAIN"]
+
     async def _decimals() -> int:
         if "des" not in _cache:
-            result = await _rpc("eth_call", [{"to": g["ORYNX_TOKEN"], "data": "0x313ce567"}, "latest"])
+            result = await g["_trpc"]("eth_call", [{"to": g["ORYNX_TOKEN"], "data": "0x313ce567"}, "latest"])
             _cache["des"] = int(result, 16) if result not in ("0x", "") else 18
         return _cache["des"]
 
     async def _history_burn(des: int) -> list[dict]:
+        if not _on_robinhood():
+            # BNB Chain: burns the team records by hand (public RPCs cap log searches)
+            rows = []
+            try:
+                rows = [json.loads(r) for r in await _redis("LRANGE", _burn_key(), "0", "49") or []]
+            except Exception:
+                pass
+            return sorted({b["tx"].lower(): b for b in rows}.values(), key=lambda b: -b.get("time", 0))
         try:
             launch = await _info_launch()
             sender = launch["block"] if launch else max(0, await _block_latest() - WIDTH + 1)
@@ -202,8 +216,8 @@ def install(app, g):
         try:
             des = await _decimals()
             data = "0x70a08231" + DEAD[2:].rjust(64, "0")
-            off = int(await _rpc("eth_call", [{"to": g["ORYNX_TOKEN"], "data": data}, "latest"]) or "0x0", 16) / 10 ** des
-            supply = int(await _rpc("eth_call", [{"to": g["ORYNX_TOKEN"], "data": "0x18160ddd"}, "latest"]) or "0x0", 16) / 10 ** des
+            off = int(await g["_trpc"]("eth_call", [{"to": g["ORYNX_TOKEN"], "data": data}, "latest"]) or "0x0", 16) / 10 ** des
+            supply = int(await g["_trpc"]("eth_call", [{"to": g["ORYNX_TOKEN"], "data": "0x18160ddd"}, "latest"]) or "0x0", 16) / 10 ** des
             records = await _history_burn(des)
         except Exception as err:
             log.warning("Burn info failed: %s", err)
@@ -220,7 +234,7 @@ def install(app, g):
         key = g["ADMIN_KEY"]
         if not key or not hmac.compare_digest(data.key, key):
             raise HTTPException(403, "Not allowed.")
-        await _redis("LPUSH", "orynx:burns", json.dumps({"tx": data.tx.lower(), "count": data.count, "time": int(time.time())}))
+        await _redis("LPUSH", _burn_key(), json.dumps({"tx": data.tx.lower(), "count": data.count, "time": int(time.time())}))
         _cache.pop("burn", None)
         return {"ok": True}
 
@@ -357,7 +371,7 @@ def install(app, g):
 
     @app.get("/api/bonding")
     async def bonding(debug: str = ""):
-        if not g["GATING_ACTIVE"]:
+        if not g["GATING_ACTIVE"] or not _on_robinhood():
             return {"present": False}
         save = _cache.get("bonding")
         if save and time.time() - save[1] < 45 and not debug:
@@ -495,7 +509,7 @@ def install(app, g):
 
     @app.get("/api/holders")
     async def holders():
-        if not g["GATING_ACTIVE"]:
+        if not g["GATING_ACTIVE"] or not _on_robinhood():
             return {"present": False}
         save = _cache.get("holders")
         if save and time.time() - save[1] < 60:

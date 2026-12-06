@@ -93,27 +93,51 @@ async function loadQuota() {
     showWallet(s);
     const w = (s.gating && s.wallet) || null;
     if (w !== walletNow) { walletNow = w; if (w) pullKits(); }
-    if (s.token) showToken(s.token);
+    if (s.token) showToken(s.token, s);
     if (typeof s.chat === "number" && !records.length) $("chatQuota").textContent = `${holder ? "Holder" : "Free"} questions left today: ${s.chat}`;
   } catch (_) {}
 }
 
 let tokenShow = false, tokenCa = "";
-function showToken(ca) {
+let tokenNet = { chain: "robinhood", chain_label: "Robinhood Chain", pad: "pons", buy_url: "", explorer_url: "" };
+function showToken(ca, s) {
   if (tokenShow || !/^0x[0-9a-f]{40}$/.test(ca)) return;
-  tokenShow = true; tokenCa = ca;
-  $("caHome").textContent = ca; $("caBuy").href = `https://ponsfamily.com/launchpad/${ca}`; $("caScan").href = `https://robin.etherscan.io/token/${ca}`;
-  $("caHomeCopy").onclick = () => copy(ca, $("caHomeCopy")); $("ca").classList.add("on");
+  tokenShow = true; tokenCa = ca; tokenNet = Object.assign(tokenNet, s || {});
+  const n = tokenNet, buy = n.buy_url, exp = n.explorer_url;
+  const esc = (x) => String(x).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const sec = $("ca");
+  if (sec) {
+    sec.classList.remove("mg-sec"); sec.classList.add("on");
+    sec.innerHTML = `<div class="shell"><div class="ca-card">
+      <div><span class="ca-live"><i></i>$ORYNX is live on ${esc(n.chain_label)}</span>
+        <h2>Get $ORYNX on ${esc(n.pad)}</h2>
+        <p>The new $ORYNX on ${esc(n.chain_label)}. Holders of the Robinhood Chain token get theirs by airdrop.</p>
+        <a class="ca-more" href="#token">Check your airdrop</a></div>
+      <div class="ca-box"><small>Contract address</small>
+        <div class="ca-row"><code id="caHome">${ca}</code><button type="button" id="caHomeCopy">Copy</button></div>
+        <div class="ca-acts"><a class="pill solid" id="caBuy" href="${esc(buy)}" target="_blank" rel="noopener">Buy on ${esc(n.pad)}</a><a class="pill line" id="caScan" href="${esc(exp)}" target="_blank" rel="noopener">View on explorer</a></div>
+        <p class="ca-burn" id="caBurn" hidden></p>
+        <p class="ca-warn">Only trust this address and posts from <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a>.</p></div>
+    </div></div>`;
+    $("caHomeCopy").onclick = () => copy(ca, $("caHomeCopy"));
+  }
   const box = $("tokenBox");
-  box.innerHTML = `<span class="live-tag"><i></i>$ORYNX is live on pons</span>
+  if (box) {
+    box.innerHTML = `<span class="live-tag"><i></i>$ORYNX is live on ${esc(n.chain_label)}</span>
     <p>Contract address</p>
     <div class="ca"><code>${ca}</code><button type="button" id="caCopy">Copy</button></div>
     <div class="live-acts">
-      <a class="pill solid" href="https://ponsfamily.com/launchpad/${ca}" target="_blank" rel="noopener">Buy on pons</a>
-      <a class="pill line" href="https://robin.etherscan.io/token/${ca}" target="_blank" rel="noopener">View on explorer</a>
+      <a class="pill solid" href="${esc(buy)}" target="_blank" rel="noopener">Buy on ${esc(n.pad)}</a>
+      <a class="pill line" href="${esc(exp)}" target="_blank" rel="noopener">View on explorer</a>
     </div>
     <p>Only trust this address and posts from <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a>.</p>`;
-  $("caCopy").onclick = () => copy(ca, $("caCopy"));
+    $("caCopy").onclick = () => copy(ca, $("caCopy"));
+  }
+  if (n.chain !== "robinhood") {
+    const h1 = $("pgh-token"); if (h1) { h1.textContent = "Live on " + n.chain_label; const p = h1.nextElementSibling; if (p) p.textContent = `The new $ORYNX trades on ${n.pad}, ${n.chain_label}. Holders of the Robinhood Chain token get theirs by airdrop.`; }
+    // no bonding read on this chain: show the live market straight away
+    installBond(); const el = $("bond"); if (el) { el.hidden = false; showGraduated(el, {}); }
+  }
 }
 
 function showWallet(s) {
@@ -1224,7 +1248,10 @@ function showGraduated(el, h) {
     <p class="gr-note" id="mkNote">Graduated on pons. Pool liquidity is locked for good.</p>
 `;
   $("ca").classList.add("is-grad");
-  const live = document.querySelector("#ca .ca-live"); if (live) live.lastChild.textContent = "$ORYNX · trading live on pons";
+  const onPons = tokenNet.chain === "robinhood";
+  const live = document.querySelector("#ca .ca-live"); if (live) live.lastChild.textContent = onPons ? "$ORYNX · trading live on pons" : `$ORYNX · trading live on ${tokenNet.pad}`;
+  if (!onPons && $("mkNote")) $("mkNote").textContent = `Trading on ${tokenNet.pad}, ${tokenNet.chain_label}.`;
+  if (!onPons && $("grHold")) { const st = $("grHold").parentElement.parentElement; $("grHold").parentElement.remove(); st.style.gridTemplateColumns = "repeat(3,minmax(0,1fr))"; }
   const hh = document.querySelector("#ca .ca-card h2"); if (hh) hh.textContent = "Get $ORYNX";
   const pull = () => {
     fetch("/api/market").then((r) => r.json()).then((m) => {
@@ -1232,7 +1259,7 @@ function showGraduated(el, h) {
       $("mkPrice").textContent = usdPrice(m.price);
       const c = $("mkCh"); c.textContent = (m.change24 >= 0 ? "+" : "") + m.change24.toFixed(2) + "% 24h"; c.className = "mk-ch " + (m.change24 >= 0 ? "up" : "down");
       $("mkCap").textContent = usd(m.mcap); $("mkVol").textContent = usd(m.volume24); $("mkLiq").textContent = usd(m.liquidity);
-      if (m.buys24 || m.sells24) $("mkNote").textContent = `${num(m.buys24)} buys and ${num(m.sells24)} sells in the last 24h. Graduated on pons, pool liquidity locked for good.`;
+      if (m.buys24 || m.sells24) $("mkNote").textContent = `${num(m.buys24)} buys and ${num(m.sells24)} sells in the last 24h. ` + (onPons ? "Graduated on pons, pool liquidity locked for good." : `Trading on ${tokenNet.pad}, ${tokenNet.chain_label}.`);
     }).catch(() => {});
     fetch("/api/holders").then((r) => r.json()).then((d) => { if (d && d.holders && $("grHold")) $("grHold").textContent = num(d.holders); }).catch(() => {});
   };
@@ -2385,3 +2412,35 @@ window.orynxLaunch = {
   provider: async () => (window.ethereum ? window.ethereum : providerWc()),
 };
 }
+
+// airdrop checker on the $ORYNX page: reads the list the team published, nothing else
+(() => {
+  const f = document.getElementById("airForm"); if (!f) return;
+  const out = document.getElementById("airOut"), intro = document.getElementById("airIntro"), inp = document.getElementById("airAddr");
+  const fmt = (n) => Number(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const say = (cls, head, ...lines) => {
+    const box = document.createElement("div"); box.className = "air-res " + cls;
+    const b = document.createElement("b"); b.textContent = head; box.append(b);
+    lines.filter(Boolean).forEach((l) => { const p = document.createElement("p"); p.textContent = l; box.append(p); });
+    out.replaceChildren(box);
+  };
+  const get = (a) => fetch("/api/airdrop" + (a ? "?address=" + encodeURIComponent(a) : ""), { cache: "no-store" }).then(async (r) => {
+    const d = await r.json().catch(() => ({})); if (!r.ok) throw new Error(d.detail || "Couldn't check right now. Try again."); return d; });
+  get("").then((d) => {
+    if (!d.ready) intro.textContent = "The final list goes up after snapshot two. Come back then and paste the wallet that held $ORYNX on Robinhood Chain.";
+    else intro.textContent = `The final list is up: ${fmt(d.wallets)} wallets, ${fmt(d.total)} $ORYNX in total. Paste the wallet that held $ORYNX on Robinhood Chain.`;
+  }).catch(() => {});
+  f.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const a = inp.value.trim();
+    if (!/^0x[0-9a-fA-F]{40}$/.test(a)) { say("bad", "That doesn't look like a wallet address.", "Paste the full 0x address, 42 characters."); return; }
+    const btn = f.querySelector("button"); btn.disabled = true;
+    try {
+      const d = await get(a);
+      if (!d.ready) say("wait", "The list isn't published yet.", "It goes up after snapshot two. Keep your $ORYNX where it is until then.");
+      else if (d.eligible) say("ok", `${fmt(d.amount)} $ORYNX on BNB Chain`, d.sent ? "Sent to this same address. Switch your wallet to BNB Chain and add the new contract address to see it." : "It will be sent to this same address on BNB Chain after launch. Nothing to claim.", d.note);
+      else say("no", "This wallet isn't on the list.", "It needed at least 10,000 $ORYNX on Robinhood Chain at both snapshots. Bought in another app? Paste the 0x address that app shows for your wallet.", d.note);
+    } catch (err) { say("bad", err.message); }
+    btn.disabled = false;
+  });
+})();

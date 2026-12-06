@@ -28,7 +28,7 @@
     if (h && h.holders) items.push({ k: "Holders", v: num(h.holders) });
     if (b && b.active && b.burned) items.push({ k: "Burned", v: b.percent >= 0.01 ? b.percent.toFixed(2) + "% of supply" : num(b.burned) });
     if (items.length < 2) return;
-    items.push({ k: "Robinhood Chain", v: "Graduated on pons" });
+    items.push(m && m.chain && m.chain !== "robinhood" ? { k: m.chain_label || "BNB Chain", v: "Live on " + (m.pad || "Flap") } : { k: "Robinhood Chain", v: "Graduated on pons" });
 
     const bar = document.createElement("div");
     bar.className = "tick"; bar.id = "tick"; bar.setAttribute("role", "region"); bar.setAttribute("aria-label", "$ORYNX live numbers");

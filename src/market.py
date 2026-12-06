@@ -19,6 +19,15 @@ def install(app, g):
     def has_store():
         return bool(g.get("REDIS_URL") and g.get("REDIS_TOKEN"))
 
+    def net() -> dict:
+        return g.get("TOKEN_NET") or {"dex": "robinhood", "label": "Robinhood Chain", "pad": "pons", "chain": "robinhood"}
+
+    def own_key() -> str:
+        """Price history of $ORYNX. The Robinhood Chain token keeps the original key, a token on another chain gets its own."""
+        if net()["dex"] == "robinhood":
+            return KEY_PTS
+        return f"orynx:mkt:pts:{net()['dex']}:{(g.get('ORYNX_TOKEN') or '').lower()}"
+
     async def record(price: float, mcap: float):
         """Keep one price point about every 5 minutes, shared by every server instance."""
         if not (has_store() and price > 0):
@@ -27,8 +36,8 @@ def install(app, g):
             if await redis("SET", "orynx:mkt:lock", "1", "NX", "EX", str(STEP)) is None:
                 return
             now = int(time.time())
-            await redis("ZADD", KEY_PTS, str(now), f"{now}:{price:.12g}:{mcap:.0f}")
-            await redis("ZREMRANGEBYSCORE", KEY_PTS, "-inf", str(now - KEEP))
+            await redis("ZADD", own_key(), str(now), f"{now}:{price:.12g}:{mcap:.0f}")
+            await redis("ZREMRANGEBYSCORE", own_key(), "-inf", str(now - KEEP))
         except Exception as err:
             log.warning("Market point not saved: %s", err)
 
@@ -43,7 +52,7 @@ def install(app, g):
         out = {"present": False}
         try:
             async with httpx.AsyncClient(timeout=6) as client:
-                r = await client.get(f"https://api.dexscreener.com/token-pairs/v1/robinhood/{ca}")
+                r = await client.get(f"https://api.dexscreener.com/token-pairs/v1/{net()['dex']}/{ca}")
                 pairs = r.json() if r.status_code == 200 else []
             if isinstance(pairs, list) and pairs:
                 best = max(pairs, key=lambda p: float((p.get("liquidity") or {}).get("usd") or 0))
@@ -58,7 +67,8 @@ def install(app, g):
                     "buys24": int(tx.get("buys") or 0),
                     "sells24": int(tx.get("sells") or 0),
                     "pair": str(best.get("pairAddress") or "").lower(),
-                    "url": f"https://dexscreener.com/robinhood/{ca}",
+                    "url": f"https://dexscreener.com/{net()['dex']}/{ca}",
+                    "chain": net()["chain"], "chain_label": net()["label"], "pad": net()["pad"],
                     "changes": {k: float((best.get("priceChange") or {}).get(k) or 0) for k in ("m5", "h1", "h6", "h24")},
                 }
                 await record(out["price"], out["mcap"])
@@ -80,7 +90,7 @@ def install(app, g):
         pts = []
         if has_store():
             try:
-                raw = await redis("ZRANGEBYSCORE", KEY_PTS, str(now - span), "+inf") or []
+                raw = await redis("ZRANGEBYSCORE", own_key(), str(now - span), "+inf") or []
                 for r in raw:
                     t, p, _ = str(r).split(":")
                     pts.append([int(t), float(p)])
@@ -114,7 +124,7 @@ def install(app, g):
         pts = []
         if has_store():
             try:
-                raw = await redis("ZRANGEBYSCORE", KEY_PTS, str(now - span), "+inf") or []
+                raw = await redis("ZRANGEBYSCORE", own_key(), str(now - span), "+inf") or []
                 for r in raw:
                     t, p, _ = str(r).split(":")
                     pts.append((int(t), float(p)))
@@ -175,14 +185,14 @@ def install(app, g):
         except Exception as err:
             log.warning("Token point not saved: %s", err)
 
-    async def token_market(ca: str) -> dict:
-        hit = memo.get("tm:" + ca)
+    async def token_market(ca: str, dex: str = "robinhood") -> dict:
+        hit = memo.get("tm:" + dex + ":" + ca)
         if hit and time.time() - hit[1] < 60:
             return hit[0]
         out = {"present": False}
         try:
             async with httpx.AsyncClient(timeout=6) as client:
-                r = await client.get(f"https://api.dexscreener.com/token-pairs/v1/robinhood/{ca}")
+                r = await client.get(f"https://api.dexscreener.com/token-pairs/v1/{dex}/{ca}")
                 pairs = r.json() if r.status_code == 200 else []
             if isinstance(pairs, list) and pairs:
                 best = max(pairs, key=lambda p: float((p.get("liquidity") or {}).get("usd") or 0))
@@ -192,7 +202,7 @@ def install(app, g):
             log.warning("Token market read failed: %s", err)
             if hit:
                 return hit[0]
-        memo["tm:" + ca] = (out, time.time())
+        memo["tm:" + dex + ":" + ca] = (out, time.time())
         return out
 
     g["token_market"] = token_market
