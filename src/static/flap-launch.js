@@ -4,6 +4,17 @@
 // Orynx never holds a key and never moves funds by itself.
 import { FLAP, buildFlapLaunch, cleanTicker, TAX_BPS } from "/launch-core.js?v=1";
 
+// Privy (sign in with email) is optional: it only shows when an App ID is set on the server
+const PRIVY_SRC = "/privy.js?v=1";
+const chainOf = (c) => ({ id: c.chainId, name: c.name, network: c.name.toLowerCase().replace(/\s+/g, "-"),
+  nativeCurrency: { name: c.gas, symbol: c.gas, decimals: 18 }, rpcUrls: { default: { http: [c.rpc] }, public: { http: [c.rpc] } },
+  blockExplorers: { default: { name: "Explorer", url: c.explorer } } });
+async function privyProvider(cfg, appId) {
+  const { loadPrivy } = await import(PRIVY_SRC);
+  const chains = [chainOf(cfg), ...Object.values(FLAP).filter((c) => c !== cfg).map(chainOf)];
+  return (await loadPrivy(appId, chains)).provider();
+}
+
 const VIEM_SRC = [
   "https://esm.sh/viem@2.58.10?exports=encodeFunctionData,getContractAddress,keccak256,toBytes,toHex,parseEther,formatEther",
   "https://cdn.jsdelivr.net/npm/viem@2.58.10/+esm",
@@ -74,12 +85,17 @@ function directBlock(d) {
   const steps = el("ol", { className: "lp-steps", hidden: true });
   const msg = el("p", { className: "lp-msg", role: "alert", hidden: true });
   const go = el("button", { type: "button", className: "pill solid", textContent: "Connect wallet and launch" });
+  const appId = config && config.privy_app_id;
+  const mail = appId ? el("button", { type: "button", className: "pill line lp-mail", textContent: "No wallet? Sign in with email" }) : null;
   const box = el("div", { className: "lp-direct" },
     el("h4", { textContent: "Launch from here" }),
     el("p", { className: "lp-note", textContent: `Creates a Flap token on ${cfg.name} from your wallet. A ${TAX_BPS / 100}% tax on buys and sells goes to your wallet. You pay the gas and any first buy. Orynx never holds your keys.` }),
     el("label", { className: "lp-buy" }, el("span", { textContent: `First buy (optional, ${cfg.gas})` }), buy),
-    go, steps, msg);
-  go.onclick = () => launchFlap(d, cfg, { buy, go, steps, msg, box });
+    el("div", { className: "lp-go" }, go, mail),
+    steps, msg);
+  const ui = { buy, go, mail, steps, msg, box };
+  go.onclick = () => launchFlap(d, cfg, Object.assign(ui, { privy: false }));
+  if (mail) mail.onclick = () => launchFlap(d, cfg, Object.assign(ui, { privy: true, appId }));
   return box;
 }
 
@@ -106,22 +122,33 @@ function friendly(e) {
   return m.slice(0, 220) || "Something went wrong. Try again.";
 }
 
+// Privy draws its sign in and confirm screens on the page itself, so the launch panel steps aside while they show
+async function outside(on, fn) {
+  const dlg = $("launchDlg");
+  if (!on || !dlg || !dlg.open) return fn();
+  dlg.close();
+  try { return await fn(); } finally { if (!dlg.open) dlg.showModal(); }
+}
+
 async function launchFlap(d, cfg, ui) {
-  const { buy, go, steps, msg, box } = ui;
-  msg.hidden = true; go.disabled = true; buy.disabled = true;
-  const start = go.textContent;
+  const { buy, go, mail, steps, msg, box } = ui;
+  const btn = ui.privy ? mail : go;
+  msg.hidden = true; go.disabled = true; buy.disabled = true; if (mail) mail.disabled = true;
+  const start = btn.textContent;
+  let walletAddr = "";
   try {
     const amount = (buy.value || "0").trim().replace(",", ".");
     if (!/^\d*(\.\d{0,18})?$/.test(amount) || Number(amount) > 50) throw new Error(`Enter a first buy between 0 and 50 ${cfg.gas}.`);
     if (!d.name || !d.ticker) throw new Error("Pick a name and ticker in your kit first.");
     if (!d.logo) throw new Error("Your kit needs a logo first.");
     const [v, conf] = await Promise.all([loadViem(), loadConfig()]);
-    go.textContent = "Connecting...";
-    const eth = await window.orynxLaunch.provider();
+    btn.textContent = ui.privy ? "Opening sign in..." : "Connecting...";
+    const eth = ui.privy ? await outside(true, () => privyProvider(cfg, ui.appId)) : await window.orynxLaunch.provider();
     const [from] = await rpc(eth, "eth_requestAccounts");
     if (!from) throw new Error("No account found in your wallet.");
+    walletAddr = from;
 
-    setStep(steps, 0); go.textContent = "Launching...";
+    setStep(steps, 0); btn.textContent = "Launching...";
     const blob = await (await fetch(d.logo.src)).blob();
     const fd = new FormData();
     fd.append("operations", JSON.stringify({ query: "mutation Create($file: Upload!, $meta: MetadataInput!) { create(file: $file, meta: $meta) }",
@@ -142,7 +169,7 @@ async function launchFlap(d, cfg, ui) {
     const call = { from, to: tx.to, data: tx.data, value: "0x" + tx.value.toString(16) };
     let gas = null;
     try { gas = BigInt(await rpc(eth, "eth_estimateGas", [call])); } catch (e) { throw new Error("The launch would fail on-chain, so it was not sent. " + friendly(e)); }
-    const hash = await rpc(eth, "eth_sendTransaction", [{ ...call, gas: "0x" + (gas * 12n / 10n).toString(16) }]);
+    const hash = await outside(ui.privy, () => rpc(eth, "eth_sendTransaction", [{ ...call, gas: "0x" + (gas * 12n / 10n).toString(16) }]));
 
     setStep(steps, 3);
     let receipt = null;
@@ -153,9 +180,11 @@ async function launchFlap(d, cfg, ui) {
     setStep(steps, 4);
     done(box, d, cfg, tx.token, hash);
   } catch (e) {
-    msg.textContent = friendly(e); msg.hidden = false;
+    let text = friendly(e);
+    if (ui.privy && walletAddr && /not enough balance/i.test(text)) text = `Your email wallet needs ${cfg.gas} for gas and the first buy. Send some to ${walletAddr} on ${cfg.name}, then try again.`;
+    msg.textContent = text; msg.hidden = false;
     [...steps.children].forEach((li) => { if (li.className === "now") li.className = "fail"; });
-    go.disabled = false; buy.disabled = false; go.textContent = start;
+    go.disabled = false; buy.disabled = false; if (mail) mail.disabled = false; btn.textContent = start;
   }
 }
 

@@ -2206,6 +2206,11 @@ async def file_launch_js():
     return _static("flap-launch.js", "application/javascript; charset=utf-8")
 
 
+@app.get("/privy.js")
+async def file_privy_js():
+    return _static("privy.js", "application/javascript; charset=utf-8")
+
+
 @app.get("/launch-core.js")
 async def file_launch_core_js():
     return _static("launch-core.js", "application/javascript; charset=utf-8")

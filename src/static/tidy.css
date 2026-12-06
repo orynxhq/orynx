@@ -568,3 +568,8 @@ code.lp-v{font-size:12.5px;-webkit-line-clamp:2}
   #padHint{padding:12px;gap:10px}
   #padHint::before{display:none}
 }
+
+.lp-go{display:grid;gap:8px}
+.lp-go .pill{width:100%;justify-content:center}
+.lp-mail{font-size:14px}
+#privyRoot{position:relative;z-index:2147483000}
