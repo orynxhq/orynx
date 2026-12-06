@@ -171,9 +171,10 @@
           lum = 0.26 + 0.74 * Math.max(0, nx * LGT[0] + ny * LGT[1] + nz * LGT[2]);
           if (p.k === 1) lum = Math.min(1, lum * 0.8 + 0.25); else if (p.k === 3) lum *= 0.42;
         }
-        const a = Math.min(1, lum * (0.6 + 0.45 * Math.min(1, s)) * (1 - kk * 0.85) * (dark ? 1.05 : 1));
+        // on a light page dark specks read thinner than light ones on black: bigger and denser there
+        const a = Math.min(1, lum * (0.6 + 0.45 * Math.min(1, s)) * (1 - kk * 0.85) * (dark ? 1.05 : 1.7));
         if (a < 0.025) continue;
-        const d = (p.k === 2 ? 1 : 1.2) * s * DPR;
+        const d = (p.k === 2 ? 1 : 1.2) * s * DPR * (dark ? 1 : 1.6);
         ctx.globalAlpha = a; ctx.fillRect(cx + X * s * sc - d / 2, cx + Y * s * sc - d / 2, d, d);
       }
       ctx.globalAlpha = 1;
@@ -219,9 +220,9 @@
           const s = Math.sin(p.a); if (back !== s < 0) continue;
           const x = cx + Math.cos(p.a) * p.r * rx, y = cy + s * p.r * rx * tilt + p.h * rx;
           const heat = Math.max(0, 1 - (p.r - 0.36) / 0.7);
-          const a = (0.12 + heat * 0.8) * (back ? 0.6 : 1) * Math.min(1, (1.08 - p.r) * 6);
+          const a = Math.min(1, (0.12 + heat * 0.8) * (back ? 0.6 : 1) * Math.min(1, (1.08 - p.r) * 6) * (dark ? 1 : 1.5));
           if (a < 0.02) continue;
-          const d = (0.7 + heat * 0.7) * DPR;
+          const d = (0.7 + heat * 0.7) * DPR * (dark ? 1 : 1.5);
           const ci = heat > 0.82 ? -1 : [9, 8, 6, 0, 1, 2][Math.min(5, Math.floor((1 - heat) * 6))];
           if (ci !== cur) { cur = ci; ctx.fillStyle = ci < 0 ? (dark ? "#fff" : "#0b0b0b") : pal[ci]; }
           ctx.globalAlpha = a; ctx.fillRect(x - d / 2, y - d / 2, d, d);
