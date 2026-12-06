@@ -1583,7 +1583,7 @@ $("chatToKit").onclick = () => {
   toBuild();
 };
 
-const PAGE = { examples: "examples", community: "examples", ideas: "examples", token: "token", burn: "token", faq: "faq", consult: "consult", scan: "scan", watch: "watch", dash: "dash" };
+const PAGE = { portfolio: "portfolio", examples: "examples", community: "examples", ideas: "examples", token: "token", burn: "token", faq: "faq", consult: "consult", scan: "scan", watch: "watch", dash: "dash" };
 const smooth = () => matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth";
 let pageActive = null;
 function openPage() {

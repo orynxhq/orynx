@@ -22,6 +22,7 @@
     ["Make", [
       ["#community", "grid", "Community kits", "Browse kits others made and remix one."],
       ["#build", "rocket", "Launch a token", "Put your kit live on Flap, pons, pump.fun and more.", "New", "launch"],
+      ["#portfolio", "wallet", "Portfolio", "Balances, tokens you launched, send BNB and export.", "New"],
       ["#build", "site", "Mini website", "Turn your kit into a one-page site, free.", "", "site"],
       ["#ideas", "bulb", "Ideas board", "Suggest a tool and vote on what we build."],
     ]],

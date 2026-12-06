@@ -2238,6 +2238,16 @@ async def file_privy_js():
     return _static("privy.js", "application/javascript; charset=utf-8")
 
 
+@app.get("/wallet.js")
+async def file_wallet_js():
+    return _static("wallet.js", "application/javascript; charset=utf-8")
+
+
+@app.get("/portfolio.js")
+async def file_portfolio_js():
+    return _static("portfolio.js", "application/javascript; charset=utf-8")
+
+
 @app.get("/launch-core.js")
 async def file_launch_core_js():
     return _static("launch-core.js", "application/javascript; charset=utf-8")
