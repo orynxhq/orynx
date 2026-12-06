@@ -82,7 +82,10 @@ LENGTH_IDE_MAX = 200
 ORYNX_TOKEN = os.getenv("ORYNX_TOKEN", "").strip().lower()
 RPC_URL = os.getenv("RPC_URL", "https://rpc.mainnet.chain.robinhood.com").strip()
 MIN_HOLD = int(os.getenv("MIN_HOLD", "1000000"))
-GATING_ACTIVE = bool(re.fullmatch(r"0x[0-9a-f]{40}", ORYNX_TOKEN))
+# The Robinhood Chain $ORYNX is retired while the token moves to BNB Chain. During the move holder perks,
+# price, burn and holder numbers are off for everyone. ORYNX_TOKEN stays set so the admin airdrop snapshot still works.
+MIGRATING = os.getenv("ORYNX_MIGRATING", "1").strip() == "1"
+GATING_ACTIVE = bool(re.fullmatch(r"0x[0-9a-f]{40}", ORYNX_TOKEN)) and not MIGRATING
 
 FREE_KIT = int(os.getenv("FREE_KIT", "1"))
 FREE_LOGO = int(os.getenv("FREE_LOGO", "4"))
@@ -2081,7 +2084,7 @@ h1{{font:400 clamp(28px,5vw,46px)/1.15 Michroma;margin:14px 0 4px;overflow-wrap:
 <div><span class="chip">{kind}</span><h1>{name}</h1><div class="tk">{ticker}</div><p class="tag">{tagline}</p>{roast}
 <div class="acts"><a class="pill solid" href="/?remix={id}#build">Remix this kit</a><a class="pill line" href="/#build">Build your own</a><a class="pill line" target="_blank" rel="noopener" href="https://x.com/intent/post?text={text_x}">Share on X</a></div></div></article></main>
 <section class="pow"><div class="pow-in"><svg viewBox="0 0 512 512" aria-hidden="true"><circle cx="256" cy="256" r="150" fill="none" stroke="#fff" stroke-width="54"/><circle cx="362.1" cy="149.9" r="62" fill="#0a0a0a"/><circle cx="362.1" cy="149.9" r="34" fill="#fff"/></svg>
-<div><b>This kit was made with Orynx</b><span>One sentence in, a full launch kit out. Orynx runs on $ORYNX, live on Robinhood Chain.</span></div>
+<div><b>This kit was made with Orynx</b><span>One sentence in, a full launch kit out. $ORYNX is moving from Robinhood Chain to BNB Chain.</span></div>
 <div class="pow-acts"><a class="pill solid" href="/?ref=kit#build">Make your own kit</a>{buy}</div></div></section>
 <script>(function(){{var L=window.__LP,b=document.getElementById("powBuy");if(b&&L&&L.r&&L.r.ca)b.remove();}})();</script>
 <footer>Community kit made with Orynx, launch kits for pons on Robinhood Chain. Not financial advice.</footer></body></html>"""

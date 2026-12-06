@@ -30,7 +30,7 @@
 <script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
 <link rel="stylesheet" href="/app.css?v=41">
 <link rel="stylesheet" href="/light.css?v=5">
-<link rel="stylesheet" href="/tidy.css?v=26">
+<link rel="stylesheet" href="/tidy.css?v=27">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -173,7 +173,7 @@
             <p class="tk-note" id="tkNote" hidden></p>
           </div>
           <div class="group">
-            <h3>Logo <span id="logoInfo">(PNG, 1024 × 1024 · HQ 2048 for $ORYNX holders)</span></h3>
+            <h3>Logo <span id="logoInfo">(PNG, 1024 × 1024)</span></h3>
             <div class="logos" id="logos"></div>
             <div class="styles">
               <button class="style" data-style="letter" type="button">Monogram</button>
@@ -317,22 +317,21 @@
       <span class="st-go">See new launches →</span></a></div>
   </section>
 
-  <section class="ca-sec" id="ca" data-page="home">
+  <section class="ca-sec mg-sec" id="ca" data-page="home">
     <div class="shell">
-      <div class="ca-card">
+      <div class="ca-card mg-card">
         <div>
-          <span class="ca-live"><i></i>$ORYNX is live on pons</span>
-          <h2>Get $ORYNX on pons</h2>
-          <p>Hold 1,000,000 $ORYNX on Robinhood Chain to unlock the full kit on every chain.</p>
-          <a class="ca-more" href="#hq">See what holders unlock →</a>
+          <span class="ca-live"><i></i>Migration in progress</span>
+          <h2>$ORYNX is moving to BNB Chain</h2>
+          <p>The Robinhood Chain $ORYNX is retired. Holders carry over to the new $ORYNX on BNB Chain through an airdrop, launched on Flap.</p>
+          <p class="mg-warn">The new contract address is posted only on <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a>. Ignore any CA shared anywhere else. Bought through Pump.fun or fomo? Your 0x wallet counts the same.</p>
         </div>
-        <div class="ca-box">
-          <small>Contract address</small>
-          <div class="ca-row"><code id="caHome"></code><button type="button" id="caHomeCopy">Copy</button></div>
-          <div class="ca-acts"><a class="pill solid" id="caBuy" href="https://ponsfamily.com/launchpad" target="_blank" rel="noopener">Buy on pons</a><a class="pill line" id="caScan" href="https://robin.etherscan.io" target="_blank" rel="noopener">View on explorer</a></div>
-          <p class="ca-burn" id="caBurn" hidden></p>
-          <p class="ca-warn">Only trust this address and posts from <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a>.</p>
-        </div>
+        <ul class="mg-list">
+          <li><small>Airdrop pool</small><b>Up to 100M $ORYNX</b><span>10% of the new supply, for holders of the Robinhood Chain token</span></li>
+          <li><small>Snapshot one</small><b>Dec 6, 05:36 UTC</b><span>Already taken</span></li>
+          <li><small>Snapshot two</small><b>Before launch</b><span>At a time we do not announce</span></li>
+          <li><small>Your allocation</small><b>The lower balance of the two</b><span>Hold 10,000 $ORYNX or more to qualify</span></li>
+        </ul>
       </div>
     </div>
   </section>
@@ -461,8 +460,8 @@
       <div class="hq-card">
         <div>
           <span class="sk">For holders</span>
-          <h2>Unlock HQ logos with $ORYNX</h2>
-          <p>Hold 1,000,000 $ORYNX for the full set.</p>
+          <h2>HQ logos for $ORYNX holders</h2>
+          <p>Coming back for holders of the new $ORYNX on BNB Chain.</p>
           <div class="hq-perks"><span>2048 px HQ export</span><span>4 logo options at once</span><span>Mascot, Pixel and Minimal styles</span><span>10 kits a day</span></div>
           <a class="pill solid" href="#token">See what holders get</a>
         </div>
@@ -543,7 +542,7 @@
             <li><b>New on pons</b>The latest pons launches in one list, each one already run through the red flag scanner.</li>
             <li><b>Holder dashboard</b>Your balance, what is left today, your perks and your kits on one page.</li>
             <li><b>Light mode</b>Switch the whole site between dark and light from the header.</li>
-            <li><b>$ORYNX in the open</b>Graduated on pons with liquidity locked, public burn tracker, verified on HEY Research and team-tagged on fomo.</li>
+            <li><b>$ORYNX moves to BNB Chain</b>The Robinhood Chain token is retired. Holders get the new $ORYNX on BNB Chain by airdrop.</li>
           </ul>
         </div>
         <div class="road-col next">
@@ -575,7 +574,7 @@
   </section>
 
   <section class="pg-hero" data-page="token" aria-labelledby="pgh-token">
-    <div class="shell"><div class="pgh-scene" data-shape="coin" aria-hidden="true"></div><span class="sk">$ORYNX</span><h1 id="pgh-token">The token behind the tool</h1><p>The utility token powering Orynx on Robinhood Chain. Holders unlock more of the tool, first.</p></div>
+    <div class="shell"><div class="pgh-scene" data-shape="coin" aria-hidden="true"></div><span class="sk">$ORYNX</span><h1 id="pgh-token">Moving to BNB Chain</h1><p>The Robinhood Chain $ORYNX is retired. Holders get the new $ORYNX on BNB Chain by airdrop.</p></div>
   </section>
 
   <section class="light band" id="token" data-page="token">
@@ -586,21 +585,21 @@
   <div class="c3-face c3-front"><svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="150" fill="none" stroke="#111" stroke-width="54"/><circle cx="362.1" cy="149.9" r="62" fill="#d9d9d9"/><circle cx="362.1" cy="149.9" r="34" fill="#111"/></svg></div>
 </div><div class="c3-shadow"></div></div></div>
         <p class="ticker">$ORYNX</p>
-        <p class="muted" style="margin:0;max-width:46ch">The utility token powering Orynx on Robinhood Chain. Holders unlock more of the tool, first.</p>
+        <p class="muted" style="margin:0;max-width:46ch">The utility token behind Orynx, starting again on BNB Chain. Holders unlock more of the tool, first.</p>
       </div>
       <div>
-        <h2>What holders get</h2>
+        <h2>What holders get after the move</h2>
         <ul class="perks">
-          <li>Hold 1,000,000 $ORYNX for 10 launch kits a day</li>
+          <li>More launch kits every day</li>
           <li>HQ logos in 2048 px</li>
           <li>Every logo style: mascot, pixel and minimal</li>
           <li>4 logo options every round instead of 2</li>
           <li>Early access to new tools as they ship</li>
         </ul>
-        <a class="pill solid dash-cta" href="#dash">Open your holder dashboard</a>
-        <div class="notice" id="tokenBox">
-          <b>Launching soon</b>
-          <p>The official contract address will be announced on <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a> on X.</p>
+                <div class="notice" id="tokenBox">
+          <b>Migration in progress</b>
+          <p>Snapshot one was taken on Dec 6, 05:36 UTC. Snapshot two happens before launch, and your airdrop follows the lower balance of the two. Minimum 10,000 $ORYNX.</p>
+          <p>The new contract address will be posted on <a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq</a> only.</p>
         </div>
       </div>
     </div>
@@ -645,8 +644,8 @@
           <button type="button">What should I prepare before launching on pons?</button>
           <button type="button">Help me pick a name and ticker</button>
           <button type="button">How do I grow a community from zero?</button>
-          <button type="button">Check $ORYNX for red flags</button>
-          <button type="button">Who is the dev of $ORYNX?</button>
+          <button type="button">How do I spot a rug before I buy?</button>
+          <button type="button">What makes a good launch thread?</button>
         </div>
         <form class="chat-in" id="chatForm" autocomplete="off">
           <textarea id="chatText" rows="1" maxlength="1000" placeholder="Ask about your launch, or paste a token to check" aria-label="Message Si Dev"></textarea>
@@ -671,7 +670,7 @@
         <input id="scanCa" maxlength="42" placeholder="0x… token contract address" spellcheck="false" aria-label="Token contract address">
         <button class="pill solid" id="scanGo" type="submit">Scan</button>
       </form>
-      <div class="sc-try">Try: <button type="button" id="scanOrynx">$ORYNX</button> <a class="sc-watch" href="#watch">or browse new pons launches, already scanned</a></div>
+      <div class="sc-try">Try: <a class="sc-watch" href="#watch">browse new pons launches, already scanned</a></div>
       <p class="sc-err" id="scanErr" role="alert"></p>
       <div class="sc-out" id="scanOut" hidden aria-live="polite">
         <div class="sc-top">
@@ -750,12 +749,12 @@
   <section class="band" id="faq" data-page="faq">
     <div class="shell faq">
       <h2>Questions</h2>
-      <details><summary>Is Orynx free to use?</summary><p>Yes. Everyone gets free launch kits every day. Once $ORYNX launches, holding 1,000,000 $ORYNX unlocks 10 kits a day and every logo style.</p></details>
+      <details><summary>Is Orynx free to use?</summary><p>Yes. Everyone gets free launch kits every day. Holder perks pause while $ORYNX moves to BNB Chain, and come back with the new token.</p></details>
       <details><summary>Can I make a meme coin with it?</summary><p>Yes. Switch to Meme coin and Orynx builds a mascot, lore, name and posts made to spread. AI projects get a clean product kit instead.</p></details>
       <details><summary>Do I own what Orynx makes?</summary><p>Yes, use the names, logos and text however you like. Check that a name or ticker isn't already taken on pons and X before you launch.</p></details>
       <details><summary>Which chain does it support?</summary><p>Orynx is built for Robinhood Chain, and kits are ready to use on <a href="https://www.ponsfamily.com/launchpad" target="_blank" rel="noopener">pons</a>.</p></details>
       <details><summary>What can't it make?</summary><p>Orynx only makes original tokens. It skips ideas that copy existing brands, famous characters or real people, so your launch is yours alone.</p></details>
-      <details><summary>How do I get more kits per day?</summary><p>Hold 1,000,000 $ORYNX once it launches, then tap Connect wallet. Signing in is free and never moves your funds.</p></details>
+      <details><summary>What happens to my old $ORYNX?</summary><p>The Robinhood Chain token is retired. Holders of 10,000 or more at both snapshots get the new $ORYNX on BNB Chain by airdrop, based on the lower balance of the two.</p></details>
     </div>
   </section>
 </main>
@@ -775,7 +774,7 @@
         <p>Launch kits for AI projects and meme coins on Robinhood Chain.</p>
       </div>
       <nav class="foot-col" aria-label="Product"><h4>Product</h4><a href="#build">Build a kit</a><a href="#consult">Ask Si Dev</a><a href="#scan">Red flag scanner</a><a href="#watch">New on pons</a><a href="#community">Community</a><a href="#how">How it works</a><a href="#kit">What you get</a><a href="#roadmap">Roadmap</a></nav>
-      <nav class="foot-col" aria-label="Token"><h4>$ORYNX</h4><a href="#token">Holder perks</a><a href="/rewards">Rewards</a><a href="#dash">Holder dashboard</a><a href="#hq">HQ logos</a><a href="#faq">FAQ</a></nav>
+      <nav class="foot-col" aria-label="Token"><h4>$ORYNX</h4><a href="#token">Migration to BNB Chain</a><a href="#hq">HQ logos</a><a href="#faq">FAQ</a></nav>
       <nav class="foot-col" aria-label="Community"><h4>Community</h4><a href="https://x.com/orynxhq" target="_blank" rel="noopener">X @orynxhq</a><a href="https://github.com/orynxhq/orynx" target="_blank" rel="noopener">GitHub</a><a href="https://www.ponsfamily.com/launchpad" target="_blank" rel="noopener">Launch on pons</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></nav>
     </div>
     <div class="foot-big" aria-hidden="true">ORYNX</div>
@@ -793,10 +792,10 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=60"></script>
+<script src="/app.js?v=61"></script>
 <script src="/features.js?v=11" defer></script>
 <script src="/watch.js?v=5" defer></script>
-<script src="/menu.js?v=6" defer></script>
+<script src="/menu.js?v=7" defer></script>
 <script src="/tidy.js?v=3" defer></script>
 <script src="/play.js?v=3" defer></script>
 <script src="/live.js?v=1" defer></script>

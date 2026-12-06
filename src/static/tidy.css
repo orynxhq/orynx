@@ -517,3 +517,17 @@ code.lp-v{font-size:12.5px;-webkit-line-clamp:2}
 .lp-hint{margin:8px 0 0;font-size:13.5px;color:var(--au2)}
 
 .lp-hint .lp-hint-go{min-height:36px;padding:0 16px;font-size:13px;margin-left:4px;vertical-align:middle}
+
+/* migration to BNB Chain */
+.ca-sec.mg-sec{display:block}
+.ca-card.mg-card{align-items:start}
+.ca-card.mg-card h2{margin:14px 0 12px;font-size:clamp(30px,4.4vw,48px);line-height:1.05}
+.ca-card.mg-card > div > p{color:var(--graphite);margin:0 0 12px;max-width:52ch;line-height:1.55}
+.ca-card.mg-card > div > .mg-warn{font-size:14px;color:var(--graphite)}
+.mg-card .ca-live i{background:var(--au5,#fcd34d);box-shadow:0 0 10px var(--au5,#fcd34d)}
+.mg-list{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.mg-list li{padding:14px 18px;border-radius:18px;border:1px solid var(--rule-d);background:color-mix(in srgb,var(--paper) 4%,transparent)}
+.mg-list small{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;color:var(--graphite)}
+.mg-list b{display:block;margin:4px 0 2px;font-size:19px;font-weight:600}
+.mg-list span{display:block;font-size:13.5px;color:var(--graphite)}
+

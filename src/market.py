@@ -35,7 +35,7 @@ def install(app, g):
     @app.get("/api/market")
     async def market():
         ca = (g.get("ORYNX_TOKEN") or "").lower()
-        if not ca:
+        if not ca or g.get("MIGRATING"):
             return {"present": False}
         hit = memo.get("m")
         if hit and time.time() - hit[1] < 60:

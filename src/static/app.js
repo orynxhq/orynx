@@ -1166,6 +1166,7 @@ async function loadBurn() {
       li.append(left, a); return li;
     }));
     drawBurnChart(h);
+    if (!$("caBurn")) return;
     $("caBurn").innerHTML = `<b>${num(h.burned)} $ORYNX</b> burned so far (${h.percent.toFixed(2)}% of supply). <a href="#burn">See the burn tracker</a>`;
     $("caBurn").hidden = false; burnShow = true;
   } catch (_) {}
@@ -1213,7 +1214,7 @@ const usdPrice = (v) => {
 function showGraduated(el, h) {
   if (el.classList.contains("grad")) return;
   el.classList.add("grad", "mkt");
-  const ca = tokenCa || "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20";
+  const ca = tokenCa;
   el.innerHTML = `<div class="gr-top"><span class="mk-live"><i></i>Live market</span><span class="gr-sub">DEX Screener · updates every minute</span></div>
     <div class="mk-price"><b id="mkPrice">–</b><span class="mk-ch" id="mkCh"></span></div>
     <div class="mk-chart" id="mkChartBox"><div class="mk-bar"><div class="mk-tabs" role="group" aria-label="Chart range"><button type="button" data-r="24h" aria-pressed="true">24h</button><button type="button" data-r="7d" aria-pressed="false">7d</button></div><div class="mk-tabs mk-kind" role="group" aria-label="Chart type"><button type="button" data-k="candle" aria-pressed="true">Candles</button><button type="button" data-k="line" aria-pressed="false">Line</button></div></div>
@@ -1751,7 +1752,7 @@ loadQuota();
   $("scDevBtn").onclick = () => { const ca = $("scAddr").textContent.trim(); $("scanCa").value = ca; setMode("dev"); runDev(ca); };
   openFullScan = (r) => { $("scanCa").value = r.token; location.hash = "#scan"; setTimeout(() => show(r), 60); };
   form.addEventListener("submit", (e) => { e.preventDefault(); (mode === "dev" ? runDev : run)($("scanCa").value); });
-  $("scanOrynx").onclick = () => { const ca = (($("caHome") && $("caHome").textContent.trim()) || "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20"); $("scanCa").value = ca; (mode === "dev" ? runDev : run)(ca); };
+
 })();
 
 // ---------- hero live demo: an idea is typed, Si Dev builds the kit card in front of you ----------

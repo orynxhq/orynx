@@ -1,6 +1,5 @@
 /* Orynx: the tools menu. One button in the header opens every tool, grouped, with a line on what each one does. */
 (() => {
-  const CA = "0x5f19286a65d33e7c76b2c8c07ccbd4310aefbf20";
   const I = {
     spark: '<path d="M12 3.5 13.9 9l5.6 1.9-5.6 1.9L12 18.5l-1.9-5.7L4.5 10.9 10.1 9z"/><path d="M19 16v4M17 18h4"/>',
     grid: '<rect x="3.5" y="3.5" width="7" height="7" rx="2"/><rect x="13.5" y="3.5" width="7" height="7" rx="2"/><rect x="3.5" y="13.5" width="7" height="7" rx="2"/><rect x="13.5" y="13.5" width="7" height="7" rx="2"/>',
@@ -32,10 +31,8 @@
       ["#watch", "radar", "New on pons", "Fresh launches, each one already scanned.", "New"],
     ]],
     ["$ORYNX", [
-      ["#token", "coin", "Token page", "Price, chart and what holding unlocks."],
-      ["#dash", "gauge", "Holder dashboard", "Your balance, limits left today and kits.", "New"],
-      ["#burn", "flame", "Burn tracker", "Every $ORYNX burn, read from the chain."],
-      ["/rewards", "gift", "Rewards", "Invite friends or hold $ORYNX for one of 50 reward slots.", "New"],
+      ["#token", "coin", "Moving to BNB Chain", "How holders carry over to the new $ORYNX.", "New"],
+      ["#hq", "gift", "HQ logos", "Back for holders of the new token."],
     ]],
     ["Learn", [
       ["#consult", "chat", "Ask Si Dev", "Chat with our AI dev about your launch."],
@@ -157,7 +154,7 @@
         <button class="mn-close" type="button" data-close aria-label="Close menu"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <a class="mn-lead" href="#build" data-act="build" style="--i:${n++}"><span class="mn-ic">${svg("spark")}</span><span><b>Build a kit</b><small>Describe one idea, get a name, ticker, logo and first posts in seconds.</small></span><span class="mn-go">Start →</span></a>
       <div class="mn-cols">${GROUPS.map(([h, items]) => `<div class="mn-grp"><h3>${esc(h)}</h3><ul>${items.map(item).join("")}</ul></div>`).join("")}</div>
-      <div class="mn-foot"><span class="mn-ca">$ORYNX <code>${CA.slice(0, 6)}…${CA.slice(-4)}</code><button type="button" id="mnCopy">Copy CA</button></span>
+      <div class="mn-foot"><span class="mn-ca">$ORYNX is moving to BNB Chain</span>
         <span class="mn-sp"></span><a href="https://x.com/orynxhq" target="_blank" rel="noopener">@orynxhq on X</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><span>Built for pons on Robinhood Chain</span></div>
     </div>`;
   document.body.appendChild(panel);
@@ -215,8 +212,4 @@
     }
   });
   addEventListener("hashchange", () => close(false));
-  document.getElementById("mnCopy").addEventListener("click", (e) => {
-    const b = e.currentTarget;
-    navigator.clipboard.writeText(CA).then(() => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy CA", 1400); }).catch(() => {});
-  });
 })();
