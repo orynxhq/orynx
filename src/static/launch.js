@@ -185,11 +185,17 @@ function padHint() {
   const flap = !pads.hidden && on && /flap/i.test(on.textContent || "");
   if (!flap) { if (h) h.hidden = true; return; }
   if (!h) { h = el("p", { id: "padHint", className: "lp-hint" }); pads.insertAdjacentElement("afterend", h); }
-  h.textContent = beta() ? "Flap: once your kit is ready, tap Launch token and go live from your wallet, right here." : "Flap: once your kit is ready, tap Launch token for copy-ready details and a link to Flap.";
+  const ready = !!(window.orynxLaunch && window.orynxLaunch.kit());
+  const txt = ready ? (beta() ? "Your kit is ready. Launch it on Flap from your wallet." : "Your kit is ready. Get copy-ready details and a link to Flap.")
+    : (beta() ? "Flap: build your kit first, then launch it from your wallet right here." : "Flap: build your kit first, then get copy-ready details and a link to Flap.");
+  h.replaceChildren(el("span", { textContent: txt + " " }),
+    el("button", { type: "button", className: "pill " + (ready ? "solid" : "line") + " lp-hint-go", textContent: ready ? "Launch token" : "How to launch",
+      onclick: () => ready ? open() : window.orynxLaunchGo() }));
   h.hidden = false;
 }
 document.addEventListener("click", (e) => { if (e.target.closest(".cp, .cpp, #cpPads button")) setTimeout(padHint, 30); });
 setTimeout(padHint, 300);
+new MutationObserver(() => padHint()).observe(document.getElementById("roast") || document.body, { childList: true, characterData: true, subtree: true });
 window.orynxLaunchOpen = open;
 // from the Tools menu: open the panel for the current kit, or point to the builder first
 window.orynxLaunchGo = () => {
@@ -202,7 +208,7 @@ window.orynxLaunchGo = () => {
     const box = document.getElementById("ide"), form = box && box.closest("form, .tool, section");
     let note = $("launchHint");
     if (!note && form) { note = el("p", { id: "launchHint", className: "lp-hint", role: "status" }); box.insertAdjacentElement("afterend", note); }
-    if (note) note.textContent = "Build a kit first. A Launch token button shows up on your kit, ready for Flap, pons, pump.fun and more.";
+    if (note) note.textContent = "Type your idea and tap Build my kit. Using your own name and ticker? Open Have your own name or logo first. When the kit is ready, a Launch token button shows up right here and on the kit.";
     if (box) { box.scrollIntoView({ block: "center", behavior: "smooth" }); box.focus({ preventScroll: true }); }
   }, 200);
 };
