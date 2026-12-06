@@ -68,6 +68,16 @@ h2{font:600 17px 'Instrument Sans',sans-serif;margin:26px 0 10px}
 .wl{list-style:none;margin:0;padding:0}.wl li{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line);font-size:13.5px}
 .note{color:var(--dim);font-size:12.5px;margin:22px 0 50px;line-height:1.6}
 @media (max-width:560px){.stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:84px minmax(0,1fr)}}
+.snap{margin:26px 0 0}
+.snap .row input{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card2,#111);color:var(--ink);font:500 14px 'Instrument Sans',sans-serif;padding:0 12px}
+.snap textarea{width:100%;min-height:64px;border-radius:12px;border:1px solid var(--line);background:var(--card2,#111);color:var(--ink);font:500 13px ui-monospace,Menlo,monospace;padding:10px 12px;margin-top:8px}
+.snap label{font-size:12.5px;color:var(--muted);display:grid;gap:4px}
+.snap table{width:100%;border-collapse:collapse;margin-top:12px;font-size:13px;font-variant-numeric:tabular-nums}
+.snap td,.snap th{padding:8px 6px;border-top:1px solid var(--line);text-align:right}
+.snap td:first-child,.snap th:first-child{text-align:left;white-space:nowrap}
+.snap th{color:var(--muted);font-weight:600}
+.snap .sum{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13px}
+.snap .sum b{color:var(--ink)}
 </style>
 </head>
 <body>
@@ -103,6 +113,21 @@ h2{font:600 17px 'Instrument Sans',sans-serif;margin:26px 0 10px}
     <h2>Waitlist <span style="color:var(--dim);font-weight:500" id="wCount"></span></h2>
     <ul class="wl" id="wl"></ul>
 
+
+    <section class="card snap" aria-labelledby="snapH">
+      <h2 id="snapH" style="margin-top:0">Airdrop snapshot</h2>
+      <p style="margin:0 0 12px;color:var(--muted);font-size:13.5px">Every $ORYNX holder at a past moment, with their share of the airdrop pool. Pools, the curve, burn and the addresses below are left out. Read only: nothing is sent.</p>
+      <div class="row">
+        <label>Snapshot time (UTC)<input id="snAt" type="datetime-local" value="2026-12-06T00:00"></label>
+        <label>Airdrop pool (new tokens)<input id="snPool" type="number" min="1" value="100000000"></label>
+      </div>
+      <label style="margin-top:10px">Team wallets to leave out (one 0x address per line)<textarea id="snEx" spellcheck="false" placeholder="0x..."></textarea></label>
+      <div class="row" style="margin-top:10px"><button class="btn solid" id="snGo" type="button">Take snapshot</button>
+        <button class="btn" id="snCsv" type="button" hidden>Download CSV</button><button class="btn" id="snCopy" type="button" hidden>Copy for multisend</button></div>
+      <p class="msg" id="snMsg" hidden></p>
+      <div class="sum" id="snSum" hidden></div>
+      <div style="overflow-x:auto"><table id="snTab" hidden><thead><tr><th>Wallet</th><th>$ORYNX</th><th>Share</th><th>Airdrop</th></tr></thead><tbody></tbody></table></div>
+    </section>
     <p class="note">Approve checks nothing on-chain; check the X post and wallet first. Hold claims move to "pending" on their own after 24 hours if the balance held. Mark paid only after your transfer is confirmed, then paste its transaction hash.</p>
   </div>
 </main>
@@ -128,6 +153,35 @@ h2{font:600 17px 'Instrument Sans',sans-serif;margin:26px 0 10px}
     if (!r.ok) { const e = new Error(typeof d.detail === "string" ? d.detail : "Request failed. Try again."); e.status = r.status; throw e; }
     return d;
   }
+
+  // ---- airdrop snapshot ----
+  let snap = null;
+  const fmt = (n, d) => Number(n).toLocaleString("en-US", { maximumFractionDigits: d });
+  const lines = () => snap.rows.map((r) => `${r.address},${r.amount}`).join("\n");
+  $("snGo").onclick = async () => {
+    const msg = $("snMsg"), b = $("snGo"); msg.hidden = true; b.disabled = true; b.textContent = "Reading the chain...";
+    try {
+      const at = Math.floor(Date.parse($("snAt").value + ":00Z") / 1000);
+      const exclude = $("snEx").value.split(/\s+/).map((x) => x.trim()).filter(Boolean);
+      snap = await call("/api/admin/snapshot", { at, pool: Number($("snPool").value), exclude });
+      const sum = $("snSum"); sum.hidden = false;
+      sum.innerHTML = "";
+      [["Holders", fmt(snap.holders, 0)], ["Block", fmt(snap.block, 0)], ["Eligible $ORYNX", fmt(snap.eligible, 0)], ["Airdrop total", fmt(snap.sent, 2)]]
+        .forEach(([k, v]) => { const s2 = el("span", "", k + " "); s2.append(el("b", "", v)); sum.append(s2); });
+      const tb = $("snTab").querySelector("tbody"); tb.replaceChildren(...snap.rows.map((r) => {
+        const tr = el("tr"); const w = el("td"); w.append(link(EXP + "/address/" + r.address, short(r.address)));
+        tr.append(w, el("td", "", fmt(r.balance, 0)), el("td", "", (r.share * 100).toFixed(3) + "%"), el("td", "", fmt(r.amount, 2))); return tr; }));
+      $("snTab").hidden = false; $("snCsv").hidden = false; $("snCopy").hidden = false;
+    } catch (err) { msg.textContent = err.message; msg.hidden = false; }
+    b.disabled = false; b.textContent = "Take snapshot";
+  };
+  $("snCsv").onclick = () => {
+    if (!snap) return;
+    const csv = "address,orynx_balance,share,airdrop\n" + snap.rows.map((r) => [r.address, r.balance, r.share, r.amount].join(",")).join("\n");
+    const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv" }));
+    a.download = `orynx-snapshot-${snap.block}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+  };
+  $("snCopy").onclick = () => { if (snap) navigator.clipboard.writeText(lines()).then(() => { $("snCopy").textContent = "Copied"; setTimeout(() => ($("snCopy").textContent = "Copy for multisend"), 1400); }).catch(() => {}); };
 
   async function load() {
     const msg = $("keyMsg"); msg.hidden = true;

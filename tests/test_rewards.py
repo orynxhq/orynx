@@ -352,3 +352,23 @@ def test_admin_key_lockout_after_ten_wrong_tries(client):
     # another IP is not affected
     client.state.update(ip="8.8.8.8")
     assert client.get("/api/admin/rewards", headers={"X-Admin-Key": "admin-key-123"}).status_code == 200
+
+
+def test_snapshot_rows_split_by_weight_and_skip_contracts():
+    import importlib, sys
+    sys.path.insert(0, "src")
+    src = open("src/rewards.py").read()
+    import ast
+    tree = ast.parse(src)
+    fn = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "snapshot_rows")
+    ns = {}
+    exec(compile(ast.Module(body=[fn], type_ignores=[]), "rewards", "exec"), ns)
+    rows = ns["snapshot_rows"]
+    d = 10 ** 18
+    out = rows({"0xA": 3 * d, "0xb": 1 * d, "0xpool": 50 * d, "0xdead": 9 * d, "0xgone": 0, "0xneg": -5}, {"0xPOOL", "0xdead"}, 100.0, 18)
+    assert out["holders"] == 2
+    assert [r["address"] for r in out["rows"]] == ["0xa", "0xb"]
+    assert out["rows"][0]["amount"] == 75.0 and out["rows"][1]["amount"] == 25.0
+    assert out["sent"] <= 100.0 and out["eligible"] == 4.0
+    odd = rows({"0x1": 1, "0x2": 1, "0x3": 1}, set(), 100.0, 0)
+    assert odd["sent"] <= 100.0

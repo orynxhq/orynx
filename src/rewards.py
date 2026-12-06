@@ -19,6 +19,7 @@ import secrets
 import time
 
 from fastapi import HTTPException, Request, Response
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 SLOTS = 50
@@ -204,6 +205,21 @@ async def check_hold(redis, claim: dict, balance: float, now: float | None = Non
 # ---------------------------------------------------------------------------
 # HTTP
 # ---------------------------------------------------------------------------
+
+
+def snapshot_rows(balances: dict, skip: set, pool: float, decimals: int) -> dict:
+    """Airdrop split from raw token balances: drop contracts, burn and team wallets, then share `pool` by weight.
+    Amounts are rounded down to 6 decimals so the total never goes over the pool."""
+    skip = {a.lower() for a in skip}
+    held = {a.lower(): v for a, v in balances.items() if v > 0 and a.lower() not in skip}
+    total = sum(held.values())
+    rows = []
+    for a, v in sorted(held.items(), key=lambda kv: -kv[1]):
+        share = v / total if total else 0.0
+        amount = int(pool * share * 1_000_000) / 1_000_000
+        rows.append({"address": a, "balance": v / 10 ** decimals, "share": share, "amount": amount})
+    return {"holders": len(rows), "eligible": total / 10 ** decimals if total else 0.0,
+            "pool": pool, "sent": round(sum(r["amount"] for r in rows), 6), "rows": rows}
 
 def install(app, g):
     redis, log = g["_redis"], g["log"]
@@ -500,6 +516,58 @@ def install(app, g):
         return {"ok": True, "checked": checked, "voided": voided, "ready": ready_n}
 
     # ---- admin ----
+
+    class SnapshotRequest(BaseModel):
+        key: str = Field(default="", max_length=200)
+        at: int = Field(default=1796515200, ge=1_700_000_000, le=4_000_000_000)   # 2026-12-06 00:00 UTC
+        pool: float = Field(default=100_000_000, gt=0, le=1e12)
+        exclude: list[str] = Field(default_factory=list, max_length=50)
+
+    async def _block_at(ts: int) -> int:
+        """Last block at or before a unix time, by binary search."""
+        rpc = g["_rpc"]
+        hi = int(await rpc("eth_blockNumber", []), 16)
+        lo = 0
+        while lo < hi:
+            mid = (lo + hi + 1) // 2
+            b = await rpc("eth_getBlockByNumber", [hex(mid), False])
+            if int(b["timestamp"], 16) <= ts:
+                lo = mid
+            else:
+                hi = mid - 1
+        return lo
+
+    @app.post("/api/admin/snapshot", include_in_schema=False)
+    async def admin_snapshot(data: SnapshotRequest, request: Request):
+        """Holders of $ORYNX at a past moment, with each wallet's share of an airdrop pool. Read only."""
+        await admin_guard(request, data.key)
+        bad = [a for a in data.exclude if not re.fullmatch(r"0x[0-9a-fA-F]{40}", a.strip())]
+        if bad:
+            raise HTTPException(400, "Each excluded wallet must be a 0x address.")
+        if data.at > time.time():
+            raise HTTPException(400, "Pick a moment in the past.")
+        token = (g.get("ORYNX_TOKEN") or "").lower()
+        if not token or "fc_launch_info" not in g:
+            raise HTTPException(503, "The token is not set up on this server.")
+        info = await g["fc_launch_info"](token)
+        if not info:
+            raise HTTPException(502, "Couldn't find the token launch on-chain. Try again.")
+        block = await _block_at(data.at)
+        if block < info["block"]:
+            raise HTTPException(400, "That moment is before the token launched.")
+        logs = await g["fc_log_window"](token, ["0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"], info["block"] - 1, block)
+        bal: dict = {}
+        for lg in logs:
+            sender, receiver = "0x" + lg["topics"][1][-40:], "0x" + lg["topics"][2][-40:]
+            n = int(lg.get("data", "0x0") or "0x0", 16)
+            bal[sender] = bal.get(sender, 0) - n
+            bal[receiver] = bal.get(receiver, 0) + n
+        pools = await g["fc_dex_pools"](token)
+        skip = set(g.get("fc_skip", set())) | {info["curve"].lower()} | {p.lower() for p in pools} | {a.strip().lower() for a in data.exclude}
+        decimals = 18
+        out = snapshot_rows(bal, skip, data.pool, decimals)
+        out.update({"block": block, "at": data.at, "token": token, "skipped": sorted(skip)})
+        return JSONResponse(out, headers={"Cache-Control": "no-store"})
 
     @app.get("/api/admin/rewards", include_in_schema=False)
     async def admin_rewards(request: Request, key: str = ""):

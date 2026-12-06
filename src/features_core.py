@@ -92,6 +92,7 @@ def install(app, g):
     _cache: dict = {}
 
     PONS_V2 = "0x7ed598bcef8bd9edd8c97a195c6d13f40801ec7e"
+    ZERO_ADDR = "0x0000000000000000000000000000000000000000"
     PONS_V1 = "0xa5aab3f0c6eeadf30ef1d3eb997108e976351feb"
     T_LAUNCH = "0x8d4aad4953d0ca700d468f3753aa14432d1b35b43ec6409f051fb6aa43a89607"
     T_GRAD = "0x0a44ef75df69c534f43cd6c1aa3ef8983065fe5fe79ef9e79f6494e6f258c259"
@@ -485,6 +486,12 @@ def install(app, g):
             log.warning("DEX pools not read: %s", err)
         _cache["pools:" + token] = (pools, time.time())
         return pools
+
+    # shared with the admin snapshot export (rewards.py)
+    g["fc_launch_info"] = _info_launch
+    g["fc_dex_pools"] = _dex_pools
+    g["fc_log_window"] = _log_window
+    g["fc_skip"] = {ZERO_ADDR, DEAD, PONS_V1, PONS_V2}
 
     @app.get("/api/holders")
     async def holders():
