@@ -2430,15 +2430,24 @@ window.orynxLaunch = {
     if (!d.ready) intro.textContent = "The final list goes up after snapshot two. Come back then and paste the wallet that held $ORYNX on Robinhood Chain.";
     else intro.textContent = `The final list is up: ${fmt(d.wallets)} wallets, ${fmt(d.total)} $ORYNX in total. Paste the wallet that held $ORYNX on Robinhood Chain.`;
   }).catch(() => {});
+  // pasted text often carries spaces, line breaks or hidden characters: keep only the 0x address
+  const clean = (v) => { const m = String(v || "").replace(/[\u200B-\u200D\uFEFF\s]/g, "").match(/0x[0-9a-fA-F]{40}/); return m ? m[0] : ""; };
+  inp.addEventListener("paste", () => setTimeout(() => { const c = clean(inp.value); if (c) inp.value = c; }, 0));
+  const pb = document.getElementById("airPaste");
+  if (pb) pb.onclick = async () => {
+    try { const txt = await navigator.clipboard.readText(); const c = clean(txt); inp.value = c || txt.trim(); if (c) f.requestSubmit(); }
+    catch (_) { inp.focus(); say("wait", "Your browser blocked reading the clipboard.", "Tap the box, hold, and choose Paste."); }
+  };
+  try { const q = new URLSearchParams(location.search).get("wallet"); if (q && clean(q)) { inp.value = clean(q); setTimeout(() => f.requestSubmit(), 600); } } catch (_) {}
   f.addEventListener("submit", async (e) => {
     e.preventDefault();
-    const a = inp.value.trim();
+    const a = clean(inp.value); inp.value = a || inp.value.trim();
     if (!/^0x[0-9a-fA-F]{40}$/.test(a)) { say("bad", "That doesn't look like a wallet address.", "Paste the full 0x address, 42 characters."); return; }
     const btn = f.querySelector("button"); btn.disabled = true;
     try {
       const d = await get(a);
       if (!d.ready) say("wait", "The list isn't published yet.", "It goes up after snapshot two. Keep your $ORYNX where it is until then.");
-      else if (d.eligible) say("ok", `${fmt(d.amount)} $ORYNX on BNB Chain`, d.sent ? "Sent to this same address. Switch your wallet to BNB Chain and add the new contract address to see it." : "It will be sent to this same address on BNB Chain after launch. Nothing to claim.", d.note);
+      else if (d.eligible) say("ok", `${fmt(d.amount)} $ORYNX on BSC`, d.sent ? "Sent to this same address. Switch your wallet to BSC and add the new contract address to see it." : "It will be sent to this same address on BSC after launch. Nothing to claim.", d.note);
       else say("no", "This wallet isn't on the list.", "It needed at least 10,000 $ORYNX on Robinhood Chain at both snapshots. Bought in another app? Paste the 0x address that app shows for your wallet.", d.note);
     } catch (err) { say("bad", err.message); }
     btn.disabled = false;

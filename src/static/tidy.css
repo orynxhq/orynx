@@ -614,3 +614,6 @@ select.pf-in option{color:#111}
 .pf-amt{display:flex;gap:8px}
 .pf-max{flex:none;min-height:46px}
 @media (max-width:640px){.pf-tok{grid-template-columns:1fr auto}.pf-tok .pf-row{grid-column:1/-1}.pf-bal b{font-size:22px}}
+
+.air-form #airPaste{min-height:46px}
+@media (max-width:640px){.air-form input{flex-basis:100%}.air-form .pill{flex:1;justify-content:center}}

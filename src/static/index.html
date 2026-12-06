@@ -30,7 +30,7 @@
 <script>try{if(localStorage.getItem("orynx_mode")==="light")document.documentElement.dataset.mode="light"}catch(e){}</script>
 <link rel="stylesheet" href="/app.css?v=41">
 <link rel="stylesheet" href="/light.css?v=5">
-<link rel="stylesheet" href="/tidy.css?v=31">
+<link rel="stylesheet" href="/tidy.css?v=32">
 <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
@@ -611,10 +611,10 @@
         <div>
           <span class="ca-live"><i></i>Airdrop checker</span>
           <h2 id="air-h">Check your airdrop</h2>
-          <p id="airIntro">Paste the wallet that held $ORYNX on Robinhood Chain to see what it gets on BNB Chain.</p>
+          <p id="airIntro">Paste the wallet that held $ORYNX on Robinhood Chain to see what it gets on BSC.</p>
         </div>
         <div>
-          <form class="air-form" id="airForm" autocomplete="off"><input id="airAddr" maxlength="42" placeholder="0x..." aria-label="Wallet address" spellcheck="false"><button class="pill solid" type="submit">Check</button></form>
+          <form class="air-form" id="airForm" autocomplete="off"><input id="airAddr" placeholder="0x..." aria-label="Wallet address" spellcheck="false" autocapitalize="off" autocorrect="off" inputmode="text"><button class="pill line" type="button" id="airPaste">Paste</button><button class="pill solid" type="submit">Check</button></form>
           <div class="air-out" id="airOut" role="status" aria-live="polite"></div>
         </div>
       </div>
@@ -816,7 +816,7 @@
 </nav>
 
 <script src="/upgrade.js?v=1"></script>
-<script src="/app.js?v=64"></script>
+<script src="/app.js?v=65"></script>
 <script src="/features.js?v=11" defer></script>
 <script src="/watch.js?v=5" defer></script>
 <script src="/menu.js?v=9" defer></script>
