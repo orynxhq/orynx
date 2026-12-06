@@ -544,7 +544,10 @@ def install(app, g):
         bad = [a for a in data.exclude if not re.fullmatch(r"0x[0-9a-fA-F]{40}", a.strip())]
         if bad:
             raise HTTPException(400, "Each excluded wallet must be a 0x address.")
-        if data.at > time.time():
+        now = time.time()
+        if now < data.at <= now + 14 * 3600:
+            data.at = int(now) - 5   # a local time typed into the UTC box lands a few hours ahead: take the snapshot now
+        if data.at > now:
             raise HTTPException(400, "Pick a moment in the past.")
         token = (g.get("ORYNX_OLD_TOKEN") or g.get("ORYNX_TOKEN") or "").lower()   # the Robinhood Chain token
         if not token or "fc_launch_info" not in g:
