@@ -794,6 +794,20 @@ def recolor_svg(svg: str, background: str, mode: str) -> str:
     return rest.replace("\x00", backdrop, 1)
 
 
+def apply_palette(svg: str, bg: str, ink: str, acc: str, mode: str) -> str:
+    """Force a random AI palette onto a finished logo: background, the black or white mark, and the grey accent plane."""
+    try:
+        svg = recolor_svg(svg, bg, mode)
+        r = re.search(r"<rect\b[^>]*?/>", svg)
+        head, tail = (svg[: r.end()], svg[r.end():]) if r else ("", svg)
+        tail = re.sub(r'((?:fill|stroke|stop-color)\s*=\s*)"(?:#fff|#ffffff|white|#111|#111111|#000|#000000|black|#0a0a0a|#f3efe6)"',
+                      lambda m: f'{m.group(1)}"{ink}"', tail, flags=re.IGNORECASE)
+        tail = re.sub(r'((?:fill|stroke|stop-color)\s*=\s*)"#8a8a8a"', lambda m: f'{m.group(1)}"{acc}"', tail, flags=re.IGNORECASE)
+        return head + tail
+    except Exception:
+        return svg
+
+
 async def ask_ai(model: str, system: str, message: str, max_tokens: int, timeout: float = 600) -> str:
     if not client_ai:
         raise RuntimeError("ANTHROPIC_API_KEY is not set")
@@ -1512,8 +1526,10 @@ async def make_logo(data: LogoRequest, request: Request):
     accent = secrets.choice(STUDIO_ACCENTS)
     background_set = bool(HEX_COLOR.match(data.background or ""))
     colors = ""
+    palette = None
     if mode == "ai" and style in ("classic", "mascot", "pixel", "minimal") and not background_set:
         bg, ink, acc = secrets.choice(AI_PALETTES)
+        palette = (bg, ink, acc)
         colors = (f"- Colours, exactly: background {bg} (the full 512x512 <rect>), mark {ink}, and at most one "
                   f"small accent shape in {acc}. These colours win over any colour named in the style below.")
         rules_logo = rules_logo.replace(COLOR_LOGO["ai"], f"- Colours, exactly: background {bg} (the full 512x512 <rect>), mark {ink}, and at most one "
@@ -1542,6 +1558,9 @@ async def make_logo(data: LogoRequest, request: Request):
         pal = pal.replace("{ACCENT}", accent)
         direction += f" Colours, exactly: {pal}." + ("" if acc else " No accent colour.")
     smart = not (style == "pixel" or style == "letter" or (mode == "ai" and style == "studio"))
+    # not every logo needs a brainstormed concept: a third of AI logos go straight from a random direction, for variety
+    if smart and mode == "ai" and secrets.randbelow(3) == 0:
+        smart = False
     idea = ""
     if smart:
         if "logo_idea" not in globals():
@@ -1557,7 +1576,7 @@ async def make_logo(data: LogoRequest, request: Request):
                           + "; ".join(shown) + ".")
     message = (
         f"Logo concept: {data.brief}\n"
-        f"Style: {list_style[style]}\n"
+        f"Style: {list_style[style] if not palette else re.sub(r'white (?:mark )?on near-black', 'in the exact colours given', list_style[style])}\n"
         f"Creative direction for this option: {direction}\n"
         f"This is option #{data.variant} of 2. {differs} Surprise me: avoid the first idea that comes to mind."
     )
@@ -1640,6 +1659,8 @@ async def make_logo(data: LogoRequest, request: Request):
                 break
             if background:
                 svg = recolor_svg(svg, background, mode)
+            elif palette:
+                svg = apply_palette(svg, *palette, mode)
             base = svg
             becomes = polish_logo(svg, mode, style)
             try:
