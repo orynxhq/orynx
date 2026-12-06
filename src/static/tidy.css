@@ -617,3 +617,5 @@ select.pf-in option{color:#111}
 
 .air-form #airPaste{min-height:46px}
 @media (max-width:640px){.air-form input{flex-basis:100%}.air-form .pill{flex:1;justify-content:center}}
+
+.pf-list{min-height:150px;padding:12px 14px;font:500 13px ui-monospace,Menlo,monospace;resize:vertical}
