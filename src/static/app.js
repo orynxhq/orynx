@@ -89,7 +89,7 @@ async function loadQuota() {
     $("quota").textContent = `Free today: ${s.kit} kit${s.kit === 1 ? "" : "s"} and ${s.logo} logo${s.logo === 1 ? "" : "s"} left`;
     gating = !!s.gating; holder = !!s.holder;
     if (s.total) { $("totalNum").textContent = num(s.total); $("totalKit").hidden = false; $("metaRight").hidden = true; }
-    $("logoInfo").textContent = gating && holder ? "(PNG, HQ 2048 × 2048 · 4 options)" : "(PNG, 1024 × 1024 · HQ 2048 for $ORYNX holders)";
+    $("logoInfo").textContent = gating && holder ? "(PNG, HQ 2048 × 2048 · 4 options)" : gating ? "(PNG, 1024 × 1024 · HQ 2048 for $ORYNX holders)" : "(PNG, 1024 × 1024)";
     showWallet(s);
     const w = (s.gating && s.wallet) || null;
     if (w !== walletNow) { walletNow = w; if (w) pullKits(); }

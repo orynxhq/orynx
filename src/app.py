@@ -301,7 +301,8 @@ DESIGN_LOGO = {
 - Depth: you may use the grey #8a8a8a for ONE plane (a fold, an overlap, the far side of a ribbon or
   a shadow side) so the mark feels dimensional and crafted, not flat clip art.
 - Avoid cliches: eyes (especially an eye in a triangle or pyramid), brains, robot heads, circuit-board traces,
-  lightbulbs, rockets, generic chart arrows, scattered dots or many thin lines.
+  lightbulbs, rockets, generic chart arrows, bar charts, paper planes, documents or files, chat bubbles,
+  scattered dots or many thin lines.
 - Never amateur: no stick figures or little people made of a dot and lines, no smileys, no clip-art pictograms,
   no shapes that look like a child or a template made them. Prefer solid, custom <path> forms with deliberate
   curves and tangents over loose strokes; it should look drawn by a senior identity designer.
@@ -361,6 +362,14 @@ DIRECTION_LOGO = {
         "Use a spark, star or burst built from a few rounded wedges.",
         "Turn motion into a closed, balanced symbol: a loop, a swoosh or a folded ribbon.",
         "Use a single bold arc plus one dot, very minimal, like a modern app icon.",
+        "Fold one flat shape like paper or a ribbon so a second plane appears, origami style.",
+        "Split one solid shape into two halves with a diagonal cut and shift them apart slightly.",
+        "Draw a bold outline-free stencil form with two bridges cut through it.",
+        "Use a grid of 4 or 9 rounded tiles where one tile is different (rotated, missing or accent coloured).",
+        "Build a heavy geometric monogram-like form from the project's idea, not a letter, with one sharp notch.",
+        "Use concentric shapes (2 or 3) that are offset, like a target or an orbit seen at an angle.",
+        "Draw one chunky custom object that sums up the idea, simplified to 3 solid shapes, slightly tilted.",
+        "Use a bold infinity, knot or link form made of one continuous shape.",
     ],
     "meme": [
         "Expression: smug half-lidded smirk, looking straight at the viewer.",
@@ -798,9 +807,9 @@ async def ask_ai(model: str, system: str, message: str, max_tokens: int, timeout
     return "".join(b.text for b in response.content if b.type == "text")
 
 
-async def fix_logo(svg: str, mode: str, style: str = "") -> str:
+async def fix_logo(svg: str, mode: str, style: str = "", colors: str = "") -> str:
     draft = await asyncio.to_thread(svg_to_png, svg, 512)
-    system = RULES_REVIEW.replace("{KIND}", KIND_LOGO[mode]).replace("{RULES_COLOR}", COLOR_LOGO[mode])
+    system = RULES_REVIEW.replace("{KIND}", KIND_LOGO[mode]).replace("{RULES_COLOR}", colors or COLOR_LOGO[mode])
     if style == "letter":
         system += ("\nThis is the monogram style: a flat, premium brand mark. Keep the exact colours and flat solid fills on the "
                    "mark (gradients only for a pastel background if the draft has one). Fix the geometry: smooth curves, even "
@@ -844,14 +853,14 @@ first, no <text>, <image>, <script>, filters or masks.{GRAD}
 Answer with one line starting with "PICK:" (which draft and what you improved, max 25 words), then the final SVG and nothing after it."""
 
 
-async def judge_logo(drafts: list, mode: str, style: str, brief: str, idea: str) -> str:
+async def judge_logo(drafts: list, mode: str, style: str, brief: str, idea: str, colors: str = "") -> str:
     """The art director: compares the drafts side by side, picks one and redraws it like a professional."""
     grad = (" Gradients are allowed for this style: one <defs> block right after the background <rect>, ids starting with g3."
             if style in STYLE_RICH else " No gradients.")
     if style and style != "classic":
         grad += f" Requested style: {style}; it wins over the colour rules above."
     system = (RULES_JUDGE.replace("{N}", str(len(drafts))).replace("{KIND}", KIND_LOGO[mode])
-              .replace("{RULES_COLOR}", COLOR_LOGO[mode]).replace("{GRAD}", grad))
+              .replace("{RULES_COLOR}", colors or COLOR_LOGO[mode]).replace("{GRAD}", grad))
     content = [{"type": "text", "text": f"Project: {brief}\nCore idea: {idea or 'see the drafts'}\nStyle: {style}"}]
     for i, d in enumerate(drafts, 1):
         png = await asyncio.to_thread(svg_to_png, d, 384)
@@ -1398,6 +1407,15 @@ LETTER_PALETTES = [
      "transparent (sky blue #8ec5ff, peach #ffb38a, pink #ff9ec4, lilac #c7a8ff) used by 4 huge circles (r 260 to 340) placed "
      "near the corners; the mark is solid #0d0d0d on top", ""),
 ]
+# Background, mark and accent for AI logos, picked at random so two runs never look like the same template
+AI_PALETTES = [
+    ("#0b1d3a", "#f5f1e8", "#ffb020"), ("#1f4cff", "#ffffff", "#ffd23f"), ("#f4efe4", "#111111", "#ff5a1f"),
+    ("#0e5a43", "#d8fbe9", "#ffd166"), ("#3a1c71", "#f3e8ff", "#ff7ab6"), ("#ff6b2c", "#1a1a1a", "#fff4e0"),
+    ("#0a0a0a", "#ffffff", "#c6ff3d"), ("#dff1ff", "#0b2a4a", "#ff6b6b"), ("#b3122f", "#fff1e6", "#ffcf5a"),
+    ("#e9dcc3", "#2a2118", "#2f6bff"), ("#0f766e", "#ecfeff", "#fde047"), ("#1c1c1e", "#f2f2f2", "#7c5cff"),
+    ("#fde047", "#111111", "#2563eb"), ("#111827", "#e0f2fe", "#22d3ee"), ("#fbcfe8", "#3b0a2a", "#7c3aed"),
+    ("#14532d", "#fef9c3", "#f97316"),
+]
 STUDIO_ACCENTS = ["#f5a524", "#ff6b2c", "#e9b72a", "#ff8a3d", "#f7c948", "#4d7cff", "#3ddc97"]
 STUDIO_BG = "#0c0b0a"
 
@@ -1492,6 +1510,15 @@ async def make_logo(data: LogoRequest, request: Request):
     if mode == "meme":
         direction += f" Colour mood: {secrets.choice(PALETTE_MEME)}."
     accent = secrets.choice(STUDIO_ACCENTS)
+    background_set = bool(HEX_COLOR.match(data.background or ""))
+    colors = ""
+    if mode == "ai" and style in ("classic", "mascot", "pixel", "minimal") and not background_set:
+        bg, ink, acc = secrets.choice(AI_PALETTES)
+        colors = (f"- Colours, exactly: background {bg} (the full 512x512 <rect>), mark {ink}, and at most one "
+                  f"small accent shape in {acc}. These colours win over any colour named in the style below.")
+        rules_logo = rules_logo.replace(COLOR_LOGO["ai"], f"- Colours, exactly: background {bg} (the full 512x512 <rect>), mark {ink}, and at most one "
+                                        f"small accent shape in {acc}. These colours win over any colour named in the style below.")
+        direction += f" Colours: background {bg}, mark {ink}, accent {acc} (ignore 'white on near-black' in the style)."
     if mode == "ai" and style == "studio":
         tick = re.sub(r"[^A-Za-z]", "", data.ticker or "").upper()
         letter = tick[:1]
@@ -1581,7 +1608,7 @@ async def make_logo(data: LogoRequest, request: Request):
                 left = 100 - (time.time() - t_start)
                 if left > 20:
                     try:
-                        svg = await asyncio.wait_for(judge_logo(drafts, mode, style, data.brief, idea), left)
+                        svg = await asyncio.wait_for(judge_logo(drafts, mode, style, data.brief, idea, colors), left)
                     except Exception as err:
                         log.warning("Logo judge skipped: %s", err)
             else:
@@ -1594,7 +1621,7 @@ async def make_logo(data: LogoRequest, request: Request):
                 await asyncio.to_thread(svg_to_png, svg, 64)
                 if time.time() - t_start < 50 and not (mode == "ai" and style == "studio"):
                     try:
-                        svg = await fix_logo(svg, mode, style)
+                        svg = await fix_logo(svg, mode, style, colors)
                     except Exception as err:
                         log.warning("Logo review skipped: %s", err)
             if smart:
