@@ -14,7 +14,7 @@ const MODES = {
 const LAUNCH = {
   robinhood: { label: "Robinhood Chain", pads: { pons: { name: "pons", url: "https://ponsfamily.com/launchpad", create: "https://www.ponsfamily.com/launchpad/create" }, flap: { name: "Flap", url: "https://flap.sh", create: "https://flap.sh" } }, pad: "pons" },
   elysium: { label: "Elysium", pads: { ascend: { name: "Ascend", url: "https://app.ascendlaunch.xyz", create: "https://app.ascendlaunch.xyz" }, montra: { name: "Montra", url: "https://montramarkets.xyz", create: "https://montramarkets.xyz" } }, pad: "ascend" },
-  bnb: { label: "BNB Chain", pads: { fourmeme: { name: "Four.meme", url: "https://four.meme", create: "https://four.meme" }, flap: { name: "Flap", url: "https://flap.sh", create: "https://flap.sh" } }, pad: "fourmeme" },
+  bnb: { label: "BNB Chain", pads: { fourmeme: { name: "Four.meme", url: "https://four.meme", create: "https://four.meme" }, flap: { name: "Flap", url: "https://flap.sh/bnb/board", create: "https://flap.sh/bnb/board" } }, pad: "fourmeme" },
   solana: { label: "Solana", pads: { pumpfun: { name: "pump.fun", url: "https://pump.fun", create: "https://pump.fun/create" }, letsbonk: { name: "LetsBonk", url: "https://letsbonk.fun", create: "https://letsbonk.fun" } }, pad: "pumpfun" },
 };
 let chainSel = { chain: "robinhood", pad: "pons" };
