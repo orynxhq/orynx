@@ -2174,9 +2174,9 @@ async def file_depth_js():
     return _static("depth.js", "application/javascript; charset=utf-8")
 
 
-@app.get("/launch.js")
+@app.get("/flap-launch.js")
 async def file_launch_js():
-    return _static("launch.js", "application/javascript; charset=utf-8")
+    return _static("flap-launch.js", "application/javascript; charset=utf-8")
 
 
 @app.get("/launch-core.js")
